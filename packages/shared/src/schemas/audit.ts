@@ -37,6 +37,10 @@ export const AuditEntrySchema = z.object({
   targetId: z.string().nullable(),
   ip: z.string().nullable(),
   metadata: z.record(z.string(), z.unknown()),
+  /** Posición en la cadena HMAC (semana 3). Los registros anteriores a la fila génesis no tienen cadena (E-5). */
+  seq: z.string().regex(/^\d+$/).nullable(),
+  /** HMAC-SHA256(AUDIT_HMAC_KEY, prevMac ‖ JCS de la fila) en hex; null en registros sin cadena. */
+  mac: z.string().regex(/^[0-9a-f]{64}$/).nullable(),
 });
 export type AuditEntry = z.infer<typeof AuditEntrySchema>;
 
