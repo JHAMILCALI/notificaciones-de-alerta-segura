@@ -16,6 +16,8 @@ export async function configureApp(app: NestExpressApplication): Promise<void> {
 
   app.setGlobalPrefix(API_PREFIX.replace(/^\//, ''));
   app.disable('x-powered-by');
+  // Sin ETag: las respuestas llevan no-store y no deben ofrecer validadores para reutilizarlas (T9).
+  app.set('etag', false);
   app.set('trust proxy', config.trustProxy);
   // La API solo devuelve JSON: ninguna respuesta debe poder cargar recursos, incrustarse ni enviar formularios.
   app.use(
