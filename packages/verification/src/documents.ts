@@ -4,6 +4,7 @@ import {
   EventoDocumentoSchema,
   MANIFIESTO_VIGENCIA_MAX_SEGUNDOS,
   ManifiestoDocumentoSchema,
+  TOLERANCIA_RELOJ_SEGUNDOS,
   SignedEnvelopeSchema,
   type AlertaDocumento,
   type EstadoDocumento,
@@ -172,6 +173,10 @@ export async function verifyManifest(input: VerifyManifestInput): Promise<Manifi
   if (expiresAt <= input.ahora.getTime()) {
     throw new VerificationError('MANIFEST_EXPIRED', 'El manifiesto ha caducado');
   }
+  // H-1: un issued_at en el futuro (más allá de la deriva de reloj tolerada) no puede ser legítimo.
+  if (issuedAt > input.ahora.getTime() + TOLERANCIA_RELOJ_SEGUNDOS * 1000) {
+    throw new VerificationError('MANIFEST_FUTURE', 'El manifiesto declara una fecha de emisión en el futuro');
+  }
   if (expiresAt <= issuedAt || (expiresAt - issuedAt) / 1000 > MANIFIESTO_VIGENCIA_MAX_SEGUNDOS) {
     throw new VerificationError('MANIFEST_TOO_LONG', 'La vigencia del manifiesto supera los 7 días');
   }
@@ -206,9 +211,11 @@ export async function verifyCancelacion(
   alertaEnvelope: unknown,
   eventoEnvelope: unknown,
   jwk: unknown,
+  /** Clave del evento si difiere de la de la alerta (rotación del firmante entre ambos). */
+  eventoJwk: unknown = jwk,
 ): Promise<{ alerta: AlertaDocumento; evento: EventoDocumento }> {
   const alerta = await verifyDocument({ envelope: alertaEnvelope, jwk, tipoEsperado: 'ALERTA' });
-  const evento = await verifyDocument({ envelope: eventoEnvelope, jwk, tipoEsperado: 'EVENTO' });
+  const evento = await verifyDocument({ envelope: eventoEnvelope, jwk: eventoJwk, tipoEsperado: 'EVENTO' });
   if (evento.alerta_id !== alerta.alerta_id) {
     throw new VerificationError('CANCELACION_ALERTA_MISMATCH', 'El evento no corresponde a esta alerta');
   }

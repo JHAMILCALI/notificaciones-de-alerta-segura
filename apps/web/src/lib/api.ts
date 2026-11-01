@@ -1,10 +1,12 @@
 import {
   API_PREFIX,
   ApiErrorSchema,
+  AlertaListResponseSchema,
   AlertaResponseSchema,
   AuditListResponseSchema,
   CreateDraftRequestSchema,
   CsrfResponseSchema,
+  TrustManifestResponseSchema,
   CSRF_HEADER,
   DraftListResponseSchema,
   DraftResponseSchema,
@@ -19,6 +21,7 @@ import {
   type Draft,
   type LoginRequest,
   type SessionUser,
+  type SignedEnvelope,
   type UserSummary,
 } from '@alertasegura/shared'
 
@@ -72,6 +75,12 @@ export interface ApiClient {
   publishDraft(draftId: string): Promise<AlertaPublicada>
   /** Cancela una alerta propia (201): el servidor firma el evento y el nuevo estado. */
   cancelAlert(alertaId: string): Promise<AlertaPublicada>
+/** Público. Lista las alertas con sus sobres firmados: el estado lo calcula la PWA, no la API. */
+  listAlerts(limit?: number): Promise<AlertaPublicada[]>
+  /** Público. Una alerta con su ESTADO fresco (la API lo vuelve a firmar si caducó). */
+  getAlert(alertaId: string): Promise<AlertaPublicada>
+  /** Público. Manifiesto de confianza firmado por la raíz, tal como lo emitió la CLI. */
+  getTrustManifest(): Promise<SignedEnvelope>
   listAudit(limit?: number): Promise<AuditListResponse['entries']>
   /** Se invoca cuando una petición autenticada devuelve 401 UNAUTHENTICATED (sesión caducada). */
   onUnauthenticated(listener: () => void): () => void
@@ -296,6 +305,20 @@ export function createApiClient(options: ApiClientOptions = {}): ApiClient {
     async cancelAlert(alertaId) {
       const path = `/alerts/${encodeURIComponent(alertaId)}/cancel`
       return (await guarded({ method: 'POST', path, body: {}, schema: AlertaResponseSchema })).alerta
+    },
+
+    async listAlerts(limit) {
+      const query = limit === undefined ? '' : `?limit=${encodeURIComponent(String(limit))}`
+      return (await guarded({ method: 'GET', path: `/alerts${query}`, schema: AlertaListResponseSchema })).alertas
+    },
+
+    async getAlert(alertaId) {
+      const path = `/alerts/${encodeURIComponent(alertaId)}`
+      return (await guarded({ method: 'GET', path, schema: AlertaResponseSchema })).alerta
+    },
+
+    async getTrustManifest() {
+      return (await guarded({ method: 'GET', path: '/trust/manifest', schema: TrustManifestResponseSchema })).manifiesto
     },
 
     async listAudit(limit) {

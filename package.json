@@ -21,6 +21,7 @@
     "lab": "pnpm --filter @alertasegura/database lab",
     "audit:checkpoint": "pnpm --filter @alertasegura/database audit:checkpoint",
     "audit:verify": "pnpm --filter @alertasegura/database audit:verify",
+    "trust:renew": "node tools/trust-cli/src/main.ts renew",
     "build": "pnpm -r --if-present build",
     "typecheck": "pnpm -r --if-present typecheck",
     "test": "pnpm -r --if-present test",

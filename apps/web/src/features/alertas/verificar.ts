@@ -1,0 +1,106 @@
+import { verifyAlerta, verifyManifest, type ResultadoAlerta } from '@alertasegura/verification'
+import type { AlertaPublicada, SignedEnvelope } from '@alertasegura/shared'
+import { isApiError } from '../../lib/api.ts'
+import type { ApiClient } from '../../lib/api.ts'
+import { ROOT_JWK } from '../../trust/root.ts'
+import {
+  loadSnapshot,
+  readManifestVersionMax,
+  rememberManifestVersion,
+  saveSnapshot,
+  type StoredAlert,
+} from '../../trust/storage.ts'
+
+export interface AlertaVerificada {
+  id: string
+  resultado: ResultadoAlerta
+}
+
+export interface Carga<T> {
+  data: T
+  /** `guardada`: no hubo red y se volvió a verificar la última respuesta con la hora real. */
+  fuente: 'red' | 'guardada'
+  verificadoEn: Date
+}
+
+function aStored(alerta: AlertaPublicada): StoredAlert {
+  return { id: alerta.id, alerta: alerta.alerta, eventos: alerta.eventos, estado: alerta.estado }
+}
+
+/**
+ * Verifica en el navegador, con la raíz anclada y la hora real. La versión máxima del manifiesto solo sube
+ * con un manifiesto verificado (S3-22): un manifiesto antiguo o alterado nunca la modifica.
+ */
+async function verificar(alertas: StoredAlert[], manifiesto: SignedEnvelope, ahora: Date): Promise<AlertaVerificada[]> {
+  const versionMinimaVista = readManifestVersionMax()
+  try {
+    const verificado = await verifyManifest({ envelope: manifiesto, rootJwk: ROOT_JWK, ahora, versionMinima: versionMinimaVista })
+    rememberManifestVersion(verificado.version)
+  } catch {
+    // El detalle de por qué falla el manifiesto queda en la evidencia de cada alerta.
+  }
+  return Promise.all(
+    alertas.map(async (a) => ({
+      id: a.id,
+      resultado: await verifyAlerta({
+        alerta: a.alerta,
+        eventos: a.eventos,
+        estado: a.estado,
+        manifiesto,
+        rootJwk: ROOT_JWK,
+        ahora,
+        versionMinimaVista,
+      }),
+    })),
+  )
+}
+
+/** Sin red o con la API caída se usa la última respuesta; cualquier otro error se muestra tal cual. */
+function sinServicio(error: unknown): boolean {
+  return isApiError(error) && (error.code === 'NETWORK_ERROR' || error.status >= 500)
+}
+
+export async function cargarAlertas(api: ApiClient): Promise<Carga<AlertaVerificada[]>> {
+  let alertas: StoredAlert[]
+  let manifiesto: SignedEnvelope
+  let fuente: 'red' | 'guardada' = 'red'
+  try {
+    const [lista, manifest] = await Promise.all([api.listAlerts(), api.getTrustManifest()])
+    alertas = lista.map(aStored)
+    manifiesto = manifest
+    saveSnapshot({ manifiesto, alertas })
+  } catch (error) {
+    const guardada = sinServicio(error) ? loadSnapshot() : null
+    if (guardada === null) throw error
+    alertas = guardada.alertas
+    manifiesto = guardada.manifiesto
+    fuente = 'guardada'
+  }
+  const ahora = new Date()
+  return { data: await verificar(alertas, manifiesto, ahora), fuente, verificadoEn: ahora }
+}
+
+export async function cargarAlerta(api: ApiClient, id: string): Promise<Carga<AlertaVerificada>> {
+  let alerta: StoredAlert
+  let manifiesto: SignedEnvelope
+  let fuente: 'red' | 'guardada' = 'red'
+  try {
+    const [una, manifest] = await Promise.all([api.getAlert(id), api.getTrustManifest()])
+    alerta = aStored(una)
+    manifiesto = manifest
+    // La última alerta vista también sirve para volver a verificarla sin red.
+    const otras = (loadSnapshot()?.alertas ?? []).filter((a) => a.id !== alerta.id)
+    saveSnapshot({ manifiesto, alertas: [alerta, ...otras] })
+  } catch (error) {
+    const guardada = sinServicio(error) ? loadSnapshot() : null
+    const encontrada = guardada?.alertas.find((a) => a.id === id)
+    if (guardada === null || encontrada === undefined) throw error
+    alerta = encontrada
+    manifiesto = guardada.manifiesto
+    fuente = 'guardada'
+  }
+  const ahora = new Date()
+  const [item] = await verificar([alerta], manifiesto, ahora)
+  if (item === undefined) throw new Error('Sin resultado de verificación')
+  return { data: item, fuente, verificadoEn: ahora }
+}
