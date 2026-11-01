@@ -1,0 +1,117 @@
+{
+  "id": "P06",
+  "title": "Cancelación válida / evento falsificado + historial",
+  "base": "http://localhost:3000/api/v1",
+  "startedAt": "2026-11-01T17:49:55.823Z",
+  "finishedAt": "2026-11-01T17:50:10.861Z",
+  "preparation": {
+    "manifestVersion": 2,
+    "keyIdActivo": "llVcSpHkfKfuUn1u84xuiuas6VPUPn2dIrU9KTob75c",
+    "rootKeyId": "spGtZx5pWxQCw3jlHWaV-2iRbhUzbcyjSk00aUQzDuk",
+    "alertaId": "d29f4a44-32da-44c5-8735-4d0da3b25807"
+  },
+  "steps": [
+    {
+      "step": "El dueño cancela su alerta",
+      "expected": "201",
+      "observed": "201",
+      "result": "OK",
+      "detail": {
+        "response": {
+          "alerta": {
+            "id": "d29f4a44-32da-44c5-8735-4d0da3b25807",
+            "emisorId": "49be2d3f-d272-41d5-8396-108867483624",
+            "publishedAt": "2026-11-01T17:49:55.245Z",
+            "resumen": {
+              "tipo": "GRANIZADA",
+              "zona": {
+                "departamento": "LA_PAZ",
+                "municipio": "El Alto"
+              },
+              "severidad": "NARANJA",
+              "mensaje": "Alerta G2 99d1a36b: simulacro de laboratorio, no es una alerta real.",
+              "emitida_en": "2026-11-01T17:49:55Z",
+              "expira_en": "2026-11-02T05:49:55Z"
+            },
+            "alerta": {
+              "payload_canonico": "eyJhbGVydGFfaWQiOiJkMjlmNGE0NC0zMmRhLTQ0YzUtODczNS00ZDBkYTNiMjU4MDciLCJlbWlzb3JfaWQiOiI0OWJlMmQzZi1kMjcyLTQxZDUtODM5Ni0xMDg4Njc0ODM2MjQiLCJlbWl0aWRhX2VuIjoiMjAyNi0xMS0wMVQxNzo0OTo1NVoiLCJleHBpcmFfZW4iOiIyMDI2LTExLTAyVDA1OjQ5OjU1WiIsImtleV9pZCI6ImxsVmNTcEhrZktmdVVuMXU4NHh1aXVhczZWUFVQbjJkSXJVOUtUb2I3NWMiLCJtZW5zYWplIjoiQWxlcnRhIEcyIDk5ZDFhMzZiOiBzaW11bGFjcm8gZGUgbGFib3JhdG9yaW8sIG5vIGVzIHVuYSBhbGVydGEgcmVhbC4iLCJzZXZlcmlkYWQiOiJOQVJBTkpBIiwidGlwbyI6IkdSQU5JWkFEQSIsInRpcG9fZG9jIjoiQUxFUlRBIiwidmVyc2lvbiI6MSwiem9uYSI6eyJkZXBhcnRhbWVudG8iOiJMQV9QQVoiLCJtdW5pY2lwaW8iOiJFbCBBbHRvIn19",
+              "hash_payload": "a0419b0e8fe34edc55f59f71656fafc261f805795afd061472136589760d1268",
+              "firma": "4ZFMXPf-V6upMaK1XzCfZ8IlpRiqbDAZDR-t_CGAGUg63IYasrE4oV3xjp9fOA1H6iz3bvoPhndYyzc3YDTkKA",
+              "key_id": "llVcSpHkfKfuUn1u84xuiuas6VPUPn2dIrU9KTob75c"
+            },
+            "eventos": [
+              {
+                "payload_canonico": "eyJhY2Npb24iOiJDQU5DRUxBQ0lPTiIsImFsZXJ0YV9pZCI6ImQyOWY0YTQ0LTMyZGEtNDRjNS04NzM1LTRkMGRhM2IyNTgwNyIsImVtaXNvcl9pZCI6IjQ5YmUyZDNmLWQyNzItNDFkNS04Mzk2LTEwODg2NzQ4MzYyNCIsImVtaXRpZGFfZW4iOiIyMDI2LTExLTAxVDE3OjQ5OjU1WiIsImV2ZW50b19pZCI6IjYzM2Y2YzllLTQ3ZTUtNDFhOS05MTJkLWUyY2RjMTI2YTYyYiIsImhhc2hfYWxlcnRhIjoiYTA0MTliMGU4ZmUzNGVkYzU1ZjU5ZjcxNjU2ZmFmYzI2MWY4MDU3OTVhZmQwNjE0NzIxMzY1ODk3NjBkMTI2OCIsImtleV9pZCI6ImxsVmNTcEhrZktmdVVuMXU4NHh1aXVhczZWUFVQbjJkSXJVOUtUb2I3NWMiLCJ0aXBvX2RvYyI6IkVWRU5UTyIsInZlcnNpb24iOjF9",
+                "hash_payload": "f029c1fc56bd1217bb526a29f05fd0f485e83f8486411d7ad5b292f7f8a7949b",
+                "firma": "yUAJMtsbLQvgyxm5FyNXzvlSqMPZuxgi2DhIxVhc-Vcbkq7bGPRXsMCz1cRFLm4e1GDLI2jogP4FQMKs8TSbRg",
+                "key_id": "llVcSpHkfKfuUn1u84xuiuas6VPUPn2dIrU9KTob75c"
+              }
+            ],
+            "estado": {
+              "payload_canonico": "eyJhbGVydGFfaWQiOiJkMjlmNGE0NC0zMmRhLTQ0YzUtODczNS00ZDBkYTNiMjU4MDciLCJlc3RhZG8iOiJDQU5DRUxBREEiLCJleHBpcmVzX2F0IjoiMjAyNi0xMS0wMVQxNzo1OTo1NVoiLCJpc3N1ZWRfYXQiOiIyMDI2LTExLTAxVDE3OjQ5OjU1WiIsImtleV9pZCI6ImxsVmNTcEhrZktmdVVuMXU4NHh1aXVhczZWUFVQbjJkSXJVOUtUb2I3NWMiLCJzZWN1ZW5jaWEiOjEsInRpcG9fZG9jIjoiRVNUQURPIiwidWx0aW1vX2V2ZW50b19oYXNoIjoiZjAyOWMxZmM1NmJkMTIxN2JiNTI2YTI5ZjA1ZmQwZjQ4NWU4M2Y4NDg2NDExZDdhZDViMjkyZjdmOGE3OTQ5YiIsInZlcnNpb24iOjF9",
+              "hash_payload": "7e57e7dd5b9927625e367b44bcc530af989afc539fd875c9cb19ed52ee136599",
+              "firma": "UdVZkB3bnhcSMg_UAkIgfcsYNHzlsOYUcJRj4Lb2u7v-IrGe269kxR17SLkOW1C19QTPJwaMU68YQigOhaiGEA",
+              "key_id": "llVcSpHkfKfuUn1u84xuiuas6VPUPn2dIrU9KTob75c"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "El EVENTO verifica y su hash_alerta es el SHA-256 de los bytes de la alerta",
+      "expected": "válido",
+      "observed": "válido (hash_alerta=a0419b0e8fe3…)",
+      "result": "OK"
+    },
+    {
+      "step": "ESTADO firmado: CANCELADA, secuencia 1, encadena el hash del evento, frescura ≤ 600 s",
+      "expected": "CANCELADA/1/hash/≤600",
+      "observed": "CANCELADA/1/hash/600",
+      "result": "OK"
+    },
+    {
+      "step": "Cancelar dos veces",
+      "expected": "409 CONFLICT",
+      "observed": "409 CONFLICT",
+      "result": "OK",
+      "detail": {
+        "response": {
+          "statusCode": 409,
+          "code": "CONFLICT",
+          "message": "La alerta ya fue cancelada"
+        }
+      }
+    },
+    {
+      "step": "Historial visible en la consulta pública",
+      "expected": "1 evento",
+      "observed": "1 evento(s)",
+      "result": "OK"
+    },
+    {
+      "step": "Evento legítimo de OTRA alerta presentado para esta",
+      "expected": "CANCELACION_ALERTA_MISMATCH",
+      "observed": "CANCELACION_ALERTA_MISMATCH",
+      "result": "OK"
+    },
+    {
+      "step": "Evento con hash_alerta alterado",
+      "expected": "SIGNATURE_INVALID",
+      "observed": "SIGNATURE_INVALID",
+      "result": "OK"
+    },
+    {
+      "step": "Evento bien formado firmado con una clave ajena al manifiesto",
+      "expected": "KEY_ID_MISMATCH",
+      "observed": "KEY_ID_MISMATCH",
+      "result": "OK"
+    },
+    {
+      "step": "El mismo evento ajeno haciéndose pasar por la clave activa",
+      "expected": "rechazo",
+      "observed": "SIGNATURE_INVALID",
+      "result": "OK"
+    }
+  ],
+  "status": "APROBADO"
+}

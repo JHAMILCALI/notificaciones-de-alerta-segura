@@ -1,14 +1,14 @@
 {
-  "at": "2026-11-01T17:22:25.489Z",
+  "at": "2026-11-01T17:40:07.067Z",
   "browser": "Google Chrome 156.0.8078.74 (headless)",
-  "web": "http://localhost:4373",
-  "rootDir": "C:/Users/ASUS_TUF/.alertasegura-lab/moto-root",
+  "web": "http://localhost:5173",
+  "rootDir": "C:/Users/ASUS_TUF/.alertasegura-lab/root",
   "steps": [
     {
       "id": "BASE",
       "step": "La alerta publicada se verifica en el navegador y se ve VIGENTE con su texto",
       "result": "OK",
-      "observed": "✔ Vigente Alerta naranja Granizada La Paz · El Alto · emitida 1 nov de 2026, 1:22 p. m. Alerta G3 P10 da6aa0f7: simulacro de laboratorio, no es una alerta real.",
+      "observed": "✔ Vigente Alerta naranja Granizada La Paz · El Alto · emitida 1 nov de 2026, 1:39 p. m. Alerta G3 P10 a78e0587: simulacro de laboratorio, no es una alerta real.",
       "screenshot": "01-base-vigente.png"
     },
     {
@@ -42,7 +42,7 @@
       "id": "P04",
       "step": "Evidencia: la firma era válida pero la clave de confianza falla (❌ «revocada»)",
       "result": "OK",
-      "observed": "✅ Manifiesto de confianza : correcta Manifiesto v3 firmado por la raíz anclada, vigente hasta 2026-11-02T17:22:19Z ✅ Firma de la alerta : correcta Firma ECDSA P-256 válida sobre los bytes recibidos; h",
+      "observed": "✅ Manifiesto de confianza : correcta Manifiesto v3 firmado por la raíz anclada, vigente hasta 2026-11-02T17:40:01Z ✅ Firma de la alerta : correcta Firma ECDSA P-256 válida sobre los bytes recibidos; h",
       "screenshot": "05-p04-evidencia.png"
     },
     {
@@ -55,7 +55,7 @@
       "id": "P05",
       "step": "Antes de adelantar el reloj la alerta de 1 h está VIGENTE",
       "result": "OK",
-      "observed": "✔ Vigente Alerta naranja Granizada La Paz · El Alto · emitida 1 nov de 2026, 1:2"
+      "observed": "✔ Vigente Alerta naranja Granizada La Paz · El Alto · emitida 1 nov de 2026, 1:3"
     },
     {
       "id": "P05",
@@ -68,7 +68,7 @@
       "id": "P05",
       "step": "El panel de evidencia muestra la firma como válida (✅) y la vigencia como fallida (❌)",
       "result": "OK",
-      "observed": "✅ Manifiesto de confianza : correcta Manifiesto v2 firmado por la raíz anclada, vigente hasta 2026-11-02T17:14:43Z ✅ Firma de la alerta : correcta Firma ECDSA P-256 válida sobre los bytes recibidos; hash, key_id y tipo_d",
+      "observed": "✅ Manifiesto de confianza : correcta Manifiesto v2 firmado por la raíz anclada, vigente hasta 2026-11-02T17:38:06Z ✅ Firma de la alerta : correcta Firma ECDSA P-256 válida sobre los bytes recibidos; hash, key_id y tipo_d",
       "screenshot": "07-p05-evidencia.png"
     },
     {
@@ -96,13 +96,13 @@
       "id": "P10",
       "step": "El service worker guardó el shell y ninguna URL /api",
       "result": "OK",
-      "observed": "6 URLs en caché: /index.html, /favicon.svg, /, /manifest.webmanifest, /assets/index-BSii1G4o.css…"
+      "observed": "9 URLs en caché: /index.html, /favicon.svg, /manifest.webmanifest, /, /icon-192.png…"
     },
     {
       "id": "P10",
       "step": "La última respuesta vista se guardó en as_last_alerts (solo sobres firmados)",
       "result": "OK",
-      "observed": "51227 caracteres"
+      "observed": "25119 caracteres"
     },
     {
       "id": "P10",

@@ -12,6 +12,7 @@
  * Requisitos: perfil Docker `g2` en marcha (postgres + signer + api), manifiesto emitido con la CLI y montado
  * en la API, raíz de laboratorio en ~/.alertasegura-lab/root. Credenciales del seed en `.env`.
  * Uso: node tests/security/g2-acceptance.mjs [--base http://localhost:3000/api/v1] [--api-container infra-api-1]
+ *      [--out docs/evidence/g3/regresion-g2]
  */
 import { spawnSync } from 'node:child_process';
 import { createHash, generateKeyPairSync, randomUUID, sign } from 'node:crypto';
@@ -41,7 +42,8 @@ const BASE = arg('--base', env.G2_API_BASE ?? 'http://localhost:3000/api/v1');
 const API_CONTAINER = arg('--api-container', env.G2_API_CONTAINER ?? 'infra-api-1');
 const PG_CONTAINER = arg('--pg-container', env.G2_PG_CONTAINER ?? 'infra-postgres-1');
 const ROOT_JWK_FILE = arg('--root-jwk', join(homedir(), '.alertasegura-lab', 'root', 'root.public.jwk.json'));
-const evidenceDir = join(root, 'docs', 'evidence', 'g2');
+// `--out` permite guardar una regresión sin pisar la evidencia de cierre de la semana 2.
+const evidenceDir = join(root, arg('--out', join('docs', 'evidence', 'g2')));
 
 const V = await import(pathToFileURL(join(root, 'packages', 'verification', 'dist', 'index.js')).href);
 

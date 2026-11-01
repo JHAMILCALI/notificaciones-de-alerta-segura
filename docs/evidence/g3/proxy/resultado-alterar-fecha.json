@@ -1,0 +1,32 @@
+{
+  "at": "2026-11-01T17:40:40.166Z",
+  "mode": "alterar-fecha",
+  "proxy": "http://localhost:8443",
+  "direct": "http://localhost:5173",
+  "rootDir": "C:/Users/ASUS_TUF/.alertasegura-lab/root",
+  "steps": [
+    {
+      "step": "La raíz anclada del bundle no cambia: el JS servido por el proxy es idéntico al directo y contiene la raíz esperada",
+      "result": "OK",
+      "observed": "sha256 db5ec1b63692479d… (igual al directo); contiene x/y de la raíz: true"
+    },
+    {
+      "step": "P11 alterar-fecha → MANIPULADA, firma ❌ y el contenido alterado no se muestra",
+      "result": "OK",
+      "observed": "Manipulada; firma ❌; texto de la alerta oculto",
+      "screenshot": "alterar-fecha-01-detalle.png"
+    },
+    {
+      "step": "El listado también las marca MANIPULADA y ninguna VIGENTE",
+      "result": "OK",
+      "observed": "sin «Vigente» en el listado",
+      "screenshot": "alterar-fecha-02-listado.png"
+    },
+    {
+      "step": "Sin errores inesperados en la consola",
+      "result": "OK",
+      "observed": "3 errores esperados"
+    }
+  ],
+  "status": "APROBADO"
+}
