@@ -1,0 +1,192 @@
+{
+  "$comment": "Generado por packages/verification/scripts/generate-p16-vectors.ts con claves ECDSA P-256 efimeras ya descartadas (raiz, firmante, clave ajena, clave revocada). Solo contiene claves publicas, sobres firmados y el resultado esperado de verifyAlerta.",
+  "rootJwk": {
+    "kty": "EC",
+    "crv": "P-256",
+    "x": "wxlShMRzVipMeVabDge57ZjdVCLitJAECd1gvkZB05I",
+    "y": "SBKTixIX9NCklkO0-83NNNI8kkFIzvcyIfIipvsjER8"
+  },
+  "ahora": "2026-10-26T14:10:00Z",
+  "vectors": [
+    {
+      "id": "ok-control",
+      "description": "Control: alerta de la clave activa del manifiesto, con ESTADO fresco",
+      "input": {
+        "alerta": {
+          "payload_canonico": "eyJhbGVydGFfaWQiOiIzZjFjOWE1Mi04ZDNlLTRjMWItOWY2YS0yYjdkNWUxYTBjMTEiLCJlbWlzb3JfaWQiOiI5YjJlN2YxMC00YTZkLTRkNTgtOGMzMy01ZTBmMWE3YjJkNDQiLCJlbWl0aWRhX2VuIjoiMjAyNi0xMC0yNlQxNDowNTowOVoiLCJleHBpcmFfZW4iOiIyMDI2LTEwLTI2VDIwOjA1OjA5WiIsImtleV9pZCI6Ik1LTFlGY0xMN2sxdkY1azg3bWhOend5cTZLRkdGSlUwbWxteG8temNfRkUiLCJtZW5zYWplIjoiRGVzYm9yZGUgZGVsIHLDrW8gUGlyYcOtIGVuIGxhIHpvbmEgbm9ydGU6IGV2YWN1YXIgaGFjaWEgdGVycmVubyBhbHRvLiIsInNldmVyaWRhZCI6Ik5BUkFOSkEiLCJ0aXBvIjoiSU5VTkRBQ0lPTiIsInRpcG9fZG9jIjoiQUxFUlRBIiwidmVyc2lvbiI6MSwiem9uYSI6eyJkZXBhcnRhbWVudG8iOiJTQU5UQV9DUlVaIiwibXVuaWNpcGlvIjoiV2FybmVzIn19",
+          "hash_payload": "1434189b6e78530f0fdf83a841adf977375041ccb5e05e70bd70d3e623c859fb",
+          "firma": "GcojeOKKbycN0QhUeby39aSfJLqy7QUjKp8q07hH4HOyxO7_hGyCn5GbhIjRS-csRAdjfvUeM_c94Odna0u06Q",
+          "key_id": "MKLYFcLL7k1vF5k87mhNzwyq6KFGFJU0mlmxo-zc_FE"
+        },
+        "eventos": [],
+        "estado": {
+          "payload_canonico": "eyJhbGVydGFfaWQiOiIzZjFjOWE1Mi04ZDNlLTRjMWItOWY2YS0yYjdkNWUxYTBjMTEiLCJlc3RhZG8iOiJWSUdFTlRFIiwiZXhwaXJlc19hdCI6IjIwMjYtMTAtMjZUMTQ6MTU6MTBaIiwiaXNzdWVkX2F0IjoiMjAyNi0xMC0yNlQxNDowNToxMFoiLCJrZXlfaWQiOiJNS0xZRmNMTDdrMXZGNWs4N21oTnp3eXE2S0ZHRkpVMG1sbXhvLXpjX0ZFIiwic2VjdWVuY2lhIjowLCJ0aXBvX2RvYyI6IkVTVEFETyIsInVsdGltb19ldmVudG9faGFzaCI6bnVsbCwidmVyc2lvbiI6MX0",
+          "hash_payload": "e9466e7f4ccdc0ae043cb891c5ec968c1593da262f8dcbbc5adea88cbb44f589",
+          "firma": "qh8ex2VUWKlQL1uI2G8vpQlz4EUh1nz8zuuGcRv29d0KxgFDwH2W2d_AfRiZlCY_l8x4_TdxdEqfB3StL1w5Gg",
+          "key_id": "MKLYFcLL7k1vF5k87mhNzwyq6KFGFJU0mlmxo-zc_FE"
+        },
+        "manifiesto": {
+          "payload_canonico": "eyJjbGF2ZXMiOlt7Imp3ayI6eyJjcnYiOiJQLTI1NiIsImt0eSI6IkVDIiwieCI6IkNRbFd5WFBQTWl3a1J1REdkaFFpdEFNN0ZIRllmd2FJdWdDdHQySnNMWEEiLCJ5IjoieXUyNGhOT3NXUUk1YmdsbDd3S0trV3htZ0J6OXNjV0hPdnB4ZHUzeEhIQSJ9LCJrZXlfaWQiOiJNS0xZRmNMTDdrMXZGNWs4N21oTnp3eXE2S0ZHRkpVMG1sbXhvLXpjX0ZFIn1dLCJlbWlzb3Jlc19hdXRvcml6YWRvcyI6WyI5YjJlN2YxMC00YTZkLTRkNTgtOGMzMy01ZTBmMWE3YjJkNDQiXSwiZXhwaXJlc19hdCI6IjIwMjYtMTAtMjdUMTI6MDA6MDBaIiwiaXNzdWVkX2F0IjoiMjAyNi0xMC0yNlQxMjowMDowMFoiLCJrZXlfaWRfYWN0aXZvIjoiTUtMWUZjTEw3azF2RjVrODdtaE56d3lxNktGR0ZKVTBtbG14by16Y19GRSIsInJldm9jYWRhcyI6W10sInJvb3Rfa2V5X2lkIjoiWjVxaW4zUnNxUUxVMTBmdWJPeDdCVm9iaU0yRVJkdTk1Nk1tNV9GS1RMayIsInRpcG9fZG9jIjoiTUFOSUZJRVNUTyIsInZlcnNpb24iOjF9",
+          "hash_payload": "0c6073b8a5f82120b1400ba3c7ce1032a66c49041c8bc088a1f1357e27e8b5dd",
+          "firma": "0Cva-pZESwKa1qh8Zy1_VAhismjQ5ocOJe4Hulpe1dwhe9cTFx3T6OH1TqaipwQu74eDhxCow3KPjTxuhI3YwA",
+          "key_id": "Z5qin3RsqQLU10fubOx7BVobiM2ERdu956Mm5_FKTLk"
+        },
+        "versionMinimaVista": 1
+      },
+      "expected": {
+        "estado": "VIGENTE",
+        "decidida_por": null
+      }
+    },
+    {
+      "id": "clave-ajena",
+      "description": "Alerta con firma válida de una clave que no está en el manifiesto",
+      "input": {
+        "alerta": {
+          "payload_canonico": "eyJhbGVydGFfaWQiOiIzZjFjOWE1Mi04ZDNlLTRjMWItOWY2YS0yYjdkNWUxYTBjMTEiLCJlbWlzb3JfaWQiOiI5YjJlN2YxMC00YTZkLTRkNTgtOGMzMy01ZTBmMWE3YjJkNDQiLCJlbWl0aWRhX2VuIjoiMjAyNi0xMC0yNlQxNDowNTowOVoiLCJleHBpcmFfZW4iOiIyMDI2LTEwLTI2VDIwOjA1OjA5WiIsImtleV9pZCI6ImQ5UXpiZmFZVGZySjIybEhRY0pBMFp2dS14OEV5Z25PN0NCc0VWSXc5cEkiLCJtZW5zYWplIjoiRGVzYm9yZGUgZGVsIHLDrW8gUGlyYcOtIGVuIGxhIHpvbmEgbm9ydGU6IGV2YWN1YXIgaGFjaWEgdGVycmVubyBhbHRvLiIsInNldmVyaWRhZCI6Ik5BUkFOSkEiLCJ0aXBvIjoiSU5VTkRBQ0lPTiIsInRpcG9fZG9jIjoiQUxFUlRBIiwidmVyc2lvbiI6MSwiem9uYSI6eyJkZXBhcnRhbWVudG8iOiJTQU5UQV9DUlVaIiwibXVuaWNpcGlvIjoiV2FybmVzIn19",
+          "hash_payload": "e91a1637b603a026b1638ba8c83aab3a862f2f00820cc2f1769b7a9083c160ed",
+          "firma": "hfaYzyby1SAqT8rOCpPAIW7D_rJNNgiWOXJyDuqsleRaZH5sDbX-nyPqppr5mzAxEJUblo5o7clsa5FHi4HquQ",
+          "key_id": "d9QzbfaYTfrJ22lHQcJA0Zvu-x8EygnO7CBsEVIw9pI"
+        },
+        "eventos": [],
+        "estado": {
+          "payload_canonico": "eyJhbGVydGFfaWQiOiIzZjFjOWE1Mi04ZDNlLTRjMWItOWY2YS0yYjdkNWUxYTBjMTEiLCJlc3RhZG8iOiJWSUdFTlRFIiwiZXhwaXJlc19hdCI6IjIwMjYtMTAtMjZUMTQ6MTU6MTBaIiwiaXNzdWVkX2F0IjoiMjAyNi0xMC0yNlQxNDowNToxMFoiLCJrZXlfaWQiOiJkOVF6YmZhWVRmckoyMmxIUWNKQTBadnUteDhFeWduTzdDQnNFVkl3OXBJIiwic2VjdWVuY2lhIjowLCJ0aXBvX2RvYyI6IkVTVEFETyIsInVsdGltb19ldmVudG9faGFzaCI6bnVsbCwidmVyc2lvbiI6MX0",
+          "hash_payload": "b21791bf749e9d43dcd2d0479ccd0713af0c249ed49fe85de78170c5507267c0",
+          "firma": "k2k6hDLdMkFId-9D1nko1TGNlMD8NfP6TGKyqMn5_mbRM7rCYOBXwS1LFbuAMD05wLKXcwfF4gmk5FZYvgzLNg",
+          "key_id": "d9QzbfaYTfrJ22lHQcJA0Zvu-x8EygnO7CBsEVIw9pI"
+        },
+        "manifiesto": {
+          "payload_canonico": "eyJjbGF2ZXMiOlt7Imp3ayI6eyJjcnYiOiJQLTI1NiIsImt0eSI6IkVDIiwieCI6IkNRbFd5WFBQTWl3a1J1REdkaFFpdEFNN0ZIRllmd2FJdWdDdHQySnNMWEEiLCJ5IjoieXUyNGhOT3NXUUk1YmdsbDd3S0trV3htZ0J6OXNjV0hPdnB4ZHUzeEhIQSJ9LCJrZXlfaWQiOiJNS0xZRmNMTDdrMXZGNWs4N21oTnp3eXE2S0ZHRkpVMG1sbXhvLXpjX0ZFIn1dLCJlbWlzb3Jlc19hdXRvcml6YWRvcyI6WyI5YjJlN2YxMC00YTZkLTRkNTgtOGMzMy01ZTBmMWE3YjJkNDQiXSwiZXhwaXJlc19hdCI6IjIwMjYtMTAtMjdUMTI6MDA6MDBaIiwiaXNzdWVkX2F0IjoiMjAyNi0xMC0yNlQxMjowMDowMFoiLCJrZXlfaWRfYWN0aXZvIjoiTUtMWUZjTEw3azF2RjVrODdtaE56d3lxNktGR0ZKVTBtbG14by16Y19GRSIsInJldm9jYWRhcyI6W10sInJvb3Rfa2V5X2lkIjoiWjVxaW4zUnNxUUxVMTBmdWJPeDdCVm9iaU0yRVJkdTk1Nk1tNV9GS1RMayIsInRpcG9fZG9jIjoiTUFOSUZJRVNUTyIsInZlcnNpb24iOjF9",
+          "hash_payload": "0c6073b8a5f82120b1400ba3c7ce1032a66c49041c8bc088a1f1357e27e8b5dd",
+          "firma": "0Cva-pZESwKa1qh8Zy1_VAhismjQ5ocOJe4Hulpe1dwhe9cTFx3T6OH1TqaipwQu74eDhxCow3KPjTxuhI3YwA",
+          "key_id": "Z5qin3RsqQLU10fubOx7BVobiM2ERdu956Mm5_FKTLk"
+        },
+        "versionMinimaVista": 1
+      },
+      "expected": {
+        "estado": "NO_CONFIABLE",
+        "decidida_por": "clave_confiable"
+      }
+    },
+    {
+      "id": "clave-ajena-con-estado-de-la-legitima",
+      "description": "Alerta de una clave ajena acompañada de un ESTADO VIGENTE legítimo de la misma alerta",
+      "input": {
+        "alerta": {
+          "payload_canonico": "eyJhbGVydGFfaWQiOiIzZjFjOWE1Mi04ZDNlLTRjMWItOWY2YS0yYjdkNWUxYTBjMTEiLCJlbWlzb3JfaWQiOiI5YjJlN2YxMC00YTZkLTRkNTgtOGMzMy01ZTBmMWE3YjJkNDQiLCJlbWl0aWRhX2VuIjoiMjAyNi0xMC0yNlQxNDowNTowOVoiLCJleHBpcmFfZW4iOiIyMDI2LTEwLTI2VDIwOjA1OjA5WiIsImtleV9pZCI6ImQ5UXpiZmFZVGZySjIybEhRY0pBMFp2dS14OEV5Z25PN0NCc0VWSXc5cEkiLCJtZW5zYWplIjoiRGVzYm9yZGUgZGVsIHLDrW8gUGlyYcOtIGVuIGxhIHpvbmEgbm9ydGU6IGV2YWN1YXIgaGFjaWEgdGVycmVubyBhbHRvLiIsInNldmVyaWRhZCI6Ik5BUkFOSkEiLCJ0aXBvIjoiSU5VTkRBQ0lPTiIsInRpcG9fZG9jIjoiQUxFUlRBIiwidmVyc2lvbiI6MSwiem9uYSI6eyJkZXBhcnRhbWVudG8iOiJTQU5UQV9DUlVaIiwibXVuaWNpcGlvIjoiV2FybmVzIn19",
+          "hash_payload": "e91a1637b603a026b1638ba8c83aab3a862f2f00820cc2f1769b7a9083c160ed",
+          "firma": "lZCpgEGREJKLXrkOkiQblu3ZtrhrDsP9d90zerT8eMqoQTHbLtqf3Y6B9NH11jR7vkNwKygzxY0B-NA46VVdQA",
+          "key_id": "d9QzbfaYTfrJ22lHQcJA0Zvu-x8EygnO7CBsEVIw9pI"
+        },
+        "eventos": [],
+        "estado": {
+          "payload_canonico": "eyJhbGVydGFfaWQiOiIzZjFjOWE1Mi04ZDNlLTRjMWItOWY2YS0yYjdkNWUxYTBjMTEiLCJlc3RhZG8iOiJWSUdFTlRFIiwiZXhwaXJlc19hdCI6IjIwMjYtMTAtMjZUMTQ6MTU6MTBaIiwiaXNzdWVkX2F0IjoiMjAyNi0xMC0yNlQxNDowNToxMFoiLCJrZXlfaWQiOiJNS0xZRmNMTDdrMXZGNWs4N21oTnp3eXE2S0ZHRkpVMG1sbXhvLXpjX0ZFIiwic2VjdWVuY2lhIjowLCJ0aXBvX2RvYyI6IkVTVEFETyIsInVsdGltb19ldmVudG9faGFzaCI6bnVsbCwidmVyc2lvbiI6MX0",
+          "hash_payload": "e9466e7f4ccdc0ae043cb891c5ec968c1593da262f8dcbbc5adea88cbb44f589",
+          "firma": "biaLhh4iHhenr3CkkeJAhyCAjXqOu1dS7OzjF_n-ZasPP9YjLYe8pM-LCM1IJ2UZ3au_chRxHKUCMsyfZST-4g",
+          "key_id": "MKLYFcLL7k1vF5k87mhNzwyq6KFGFJU0mlmxo-zc_FE"
+        },
+        "manifiesto": {
+          "payload_canonico": "eyJjbGF2ZXMiOlt7Imp3ayI6eyJjcnYiOiJQLTI1NiIsImt0eSI6IkVDIiwieCI6IkNRbFd5WFBQTWl3a1J1REdkaFFpdEFNN0ZIRllmd2FJdWdDdHQySnNMWEEiLCJ5IjoieXUyNGhOT3NXUUk1YmdsbDd3S0trV3htZ0J6OXNjV0hPdnB4ZHUzeEhIQSJ9LCJrZXlfaWQiOiJNS0xZRmNMTDdrMXZGNWs4N21oTnp3eXE2S0ZHRkpVMG1sbXhvLXpjX0ZFIn1dLCJlbWlzb3Jlc19hdXRvcml6YWRvcyI6WyI5YjJlN2YxMC00YTZkLTRkNTgtOGMzMy01ZTBmMWE3YjJkNDQiXSwiZXhwaXJlc19hdCI6IjIwMjYtMTAtMjdUMTI6MDA6MDBaIiwiaXNzdWVkX2F0IjoiMjAyNi0xMC0yNlQxMjowMDowMFoiLCJrZXlfaWRfYWN0aXZvIjoiTUtMWUZjTEw3azF2RjVrODdtaE56d3lxNktGR0ZKVTBtbG14by16Y19GRSIsInJldm9jYWRhcyI6W10sInJvb3Rfa2V5X2lkIjoiWjVxaW4zUnNxUUxVMTBmdWJPeDdCVm9iaU0yRVJkdTk1Nk1tNV9GS1RMayIsInRpcG9fZG9jIjoiTUFOSUZJRVNUTyIsInZlcnNpb24iOjF9",
+          "hash_payload": "0c6073b8a5f82120b1400ba3c7ce1032a66c49041c8bc088a1f1357e27e8b5dd",
+          "firma": "0Cva-pZESwKa1qh8Zy1_VAhismjQ5ocOJe4Hulpe1dwhe9cTFx3T6OH1TqaipwQu74eDhxCow3KPjTxuhI3YwA",
+          "key_id": "Z5qin3RsqQLU10fubOx7BVobiM2ERdu956Mm5_FKTLk"
+        },
+        "versionMinimaVista": 1
+      },
+      "expected": {
+        "estado": "NO_CONFIABLE",
+        "decidida_por": "clave_confiable"
+      }
+    },
+    {
+      "id": "clave-revocada",
+      "description": "Alerta con firma válida de una clave que el manifiesto v2 revoca (revocar invalida todas sus firmas)",
+      "input": {
+        "alerta": {
+          "payload_canonico": "eyJhbGVydGFfaWQiOiIzZjFjOWE1Mi04ZDNlLTRjMWItOWY2YS0yYjdkNWUxYTBjMTEiLCJlbWlzb3JfaWQiOiI5YjJlN2YxMC00YTZkLTRkNTgtOGMzMy01ZTBmMWE3YjJkNDQiLCJlbWl0aWRhX2VuIjoiMjAyNi0xMC0yNlQxNDowNTowOVoiLCJleHBpcmFfZW4iOiIyMDI2LTEwLTI2VDIwOjA1OjA5WiIsImtleV9pZCI6Ii04UDR1bVpUbzVVRTNPZXVGWE80OE5JOTI0STNFalJ1WHBSRUFrTHZsOGsiLCJtZW5zYWplIjoiRGVzYm9yZGUgZGVsIHLDrW8gUGlyYcOtIGVuIGxhIHpvbmEgbm9ydGU6IGV2YWN1YXIgaGFjaWEgdGVycmVubyBhbHRvLiIsInNldmVyaWRhZCI6Ik5BUkFOSkEiLCJ0aXBvIjoiSU5VTkRBQ0lPTiIsInRpcG9fZG9jIjoiQUxFUlRBIiwidmVyc2lvbiI6MSwiem9uYSI6eyJkZXBhcnRhbWVudG8iOiJTQU5UQV9DUlVaIiwibXVuaWNpcGlvIjoiV2FybmVzIn19",
+          "hash_payload": "2f18bb53031c4bac5a37c4abbafb5d9881cb3707a91535bcc31165a5f6cf5def",
+          "firma": "ZbDMsLmQzg8AybcxTPkf_GmHOiW5S_fHn1gNdP-pbf9hnHnVm_yq7nJg4_RKLoYQz6DIO9EtXWT6Q7LFQ_vDRw",
+          "key_id": "-8P4umZTo5UE3OeuFXO48NI924I3EjRuXpREAkLvl8k"
+        },
+        "eventos": [],
+        "estado": {
+          "payload_canonico": "eyJhbGVydGFfaWQiOiIzZjFjOWE1Mi04ZDNlLTRjMWItOWY2YS0yYjdkNWUxYTBjMTEiLCJlc3RhZG8iOiJWSUdFTlRFIiwiZXhwaXJlc19hdCI6IjIwMjYtMTAtMjZUMTQ6MTU6MTBaIiwiaXNzdWVkX2F0IjoiMjAyNi0xMC0yNlQxNDowNToxMFoiLCJrZXlfaWQiOiItOFA0dW1aVG81VUUzT2V1RlhPNDhOSTkyNEkzRWpSdVhwUkVBa0x2bDhrIiwic2VjdWVuY2lhIjowLCJ0aXBvX2RvYyI6IkVTVEFETyIsInVsdGltb19ldmVudG9faGFzaCI6bnVsbCwidmVyc2lvbiI6MX0",
+          "hash_payload": "3ba3431c71bd46cc3d2e055d1e559d1bee515ec623858e741cb08b79d693bae1",
+          "firma": "5FyoWTl2apaLZ3GOuUstwfybA1OmyKYghMS6YqGZoWHPbF4dg2OmMDZgZpZYMeCGB-LFcd_wiKpGsJH2qkB3vA",
+          "key_id": "-8P4umZTo5UE3OeuFXO48NI924I3EjRuXpREAkLvl8k"
+        },
+        "manifiesto": {
+          "payload_canonico": "eyJjbGF2ZXMiOlt7Imp3ayI6eyJjcnYiOiJQLTI1NiIsImt0eSI6IkVDIiwieCI6Imk2andPTUpBYnRJQmRuMC1EVGEwcjF1UjY4TWVnWjhtM241dHBXdjFFUW8iLCJ5Ijoidk50czVLbmJyWUNDTEtKVnpNdWhDX1NZXzU2bzRLT2ROM09BdnplYkJEUSJ9LCJrZXlfaWQiOiItOFA0dW1aVG81VUUzT2V1RlhPNDhOSTkyNEkzRWpSdVhwUkVBa0x2bDhrIn0seyJqd2siOnsiY3J2IjoiUC0yNTYiLCJrdHkiOiJFQyIsIngiOiJESkRuVjYwdDJtX2hkVnVfS1pUTURKdEgwbkNtVnhJSXZpdFV5c2xubmF3IiwieSI6IlZ1RDREMm50SmJBb05wUGRhdUttcVJqbXYxMDlRT01fZVpZdTdsaWRXMFUifSwia2V5X2lkIjoiRlRFcVVRU0dyWC1TZ3lvSTZVTWFIa0VYNXk0dFpLdHlKb09kdjdYb1J4VSJ9XSwiZW1pc29yZXNfYXV0b3JpemFkb3MiOlsiOWIyZTdmMTAtNGE2ZC00ZDU4LThjMzMtNWUwZjFhN2IyZDQ0Il0sImV4cGlyZXNfYXQiOiIyMDI2LTEwLTI3VDEyOjAwOjAwWiIsImlzc3VlZF9hdCI6IjIwMjYtMTAtMjZUMTI6MDA6MDBaIiwia2V5X2lkX2FjdGl2byI6IkZURXFVUVNHclgtU2d5b0k2VU1hSGtFWDV5NHRaS3R5Sm9PZHY3WG9SeFUiLCJyZXZvY2FkYXMiOlsiLThQNHVtWlRvNVVFM09ldUZYTzQ4Tkk5MjRJM0VqUnVYcFJFQWtMdmw4ayJdLCJyb290X2tleV9pZCI6Ilo1cWluM1JzcVFMVTEwZnViT3g3QlZvYmlNMkVSZHU5NTZNbTVfRktUTGsiLCJ0aXBvX2RvYyI6Ik1BTklGSUVTVE8iLCJ2ZXJzaW9uIjoyfQ",
+          "hash_payload": "d216ab48328d4ae7bed89aa0ed5f61a3b323bfdea37ec4ed51d3a5aae61ae1c2",
+          "firma": "7xK-d_3GAInWXACAHydiXLsADSU2U6zJUKrKeMi7YjMvTm7ufAlCzV_FkFpPoiQboAOFxAc_Ws2VPrZmEm17bg",
+          "key_id": "Z5qin3RsqQLU10fubOx7BVobiM2ERdu956Mm5_FKTLk"
+        },
+        "versionMinimaVista": 2
+      },
+      "expected": {
+        "estado": "NO_CONFIABLE",
+        "decidida_por": "clave_confiable"
+      }
+    },
+    {
+      "id": "clave-revocada-anterior-a-la-revocacion",
+      "description": "La misma alerta con el manifiesto v1 (antes de revocar) era de confianza: la revocación no mira emitida_en",
+      "input": {
+        "alerta": {
+          "payload_canonico": "eyJhbGVydGFfaWQiOiIzZjFjOWE1Mi04ZDNlLTRjMWItOWY2YS0yYjdkNWUxYTBjMTEiLCJlbWlzb3JfaWQiOiI5YjJlN2YxMC00YTZkLTRkNTgtOGMzMy01ZTBmMWE3YjJkNDQiLCJlbWl0aWRhX2VuIjoiMjAyNi0xMC0yNlQxNDowNTowOVoiLCJleHBpcmFfZW4iOiIyMDI2LTEwLTI2VDIwOjA1OjA5WiIsImtleV9pZCI6Ii04UDR1bVpUbzVVRTNPZXVGWE80OE5JOTI0STNFalJ1WHBSRUFrTHZsOGsiLCJtZW5zYWplIjoiRGVzYm9yZGUgZGVsIHLDrW8gUGlyYcOtIGVuIGxhIHpvbmEgbm9ydGU6IGV2YWN1YXIgaGFjaWEgdGVycmVubyBhbHRvLiIsInNldmVyaWRhZCI6Ik5BUkFOSkEiLCJ0aXBvIjoiSU5VTkRBQ0lPTiIsInRpcG9fZG9jIjoiQUxFUlRBIiwidmVyc2lvbiI6MSwiem9uYSI6eyJkZXBhcnRhbWVudG8iOiJTQU5UQV9DUlVaIiwibXVuaWNpcGlvIjoiV2FybmVzIn19",
+          "hash_payload": "2f18bb53031c4bac5a37c4abbafb5d9881cb3707a91535bcc31165a5f6cf5def",
+          "firma": "g1_ESoNrCmuWsY___sG4y-Bc_eaph7zqY0wBxZaMs9LImd6EYST3z2Tj-Ls-NQjeIxJTUasHcoKZqeAMgOQPCw",
+          "key_id": "-8P4umZTo5UE3OeuFXO48NI924I3EjRuXpREAkLvl8k"
+        },
+        "eventos": [],
+        "estado": {
+          "payload_canonico": "eyJhbGVydGFfaWQiOiIzZjFjOWE1Mi04ZDNlLTRjMWItOWY2YS0yYjdkNWUxYTBjMTEiLCJlc3RhZG8iOiJWSUdFTlRFIiwiZXhwaXJlc19hdCI6IjIwMjYtMTAtMjZUMTQ6MTU6MTBaIiwiaXNzdWVkX2F0IjoiMjAyNi0xMC0yNlQxNDowNToxMFoiLCJrZXlfaWQiOiItOFA0dW1aVG81VUUzT2V1RlhPNDhOSTkyNEkzRWpSdVhwUkVBa0x2bDhrIiwic2VjdWVuY2lhIjowLCJ0aXBvX2RvYyI6IkVTVEFETyIsInVsdGltb19ldmVudG9faGFzaCI6bnVsbCwidmVyc2lvbiI6MX0",
+          "hash_payload": "3ba3431c71bd46cc3d2e055d1e559d1bee515ec623858e741cb08b79d693bae1",
+          "firma": "vY8JQ3ieZfj-RLCoEL6wQcqX0AiLZTKZOE1ioWRapsOUi-e3blX1LOSadntdkSxtBBuFsAmPHtsBpeJu4g5ydw",
+          "key_id": "-8P4umZTo5UE3OeuFXO48NI924I3EjRuXpREAkLvl8k"
+        },
+        "manifiesto": {
+          "payload_canonico": "eyJjbGF2ZXMiOlt7Imp3ayI6eyJjcnYiOiJQLTI1NiIsImt0eSI6IkVDIiwieCI6Imk2andPTUpBYnRJQmRuMC1EVGEwcjF1UjY4TWVnWjhtM241dHBXdjFFUW8iLCJ5Ijoidk50czVLbmJyWUNDTEtKVnpNdWhDX1NZXzU2bzRLT2ROM09BdnplYkJEUSJ9LCJrZXlfaWQiOiItOFA0dW1aVG81VUUzT2V1RlhPNDhOSTkyNEkzRWpSdVhwUkVBa0x2bDhrIn1dLCJlbWlzb3Jlc19hdXRvcml6YWRvcyI6WyI5YjJlN2YxMC00YTZkLTRkNTgtOGMzMy01ZTBmMWE3YjJkNDQiXSwiZXhwaXJlc19hdCI6IjIwMjYtMTAtMjdUMTI6MDA6MDBaIiwiaXNzdWVkX2F0IjoiMjAyNi0xMC0yNlQxMjowMDowMFoiLCJrZXlfaWRfYWN0aXZvIjoiLThQNHVtWlRvNVVFM09ldUZYTzQ4Tkk5MjRJM0VqUnVYcFJFQWtMdmw4ayIsInJldm9jYWRhcyI6W10sInJvb3Rfa2V5X2lkIjoiWjVxaW4zUnNxUUxVMTBmdWJPeDdCVm9iaU0yRVJkdTk1Nk1tNV9GS1RMayIsInRpcG9fZG9jIjoiTUFOSUZJRVNUTyIsInZlcnNpb24iOjF9",
+          "hash_payload": "60af7278b98cf402d04958b42418bcc1b4dfc1aa0fc55fb5416d443c97a6c64a",
+          "firma": "dS_eRTZk1Fbub0aoGx4LU9KHy2qiFGMalsunPpIKG_Hd20Ve1AQWBdSzKQOno-iDJE6YkTdpiPWsFKJdLxkzyw",
+          "key_id": "Z5qin3RsqQLU10fubOx7BVobiM2ERdu956Mm5_FKTLk"
+        },
+        "versionMinimaVista": 1
+      },
+      "expected": {
+        "estado": "VIGENTE",
+        "decidida_por": null
+      }
+    },
+    {
+      "id": "clave-ajena-declarando-key-id-legitimo",
+      "description": "Firma de una clave ajena con el key_id de la clave legítima: la firma no verifica",
+      "input": {
+        "alerta": {
+          "payload_canonico": "eyJhbGVydGFfaWQiOiIzZjFjOWE1Mi04ZDNlLTRjMWItOWY2YS0yYjdkNWUxYTBjMTEiLCJlbWlzb3JfaWQiOiI5YjJlN2YxMC00YTZkLTRkNTgtOGMzMy01ZTBmMWE3YjJkNDQiLCJlbWl0aWRhX2VuIjoiMjAyNi0xMC0yNlQxNDowNTowOVoiLCJleHBpcmFfZW4iOiIyMDI2LTEwLTI2VDIwOjA1OjA5WiIsImtleV9pZCI6ImQ5UXpiZmFZVGZySjIybEhRY0pBMFp2dS14OEV5Z25PN0NCc0VWSXc5cEkiLCJtZW5zYWplIjoiRGVzYm9yZGUgZGVsIHLDrW8gUGlyYcOtIGVuIGxhIHpvbmEgbm9ydGU6IGV2YWN1YXIgaGFjaWEgdGVycmVubyBhbHRvLiIsInNldmVyaWRhZCI6Ik5BUkFOSkEiLCJ0aXBvIjoiSU5VTkRBQ0lPTiIsInRpcG9fZG9jIjoiQUxFUlRBIiwidmVyc2lvbiI6MSwiem9uYSI6eyJkZXBhcnRhbWVudG8iOiJTQU5UQV9DUlVaIiwibXVuaWNpcGlvIjoiV2FybmVzIn19",
+          "hash_payload": "e91a1637b603a026b1638ba8c83aab3a862f2f00820cc2f1769b7a9083c160ed",
+          "firma": "5z1upqQ1l7Hqrq7Z-ikSvOxgAm7k3FzlBjXTZ7fFS8Uc_kaDeQU6oYdArkgVGQ4wGpKTsVPr9OTBbK7ct2AaFA",
+          "key_id": "MKLYFcLL7k1vF5k87mhNzwyq6KFGFJU0mlmxo-zc_FE"
+        },
+        "eventos": [],
+        "estado": {
+          "payload_canonico": "eyJhbGVydGFfaWQiOiIzZjFjOWE1Mi04ZDNlLTRjMWItOWY2YS0yYjdkNWUxYTBjMTEiLCJlc3RhZG8iOiJWSUdFTlRFIiwiZXhwaXJlc19hdCI6IjIwMjYtMTAtMjZUMTQ6MTU6MTBaIiwiaXNzdWVkX2F0IjoiMjAyNi0xMC0yNlQxNDowNToxMFoiLCJrZXlfaWQiOiJNS0xZRmNMTDdrMXZGNWs4N21oTnp3eXE2S0ZHRkpVMG1sbXhvLXpjX0ZFIiwic2VjdWVuY2lhIjowLCJ0aXBvX2RvYyI6IkVTVEFETyIsInVsdGltb19ldmVudG9faGFzaCI6bnVsbCwidmVyc2lvbiI6MX0",
+          "hash_payload": "e9466e7f4ccdc0ae043cb891c5ec968c1593da262f8dcbbc5adea88cbb44f589",
+          "firma": "rJPhYH382ORM6duHNZyqnUc1G2yW-Z-GkAMKTtejlQsbqN476fh2mtvnfv5Cfc1QWXJayqYYvkMyiLiF7Epd3Q",
+          "key_id": "MKLYFcLL7k1vF5k87mhNzwyq6KFGFJU0mlmxo-zc_FE"
+        },
+        "manifiesto": {
+          "payload_canonico": "eyJjbGF2ZXMiOlt7Imp3ayI6eyJjcnYiOiJQLTI1NiIsImt0eSI6IkVDIiwieCI6IkNRbFd5WFBQTWl3a1J1REdkaFFpdEFNN0ZIRllmd2FJdWdDdHQySnNMWEEiLCJ5IjoieXUyNGhOT3NXUUk1YmdsbDd3S0trV3htZ0J6OXNjV0hPdnB4ZHUzeEhIQSJ9LCJrZXlfaWQiOiJNS0xZRmNMTDdrMXZGNWs4N21oTnp3eXE2S0ZHRkpVMG1sbXhvLXpjX0ZFIn1dLCJlbWlzb3Jlc19hdXRvcml6YWRvcyI6WyI5YjJlN2YxMC00YTZkLTRkNTgtOGMzMy01ZTBmMWE3YjJkNDQiXSwiZXhwaXJlc19hdCI6IjIwMjYtMTAtMjdUMTI6MDA6MDBaIiwiaXNzdWVkX2F0IjoiMjAyNi0xMC0yNlQxMjowMDowMFoiLCJrZXlfaWRfYWN0aXZvIjoiTUtMWUZjTEw3azF2RjVrODdtaE56d3lxNktGR0ZKVTBtbG14by16Y19GRSIsInJldm9jYWRhcyI6W10sInJvb3Rfa2V5X2lkIjoiWjVxaW4zUnNxUUxVMTBmdWJPeDdCVm9iaU0yRVJkdTk1Nk1tNV9GS1RMayIsInRpcG9fZG9jIjoiTUFOSUZJRVNUTyIsInZlcnNpb24iOjF9",
+          "hash_payload": "0c6073b8a5f82120b1400ba3c7ce1032a66c49041c8bc088a1f1357e27e8b5dd",
+          "firma": "0Cva-pZESwKa1qh8Zy1_VAhismjQ5ocOJe4Hulpe1dwhe9cTFx3T6OH1TqaipwQu74eDhxCow3KPjTxuhI3YwA",
+          "key_id": "Z5qin3RsqQLU10fubOx7BVobiM2ERdu956Mm5_FKTLk"
+        },
+        "versionMinimaVista": 1
+      },
+      "expected": {
+        "estado": "MANIPULADA",
+        "decidida_por": "firma_alerta"
+      }
+    }
+  ]
+}
