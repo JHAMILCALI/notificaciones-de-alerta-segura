@@ -134,9 +134,9 @@ describe('service worker del shell (E-3, P10)', () => {
   })
 
   it('al activar borra las cachés antiguas', async () => {
-    await worker.caches.open('alertasegura-shell-v0')
+    await worker.caches.open('alertasegura-shell-v1')
     await worker.dispatch('install')
     await worker.dispatch('activate')
-    expect(worker.caches.delete).toHaveBeenCalledWith('alertasegura-shell-v0')
+    expect(worker.caches.delete).toHaveBeenCalledWith('alertasegura-shell-v1')
   })
 })
