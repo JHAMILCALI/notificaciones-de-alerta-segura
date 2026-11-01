@@ -84,10 +84,13 @@ async function issuerAdd(argv: string[]): Promise<void> {
   const url = process.env.DATABASE_MIGRATION_URL || process.env.DATABASE_URL;
   if (!url) fail('Falta DATABASE_MIGRATION_URL o DATABASE_URL (revise el .env de la raíz).');
 
+  const auditHmacKey = process.env.AUDIT_HMAC_KEY;
+  if (!auditHmacKey) fail('Falta AUDIT_HMAC_KEY (revise el .env de la raíz): el alta se registra en la auditoría encadenada.');
+
   const password = await readPassword();
   const prisma = createPrismaClient({ connectionString: url, maxConnections: 2 });
   try {
-    const issuer = await addIssuer(prisma, { email: values.email, displayName: values.name, password });
+    const issuer = await addIssuer(prisma, { auditHmacKey, email: values.email, displayName: values.name, password });
     console.log(`[lab] emisor creado: ${issuer.email} (id ${issuer.id}). Auditado como ISSUER_PROVISIONED.`);
   } catch (error) {
     if (error instanceof AddIssuerError) fail(error.message);

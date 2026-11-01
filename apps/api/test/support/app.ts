@@ -23,6 +23,13 @@ import { APP_CONFIG } from '../../src/config/config.module';
 import type { AppConfig } from '../../src/config/env';
 import { PrismaService } from '../../src/database/prisma.service';
 
+// Las pruebas serializan filas de AuditLog con JSON.stringify; seq es BigInt (solo para pruebas).
+(BigInt.prototype as unknown as { toJSON: () => string }).toJSON = function (
+  this: bigint,
+) {
+  return this.toString();
+};
+
 export const API = '/api/v1';
 export const WEB_ORIGIN = 'http://localhost:5173';
 
@@ -72,6 +79,7 @@ export function testConfig(overrides: ConfigOverrides = {}): AppConfig {
     databaseUrl,
     webOrigin: overrides.webOrigin ?? WEB_ORIGIN,
     csrfSecret: randomBytes(32).toString('hex'),
+    auditHmacKey: randomBytes(32).toString('hex'),
     cookieSecure: overrides.cookieSecure ?? false,
     trustProxy: overrides.trustProxy ?? false,
     bodyLimit: '100kb',

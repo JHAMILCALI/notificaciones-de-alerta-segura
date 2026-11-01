@@ -21,6 +21,16 @@ export {
   DraftStatus,
   AuditOutcome,
 } from './generated/enums';
+export {
+  AUDIT_CHAIN_LOCK_KEY,
+  AUDIT_GENESIS_ACTION,
+  appendToChain,
+  canonicalize,
+  chainPayload,
+  computeMac,
+  ZERO_MAC,
+  type ChainRow,
+} from './audit-chain';
 export { ARGON2_OPTIONS, hashPassword, verifyPassword } from './password';
 export { applyAppRole, APP_ROLE, APP_ROLE_POLICY, type ApplyAppRoleOptions, type ApplyAppRoleResult } from './roles';
 export {
