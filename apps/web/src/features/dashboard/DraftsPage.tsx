@@ -15,16 +15,12 @@ import {
 import { useCallback, useState, type FormEvent } from 'react'
 import { describeError, useResource } from '../../hooks/useResource.ts'
 import { isApiError } from '../../lib/api.ts'
+import { NivelBadge } from '../../components/NivelBadge.tsx'
 import { useApi } from '../../lib/api-context.ts'
 import { formatDateTimeBolivia } from '../../lib/format.ts'
 import { useAuth } from '../auth/auth-context.ts'
 
 const VIGENCIA_POR_DEFECTO = '24'
-
-/** Insignia con el color del nivel; el texto siempre lo nombra (el color no es el único canal). */
-function NivelBadge({ nivel }: { nivel: NivelAlerta }) {
-  return <span className={`badge nivel nivel-${nivel.toLowerCase()}`}>{NIVEL_ALERTA_ETIQUETAS[nivel]}</span>
-}
 
 function zonaTexto(draft: Draft): string {
   const departamento = DEPARTAMENTO_ETIQUETAS[draft.zona.departamento]
