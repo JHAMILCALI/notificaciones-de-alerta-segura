@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
-import { exportRootPublic, initRoot, issueManifest, keygenSigner, revoke, rotate, type ManifestSummary } from './commands.ts';
+import { exportRootPublic, initRoot, issueManifest, keygenSigner, renew, revoke, rotate, type ManifestSummary } from './commands.ts';
 import { CliError } from './errors.ts';
 import { defaultRootDir } from './paths.ts';
 
@@ -13,6 +13,7 @@ Comandos:
   issue-manifest    --version N --hours H --signer-jwk ARCHIVO --issuers UUID,UUID --out secrets/manifest.json [--root-dir DIR]
   revoke            --key-id ID --version N+1 [--hours H] [--out secrets/manifest.json] [--root-dir DIR]
   rotate            --version N+1 [--signer-out secrets/signer-vN] [--out secrets/manifest.json] [--hours H] [--revoke-previous] [--root-dir DIR]
+  renew             [--hours H (24)] [--out secrets/manifest.json] [--root-dir DIR]   emite la versión N+1 igual, con fechas nuevas
 
 --root-dir por defecto: ${defaultRootDir()}
 `;
@@ -99,6 +100,15 @@ export async function run(argv: string[], io: Io): Promise<void> {
         out: required('out', values.out),
       });
       printManifest(io, 'Manifiesto emitido', summary);
+      return;
+    }
+    case 'renew': {
+      const summary = await renew({
+        rootDir,
+        hours: values.hours === undefined ? undefined : toInt('hours', values.hours),
+        out: manifestOut,
+      });
+      printManifest(io, 'Manifiesto renovado', summary);
       return;
     }
     case 'revoke': {

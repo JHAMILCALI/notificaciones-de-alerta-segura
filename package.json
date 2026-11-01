@@ -19,6 +19,7 @@
     "db:seed": "pnpm --filter @alertasegura/database db:seed",
     "db:roles": "pnpm --filter @alertasegura/database db:roles",
     "lab": "pnpm --filter @alertasegura/database lab",
+    "trust:renew": "node tools/trust-cli/src/main.ts renew",
     "build": "pnpm -r --if-present build",
     "typecheck": "pnpm -r --if-present typecheck",
     "test": "pnpm -r --if-present test",
