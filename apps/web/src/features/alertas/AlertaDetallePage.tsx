@@ -139,7 +139,7 @@ export function AlertaDetallePage() {
           </>
         )}
         <p className="muted">
-          Verificado a las <time dateTime={verificadoEn.toISOString()}>{formatDateTimeBolivia(verificadoEn.toISOString())}</time>.
+          Verificado a las <time dateTime={verificadoEn.toISOString()}>{formatDateTimeBolivia(verificadoEn.toISOString())}</time> ·
           Identificador: <code>{item.id}</code>
         </p>
       </section>
