@@ -266,6 +266,14 @@ describe('fila 4: eventos (se rechazan y quedan en la evidencia)', () => {
     expect(r.eventos[0]?.motivo).toMatch(/CANCELACION_HASH_MISMATCH/);
   });
 
+  it('un evento de otro emisor distinto del de la alerta se rechaza y no cancela', async () => {
+    const w = await world();
+    const ev = signDocument({ ...evento(w.signer.kid), hash_alerta: w.alerta.hash_payload, emisor_id: UUID_A }, w.signer);
+    const r = await verify(w, { eventos: [ev] });
+    expectEstado(r, 'VIGENTE', null);
+    expect(r.eventos[0]?.motivo).toMatch(/CANCELACION_EMISOR_MISMATCH/);
+  });
+
   it('un evento con la firma de una ALERTA se rechaza', async () => {
     const w = await world();
     const r = await verify(w, { eventos: [w.alerta] });
