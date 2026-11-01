@@ -83,7 +83,7 @@ Las comprobaciones se evalúan **en este orden** y el resultado es el de la **pr
 | --- | --- | --- | --- |
 | 1 | Manifiesto: firma de la raíz anclada, `version` ≥ la máxima vista, sin vencer y sin `issued_at` futuro | **NO COMPROBABLE** (sin una confianza establecida no se puede afirmar nada) | Manifiesto vencido o versión antigua (rollback) |
 | 2 | Firma de la ALERTA, `hash_payload`, `key_id` y `tipo_doc` | **MANIPULADA** | P03 y P11: mensaje alterado por el proxy |
-| 3 | La clave de la alerta está en el manifiesto y **no** está revocada | **NO CONFIABLE** | P04: clave ajena o revocada |
+| 3 | La clave de la alerta está en el manifiesto y **no** está revocada, **y** el `emisor_id` de la alerta está en `emisores_autorizados` (§07.2, corrección B1) | **NO CONFIABLE** | P04: clave ajena o revocada; emisor no autorizado |
 | 4 | Eventos: cada uno se verifica (firma, tipo, clave de confianza y `hash_alerta` = hash de la alerta). Los que fallan se **rechazan** y se muestran como rechazados | (los eventos rechazados no cambian el estado; quedan en la evidencia) | P06: evento falsificado |
 | 5 | ¿Hay un EVENTO de cancelación válido, o un ESTADO válido que diga CANCELADA? | **CANCELADA** | P06 y P06b: aunque el proxy borre el evento, el estado firmado lo delata |
 | 6 | `ahora ≥ expira_en` | **VENCIDA** | P05 |
