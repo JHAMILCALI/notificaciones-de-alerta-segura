@@ -66,4 +66,6 @@ export default async function globalSetup(): Promise<void> {
   process.env.TEST_OWNER_DATABASE_URL = ownerTestUrl.toString();
   process.env.TEST_ADMIN_DATABASE_URL = adminUrl.toString();
   process.env.TEST_DATABASE_NAME = dbName;
+  // Una clave de cadena por corrida: todas las suites escriben en la misma base y su cadena debe poder verificarse entera.
+  process.env.TEST_AUDIT_HMAC_KEY = randomBytes(32).toString('hex');
 }

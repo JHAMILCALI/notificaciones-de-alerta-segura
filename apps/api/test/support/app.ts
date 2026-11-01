@@ -79,7 +79,8 @@ export function testConfig(overrides: ConfigOverrides = {}): AppConfig {
     databaseUrl,
     webOrigin: overrides.webOrigin ?? WEB_ORIGIN,
     csrfSecret: randomBytes(32).toString('hex'),
-    auditHmacKey: randomBytes(32).toString('hex'),
+    auditHmacKey:
+      process.env.TEST_AUDIT_HMAC_KEY ?? randomBytes(32).toString('hex'),
     cookieSecure: overrides.cookieSecure ?? false,
     trustProxy: overrides.trustProxy ?? false,
     bodyLimit: '100kb',

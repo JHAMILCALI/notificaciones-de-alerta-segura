@@ -31,6 +31,15 @@ export {
   ZERO_MAC,
   type ChainRow,
 } from './audit-chain';
+export {
+  formatReport,
+  verifyChain,
+  type AuditDbRow,
+  type Checkpoint,
+  type Problem,
+  type ProblemCode,
+  type VerifyReport,
+} from './audit-verify';
 export { ARGON2_OPTIONS, hashPassword, verifyPassword } from './password';
 export { applyAppRole, APP_ROLE, APP_ROLE_POLICY, type ApplyAppRoleOptions, type ApplyAppRoleResult } from './roles';
 export {
