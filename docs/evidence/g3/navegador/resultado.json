@@ -1,5 +1,5 @@
 {
-  "at": "2026-11-01T17:18:08.593Z",
+  "at": "2026-11-01T17:22:25.489Z",
   "browser": "Google Chrome 156.0.8078.74 (headless)",
   "web": "http://localhost:4373",
   "rootDir": "C:/Users/ASUS_TUF/.alertasegura-lab/moto-root",
@@ -8,7 +8,7 @@
       "id": "BASE",
       "step": "La alerta publicada se verifica en el navegador y se ve VIGENTE con su texto",
       "result": "OK",
-      "observed": "✔ Vigente Alerta naranja Granizada La Paz · El Alto · emitida 1 nov de 2026, 1:18 p. m. Alerta G3 P10 94dcc7cd: simulacro de laboratorio, no es una alerta real.",
+      "observed": "✔ Vigente Alerta naranja Granizada La Paz · El Alto · emitida 1 nov de 2026, 1:22 p. m. Alerta G3 P10 da6aa0f7: simulacro de laboratorio, no es una alerta real.",
       "screenshot": "01-base-vigente.png"
     },
     {
@@ -42,7 +42,7 @@
       "id": "P04",
       "step": "Evidencia: la firma era válida pero la clave de confianza falla (❌ «revocada»)",
       "result": "OK",
-      "observed": "✅ Manifiesto de confianza : correcta Manifiesto v3 firmado por la raíz anclada, vigente hasta 2026-11-02T17:18:03Z ✅ Firma de la alerta : correcta Firma ECDSA P-256 válida sobre los bytes recibidos; h",
+      "observed": "✅ Manifiesto de confianza : correcta Manifiesto v3 firmado por la raíz anclada, vigente hasta 2026-11-02T17:22:19Z ✅ Firma de la alerta : correcta Firma ECDSA P-256 válida sobre los bytes recibidos; h",
       "screenshot": "05-p04-evidencia.png"
     },
     {
@@ -55,7 +55,7 @@
       "id": "P05",
       "step": "Antes de adelantar el reloj la alerta de 1 h está VIGENTE",
       "result": "OK",
-      "observed": "✔ Vigente Alerta naranja Granizada La Paz · El Alto · emitida 1 nov de 2026, 1:1"
+      "observed": "✔ Vigente Alerta naranja Granizada La Paz · El Alto · emitida 1 nov de 2026, 1:2"
     },
     {
       "id": "P05",
@@ -102,7 +102,7 @@
       "id": "P10",
       "step": "La última respuesta vista se guardó en as_last_alerts (solo sobres firmados)",
       "result": "OK",
-      "observed": "15108 caracteres"
+      "observed": "51227 caracteres"
     },
     {
       "id": "P10",
