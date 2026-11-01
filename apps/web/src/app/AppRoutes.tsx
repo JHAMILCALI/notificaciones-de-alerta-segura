@@ -7,7 +7,8 @@ import { DashboardPage } from '../features/dashboard/DashboardPage.tsx'
 import { DraftsPage } from '../features/dashboard/DraftsPage.tsx'
 import { UsersPage } from '../features/dashboard/UsersPage.tsx'
 import { CryptoLabPage } from '../features/verification/CryptoLabPage.tsx'
-import { HomePage } from '../pages/HomePage.tsx'
+import { AlertaDetallePage } from '../features/alertas/AlertaDetallePage.tsx'
+import { AlertasPage } from '../features/alertas/AlertasPage.tsx'
 import { NotFoundPage } from '../pages/NotFoundPage.tsx'
 
 /**
@@ -28,7 +29,8 @@ export function AppRoutes() {
     <Routes>
       <Route element={<Layout />}>
         <Route index element={<Navigate to="/alertas" replace />} />
-        <Route path="alertas" element={<HomePage />} />
+        <Route path="alertas" element={<AlertasPage />} />
+        <Route path="alertas/:id" element={<AlertaDetallePage />} />
         <Route path="login" element={<LoginPage />} />
         <Route path="laboratorio/criptografia" element={<CryptoLabPage />} />
         <Route path="panel/*" element={<PanelRedirect />} />

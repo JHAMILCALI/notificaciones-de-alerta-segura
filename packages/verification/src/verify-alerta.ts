@@ -148,7 +148,12 @@ async function evaluate(input: VerifyAlertaInput): Promise<ResultadoAlerta> {
     add('clave_confiable', false, `La clave ${alertaKid} está revocada en el manifiesto`);
     return done('NO_CONFIABLE', 'clave_confiable');
   }
-  add('clave_confiable', true, `La clave ${alertaKid} figura en el manifiesto y no está revocada`);
+  // B1 (§07.2): además de la clave, el emisor debe estar autorizado por el manifiesto.
+  if (!manifiesto.emisores_autorizados.includes(alerta.emisor_id)) {
+    add('clave_confiable', false, `Emisor no autorizado: ${alerta.emisor_id} no figura en emisores_autorizados del manifiesto`);
+    return done('NO_CONFIABLE', 'clave_confiable');
+  }
+  add('clave_confiable', true, `La clave ${alertaKid} figura en el manifiesto, no está revocada y el emisor está autorizado`);
 
   // 4. Eventos: los que fallan se rechazan y se muestran, pero no cambian el estado por sí solos.
   let canceladaPorEvento = false;

@@ -308,7 +308,7 @@ async function generateP04(): Promise<void> {
   const revocada = await newSigner();
   const nueva = await newSigner();
 
-  const manifiesto = (version: number, activo: Signer, claves: Signer[], revocadas: string[]) =>
+  const manifiesto = (version: number, activo: Signer, claves: Signer[], revocadas: string[], emisores = [EMISOR]) =>
     signDoc(root, {
       tipo_doc: 'MANIFIESTO',
       version,
@@ -318,7 +318,7 @@ async function generateP04(): Promise<void> {
       key_id_activo: activo.keyId,
       claves: claves.map((k) => ({ key_id: k.keyId, jwk: k.jwk })),
       revocadas,
-      emisores_autorizados: [EMISOR],
+      emisores_autorizados: emisores,
     });
   const manifiestoV1 = manifiesto(1, legitima, [legitima], []);
   // v2: la clave 'revocada' estuvo activa y se revoca al pasar a 'nueva' (las firmas antiguas dejan de valer).
@@ -369,6 +369,18 @@ async function generateP04(): Promise<void> {
         versionMinimaVista: 1,
       },
       expected: { estado: 'VIGENTE', decidida_por: null },
+    },
+    {
+      id: 'emisor-no-autorizado',
+      description: 'Firma válida de una clave de confianza, pero el emisor_id de la alerta no figura en emisores_autorizados (B1)',
+      input: {
+        alerta: alertaDe(legitima),
+        eventos: [],
+        estado: estadoDe(legitima),
+        manifiesto: manifiesto(1, legitima, [legitima], [], [OTRO_EMISOR]),
+        versionMinimaVista: 1,
+      },
+      expected: { estado: 'NO_CONFIABLE', decidida_por: 'clave_confiable' },
     },
     {
       id: 'clave-ajena-declarando-key-id-legitimo',
