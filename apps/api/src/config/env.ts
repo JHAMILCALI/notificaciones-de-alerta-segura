@@ -50,6 +50,17 @@ const EnvSchema = z.object({
       (value) => !value.trim().toLowerCase().startsWith('replace-with'),
       'es el valor de ejemplo de .env.example: genere un secreto aleatorio',
     ),
+  /** Clave de la cadena HMAC de la auditoría (S3-13). Solo en el .env: nunca en la base ni en el repositorio. */
+  AUDIT_HMAC_KEY: z
+    .string()
+    .refine(
+      (value) => Buffer.byteLength(value, 'utf8') >= 32,
+      'debe tener al menos 32 bytes',
+    )
+    .refine(
+      (value) => !value.trim().toLowerCase().startsWith('replace-with'),
+      'es el valor de ejemplo de .env.example: genere un secreto aleatorio',
+    ),
   COOKIE_SECURE: booleanString.default(false),
   TRUST_PROXY: trustProxy.default(false),
   BODY_LIMIT: z
@@ -100,6 +111,7 @@ export interface AppConfig {
   databaseUrl: string;
   webOrigin: string;
   csrfSecret: string;
+  auditHmacKey: string;
   cookieSecure: boolean;
   trustProxy: false | number;
   bodyLimit: string;
@@ -145,6 +157,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     databaseUrl: e.DATABASE_URL,
     webOrigin: e.WEB_ORIGIN,
     csrfSecret: e.CSRF_SECRET,
+    auditHmacKey: e.AUDIT_HMAC_KEY,
     cookieSecure: e.COOKIE_SECURE,
     trustProxy: e.TRUST_PROXY,
     bodyLimit: e.BODY_LIMIT,

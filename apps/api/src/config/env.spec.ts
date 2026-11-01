@@ -4,6 +4,7 @@ const valid = {
   DATABASE_URL: 'postgresql://u:p@localhost:5432/db',
   WEB_ORIGIN: 'http://localhost:5173',
   CSRF_SECRET: 'x'.repeat(32),
+  AUDIT_HMAC_KEY: 'k'.repeat(32),
 };
 
 describe('loadConfig (validación con Zod, falla rápido)', () => {
@@ -55,6 +56,28 @@ describe('loadConfig (validación con Zod, falla rápido)', () => {
     expect(
       loadConfig({ ...valid, TRUST_MANIFEST_FILE: '' }).trustManifestFile,
     ).toBeNull();
+  });
+
+  it('exige AUDIT_HMAC_KEY de al menos 32 bytes y rechaza el valor de ejemplo', () => {
+    expect(loadConfig({ ...valid }).auditHmacKey).toBe('k'.repeat(32));
+    const without: Record<string, string> = { ...valid };
+    delete without.AUDIT_HMAC_KEY;
+    expect(() => loadConfig(without)).toThrow(/AUDIT_HMAC_KEY/);
+    expect(() =>
+      loadConfig({ ...valid, AUDIT_HMAC_KEY: 'k'.repeat(31) }),
+    ).toThrow(/AUDIT_HMAC_KEY/);
+    expect(() =>
+      loadConfig({
+        ...valid,
+        AUDIT_HMAC_KEY: 'replace-with-' + 'k'.repeat(40),
+      }),
+    ).toThrow(/AUDIT_HMAC_KEY/);
+    // el mensaje nunca repite el valor
+    try {
+      loadConfig({ ...valid, AUDIT_HMAC_KEY: 'corta' });
+    } catch (error) {
+      expect(String(error)).not.toContain('corta');
+    }
   });
 
   it('exige CSRF_SECRET de al menos 32 bytes', () => {

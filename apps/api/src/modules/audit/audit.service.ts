@@ -1,11 +1,13 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import type { Request } from 'express';
-import { AuditOutcome, Prisma } from '@alertasegura/database';
+import { appendToChain, AuditOutcome, Prisma } from '@alertasegura/database';
 import type {
   AuditAction,
   AuditEntry,
   AuditOutcome as AuditOutcomeValue,
 } from '@alertasegura/shared';
+import { APP_CONFIG } from '../../config/config.module';
+import type { AppConfig } from '../../config/env';
 import { PrismaService } from '../../database/prisma.service';
 import { clientIp, userAgentOf } from '../../common/http/request-context';
 
@@ -58,7 +60,10 @@ export interface AuditRecord {
 export class AuditService {
   private readonly logger = new Logger(AuditService.name);
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    @Inject(APP_CONFIG) private readonly config: AppConfig,
+  ) {}
 
   /**
    * Registra un evento. Si la escritura falla, el error va al log del proceso y la petición
@@ -66,7 +71,7 @@ export class AuditService {
    */
   async record(entry: AuditRecord): Promise<void> {
     try {
-      await this.prisma.auditLog.create({ data: this.toData(entry) });
+      await this.prisma.$transaction((tx) => this.append(tx, entry));
     } catch (error) {
       this.logger.error(
         `FALLO DE AUDITORIA action=${entry.action} outcome=${entry.outcome} actor=${entry.actorId ?? '-'}: ` +
@@ -84,7 +89,14 @@ export class AuditService {
     tx: Prisma.TransactionClient,
     entry: AuditRecord,
   ): Promise<void> {
-    await tx.auditLog.create({ data: this.toData(entry) });
+    await this.append(tx, entry);
+  }
+
+  private async append(
+    tx: Prisma.TransactionClient,
+    entry: AuditRecord,
+  ): Promise<void> {
+    await appendToChain(tx, this.config.auditHmacKey, this.toData(entry));
   }
 
   private toData(entry: AuditRecord): Prisma.AuditLogUncheckedCreateInput {
@@ -115,6 +127,9 @@ export class AuditService {
       targetId: row.targetId,
       ip: row.ip,
       metadata: (row.metadata ?? {}) as Record<string, unknown>,
+      // Las filas anteriores a la cadena (mac nulo) no tienen posición en ella (E-5).
+      seq: row.mac ? row.seq.toString() : null,
+      mac: row.mac,
     }));
   }
 }

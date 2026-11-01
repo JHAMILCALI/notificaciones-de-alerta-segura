@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { Client } from 'pg';
 import { Role, type PrismaClient } from '@alertasegura/database';
+import { AuditService } from '../src/modules/audit/audit.service';
 import {
   createDraftRow,
   createTestApp,
@@ -128,9 +129,9 @@ describe('P07: las tablas protegidas rechazan UPDATE, DELETE y TRUNCATE con el r
       `INSERT INTO "ClavePublica" ("keyId","jwk","versionRegistro") VALUES ($1,$2,1)`,
       ['K'.repeat(43), { kty: 'EC', crv: 'P-256', x: 'x', y: 'y' }],
     );
-    await t.owner.auditLog.create({
-      data: { action: 'ALERT_PUBLISHED', outcome: 'SUCCESS', metadata: {} },
-    });
+    await t.app
+      .get(AuditService)
+      .record({ action: 'ALERT_PUBLISHED', outcome: 'SUCCESS' });
   });
   afterAll(async () => {
     await Promise.all([app.end(), ownerSql.end()]);
