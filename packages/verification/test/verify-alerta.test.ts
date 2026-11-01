@@ -222,6 +222,17 @@ describe('fila 3: clave de confianza → NO_CONFIABLE', () => {
     expectEstado(await verify(w, { manifiesto }), 'VIGENTE', null);
   });
 
+  it('emisor que no está en emisores_autorizados del manifiesto, con clave de confianza y firma válida (B1)', async () => {
+    const w = await world();
+    const sinEmisor = signDocument({ ...manifestDoc(w.root, [w.signer], w.signer), emisores_autorizados: [UUID_A] }, w.root);
+    const r = await verify(w, { manifiesto: sinEmisor });
+    expectEstado(r, 'NO_CONFIABLE', 'clave_confiable');
+    expect(r.evidencia.find((c) => c.id === 'firma_alerta')?.ok).toBe(true);
+    expect(r.evidencia.find((c) => c.id === 'clave_confiable')?.detalle).toMatch(/emisores_autorizados/);
+    const vacio = signDocument({ ...manifestDoc(w.root, [w.signer], w.signer), emisores_autorizados: [] }, w.root);
+    expectEstado(await verify(w, { manifiesto: vacio }), 'NO_CONFIABLE', 'clave_confiable');
+  });
+
   it('NO_CONFIABLE gana a una cancelación con evento válido (no se interpretan eventos de una alerta sin confianza)', async () => {
     const w = await world();
     const nueva = await makeKey();
