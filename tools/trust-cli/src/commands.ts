@@ -1,4 +1,5 @@
-import { join } from 'node:path';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { type ManifiestoDocumento } from '@alertasegura/shared';
 import { computeKid } from '@alertasegura/verification';
 import { CliError } from './errors.ts';
@@ -181,4 +182,19 @@ export async function rotate(options: RotateOptions): Promise<ManifestSummary & 
     emisores: state.emisores_autorizados,
   });
   return { ...summarize(result.manifest, options.out), signerKeyId: generated.keyId };
+}
+
+export interface ExportRootPublicOptions {
+  rootDir: string;
+  /** Archivo de salida de la JWK pública (por ejemplo apps/web/src/trust/root.public.jwk.json). */
+  out: string;
+}
+
+/** Exporta solo kty, crv, x e y de la raíz: es la raíz anclada que la PWA lleva en su bundle (E-1). */
+export async function exportRootPublic(options: ExportRootPublicOptions): Promise<{ out: string; keyId: string }> {
+  const jwk = await readPublicJwk(join(options.rootDir, ROOT_PUBLIC_FILE));
+  mkdirSync(dirname(options.out), { recursive: true });
+  writeFileSync(options.out, `${JSON.stringify(jwk, null, 2)}
+`);
+  return { out: options.out, keyId: await computeKid(jwk) };
 }
