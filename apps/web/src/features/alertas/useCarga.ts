@@ -11,7 +11,7 @@ interface Settled<T> {
   value: CargaState<T>
 }
 
-/** Como useResource, pero conserva los datos anteriores mientras refresca y no parpadea a «cargando». */
+/** Como useResource, pero refresca solo: mientras recarga muestra lo anterior, y si el refresco falla pasa a error. */
 export function useCarga<T>(loader: () => Promise<T>, intervalMs = REFRESCO_MS): CargaState<T> {
   const [settled, setSettled] = useState<Settled<T> | null>(null)
 
@@ -23,13 +23,9 @@ export function useCarga<T>(loader: () => Promise<T>, intervalMs = REFRESCO_MS):
           if (!cancelled) setSettled({ loader, value: { status: 'ready', data } })
         },
         (error: unknown) => {
-          // Un fallo de refresco no borra lo que ya se estaba mostrando.
-          if (cancelled) return
-          setSettled((previous) =>
-            previous?.loader === loader && previous.value.status === 'ready'
-              ? previous
-              : { loader, value: { status: 'error', message: describeError(error) } },
-          )
+          // Un fallo de refresco NO conserva lo anterior: un resultado calculado hace minutos podría seguir
+          // diciendo VIGENTE con un ESTADO ya caducado. Los loaders ya recurren a la copia guardada si pueden.
+          if (!cancelled) setSettled({ loader, value: { status: 'error', message: describeError(error) } })
         },
       )
     }

@@ -88,6 +88,9 @@ export async function cargarAlerta(api: ApiClient, id: string): Promise<Carga<Al
     const [una, manifest] = await Promise.all([api.getAlert(id), api.getTrustManifest()])
     alerta = aStored(una)
     manifiesto = manifest
+    // La última alerta vista también sirve para volver a verificarla sin red.
+    const otras = (loadSnapshot()?.alertas ?? []).filter((a) => a.id !== alerta.id)
+    saveSnapshot({ manifiesto, alertas: [alerta, ...otras] })
   } catch (error) {
     const guardada = sinServicio(error) ? loadSnapshot() : null
     const encontrada = guardada?.alertas.find((a) => a.id === id)

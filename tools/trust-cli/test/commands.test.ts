@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { computeKid, verifyManifest, VerificationError } from '@alertasegura/verification';
 import { run } from '../src/cli.ts';
-import { exportRootPublic, initRoot, issueManifest, keygenSigner, revoke, rotate } from '../src/commands.ts';
+import { exportRootPublic, initRoot, issueManifest, keygenSigner, renew, revoke, rotate } from '../src/commands.ts';
 import { CliError } from '../src/errors.ts';
 import { assertOutsideRepo, assertPrivateOutputAllowed } from '../src/paths.ts';
 
@@ -343,5 +343,50 @@ describe('export-root-public (E-1)', () => {
     await run(['export-root-public', '--root-dir', rootDir, '--out', out], io);
     expect(readJson(out)).toMatchObject({ kty: 'EC', crv: 'P-256' });
     await expectCliError(run(['export-root-public', '--root-dir', rootDir], io), 'MISSING_OPTION');
+  });
+});
+
+describe('renew (S3-48)', () => {
+  it('emite la versión N+1 con el mismo contenido, 24 h de vigencia y fechas nuevas', async () => {
+    const { signer, out } = await setupWithManifest(4);
+    const antes = await verifyManifest({ envelope: readJson(out), rootJwk: await rootJwk(), ahora: T0, versionMinima: 4 });
+    const later = new Date('2026-10-27T10:00:00Z');
+    const summary = await renew({ rootDir, out, now: later });
+    expect(summary.version).toBe(5);
+    const despues = await verifyManifest({ envelope: readJson(out), rootJwk: await rootJwk(), ahora: later, versionMinima: 5 });
+    expect(despues.issued_at).toBe('2026-10-27T10:00:00Z');
+    expect(despues.expires_at).toBe('2026-10-28T10:00:00Z');
+    expect({ ...despues, version: 0, issued_at: '', expires_at: '' }).toEqual({ ...antes, version: 0, issued_at: '', expires_at: '' });
+    expect(despues.key_id_activo).toBe(signer.keyId);
+  });
+
+  it('conserva las claves revocadas tras una rotación y respeta --hours', async () => {
+    const { signer, out } = await setupWithManifest(1);
+    await rotate({ rootDir, version: 2, signerOut: join(tmp, 'secrets', 'signer-v2'), out, revokePrevious: true, now: T0 });
+    const summary = await renew({ rootDir, out, hours: 48, now: T0 });
+    expect(summary.version).toBe(3);
+    const m = await verifyManifest({ envelope: readJson(out), rootJwk: await rootJwk(), ahora: T0, versionMinima: 3 });
+    expect(m.revocadas).toEqual([signer.keyId]);
+    expect(m.expires_at).toBe('2026-10-28T12:00:00Z');
+  });
+
+  it('la versión sigue creciendo en cada renovación y no cabe más de 7 días', async () => {
+    const { out } = await setupWithManifest(1);
+    expect((await renew({ rootDir, out, now: T0 })).version).toBe(2);
+    expect((await renew({ rootDir, out, now: T0 })).version).toBe(3);
+    await expectCliError(renew({ rootDir, out, hours: 169, now: T0 }), 'HOURS_INVALID');
+  });
+
+  it('sin manifiesto previo falla con un error claro', async () => {
+    await initRoot({ rootDir });
+    await expectCliError(renew({ rootDir, out: join(tmp, 'm.json') }), 'NO_PREVIOUS_MANIFEST');
+  });
+
+  it('desde la línea de comandos imprime la versión emitida y las fechas', async () => {
+    const { out } = await setupWithManifest(7);
+    const lines: string[] = [];
+    await run(['renew', '--root-dir', rootDir, '--out', out], { out: (l) => lines.push(l) });
+    expect(lines[0]).toBe('Manifiesto renovado: versión 8');
+    expect(lines.some((l) => l.startsWith('expires_at: '))).toBe(true);
   });
 });

@@ -198,3 +198,32 @@ export async function exportRootPublic(options: ExportRootPublicOptions): Promis
 `);
   return { out: options.out, keyId: await computeKid(jwk) };
 }
+
+export interface RenewOptions {
+  rootDir: string;
+  out: string;
+  /** Vigencia de la renovación; 24 h por defecto, para demostraciones. */
+  hours?: number;
+  now?: Date;
+}
+
+/** Emite la versión N+1 con exactamente el mismo contenido (claves, revocadas y emisores) y fechas nuevas. */
+export async function renew(options: RenewOptions): Promise<ManifestSummary> {
+  const state = requireState(options.rootDir);
+  const hours = options.hours ?? 24;
+  assertHours(hours);
+  const root = await loadRoot(options.rootDir);
+  const result = await emitManifest({
+    rootDir: options.rootDir,
+    root,
+    out: options.out,
+    now: options.now ?? new Date(),
+    hours,
+    version: state.version + 1,
+    keyIdActivo: state.key_id_activo,
+    claves: state.claves,
+    revocadas: state.revocadas,
+    emisores: state.emisores_autorizados,
+  });
+  return summarize(result.manifest, options.out);
+}
