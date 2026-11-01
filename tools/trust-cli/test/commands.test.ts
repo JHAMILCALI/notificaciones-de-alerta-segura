@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { computeKid, verifyManifest, VerificationError } from '@alertasegura/verification';
 import { run } from '../src/cli.ts';
-import { initRoot, issueManifest, keygenSigner, revoke, rotate } from '../src/commands.ts';
+import { exportRootPublic, initRoot, issueManifest, keygenSigner, revoke, rotate } from '../src/commands.ts';
 import { CliError } from '../src/errors.ts';
 import { assertOutsideRepo, assertPrivateOutputAllowed } from '../src/paths.ts';
 
@@ -320,5 +320,28 @@ describe('línea de comandos', () => {
     await expect(run(['init-root', '--no-existe'], io)).rejects.toThrow();
     await expectCliError(run(['issue-manifest', '--root-dir', rootDir], io), 'MISSING_OPTION');
     await expectCliError(run(['issue-manifest', '--version', 'x'], io), 'INVALID_OPTION');
+  });
+});
+
+describe('export-root-public (E-1)', () => {
+  it('exporta solo kty, crv, x e y, sin d, y el key_id es el de la raíz', async () => {
+    const { keyId } = await initRoot({ rootDir });
+    const out = join(tmp, 'web', 'trust', 'root.public.jwk.json');
+    const result = await exportRootPublic({ rootDir, out });
+    const jwk = readJson(out) as Record<string, unknown>;
+    expect(Object.keys(jwk).sort()).toEqual(['crv', 'kty', 'x', 'y']);
+    expect(readFileSync(out, 'utf8')).not.toMatch(/"d"s*:|PRIVATE KEY/);
+    expect(await computeKid(jwk)).toBe(keyId);
+    expect(result.keyId).toBe(keyId);
+  });
+
+  it('desde la línea de comandos, y falla con un error claro si no hay raíz', async () => {
+    const io = { out: () => {} };
+    const out = join(tmp, 'root.public.jwk.json');
+    await expectCliError(run(['export-root-public', '--root-dir', rootDir, '--out', out], io), 'JWK_UNREADABLE');
+    await initRoot({ rootDir });
+    await run(['export-root-public', '--root-dir', rootDir, '--out', out], io);
+    expect(readJson(out)).toMatchObject({ kty: 'EC', crv: 'P-256' });
+    await expectCliError(run(['export-root-public', '--root-dir', rootDir], io), 'MISSING_OPTION');
   });
 });

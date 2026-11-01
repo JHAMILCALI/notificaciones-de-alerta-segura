@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
-import { initRoot, issueManifest, keygenSigner, revoke, rotate, type ManifestSummary } from './commands.ts';
+import { exportRootPublic, initRoot, issueManifest, keygenSigner, revoke, rotate, type ManifestSummary } from './commands.ts';
 import { CliError } from './errors.ts';
 import { defaultRootDir } from './paths.ts';
 
@@ -8,6 +8,7 @@ export const USAGE = `alertasegura-trust: CLI de confianza de laboratorio (la ra
 
 Comandos:
   init-root         [--root-dir DIR]
+  export-root-public --out apps/web/src/trust/root.public.jwk.json [--root-dir DIR]
   keygen-signer     --out secrets/signer
   issue-manifest    --version N --hours H --signer-jwk ARCHIVO --issuers UUID,UUID --out secrets/manifest.json [--root-dir DIR]
   revoke            --key-id ID --version N+1 [--hours H] [--out secrets/manifest.json] [--root-dir DIR]
@@ -69,6 +70,12 @@ export async function run(argv: string[], io: Io): Promise<void> {
     case 'init-root': {
       const result = await initRoot({ rootDir });
       io.out(`Raíz creada en ${result.rootDir}`);
+      io.out(`root_key_id: ${result.keyId}`);
+      return;
+    }
+    case 'export-root-public': {
+      const result = await exportRootPublic({ rootDir, out: required('out', values.out) });
+      io.out(`Raíz pública exportada a ${result.out}`);
       io.out(`root_key_id: ${result.keyId}`);
       return;
     }
