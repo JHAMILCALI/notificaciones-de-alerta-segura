@@ -61,30 +61,32 @@ Las siete amenazas ALTAS (T1, T2, T3, T5, T6, T10 y T11) los tienen en la matriz
 
 | Amenaza alta | Control verificado | Evidencia |
 | --- | --- | --- |
-| T1 | Anónimo → 401; ADMIN y AUDITOR → 403; emisores solo por alta de laboratorio | P01, P02a, P02b ([S1](../evidence/g1/), [regresión S2](../evidence/g2/regresion-g1/)) |
-| T2 | Bytes JCS firmados y guardados tal cual; alteraciones rechazadas; rol SQL mínimo | P13, [P03](../evidence/g2/P03.json), [P07](../evidence/g2/P07.json) |
-| T3 | Raíz offline, manifiesto firmado y clave del firmante inaccesible para la API | [P15](../evidence/g2/P15.json); P04 y P14 en S3–S4 |
-| T5 | Evento firmado vinculado por `hash_alerta`; falsificaciones rechazadas | [P06](../evidence/g2/P06.json) (backend) |
+| T1 | Anónimo → 401; ADMIN y AUDITOR → 403; emisores solo por alta de laboratorio | P01, P02a, P02b ([S1](../evidence/g1/), regresión [S2](../evidence/g2/regresion-g1/) y [S3](../evidence/g3/regresion-g1/)) |
+| T2 | Bytes JCS firmados y guardados tal cual; alteraciones rechazadas también a través de un proxy; rol SQL mínimo | P13, [P03](../evidence/g2/P03.json), [P07](../evidence/g2/P07.json), [P11](../evidence/g3/proxy/) |
+| T3 | Raíz offline, manifiesto firmado, clave del firmante inaccesible para la API; clave revocada o ajena → NO CONFIABLE | [P15](../evidence/g2/P15.json), [P04](../evidence/g3/navegador/resultado.json); P14 en S4 |
+| T5 | Evento firmado vinculado por `hash_alerta`; falsificaciones rechazadas en el backend y en la PWA | [P06](../evidence/g2/P06.json) (backend), [P06 PWA](../evidence/g3/navegador/resultado.json) |
 | T6 | Sin UPDATE/DELETE/TRUNCATE para el rol app | [P07](../evidence/g2/P07.json) |
 | T10 | El emisor B no cancela alertas del emisor A | [P02c](../evidence/g2/P02c.json) |
-| T11 | Estado firmado fresco y encadenado | [P06](../evidence/g2/P06.json); P06b en S3 |
+| T11 | Estado firmado fresco y encadenado; el replay queda acotado (582 s medidos, ≤ 600 s) | [P06](../evidence/g2/P06.json), [P06b](../evidence/g3/proxy/resultado-estado-antiguo.json) |
 
 ## Riesgos residuales (sección 13) y de implementación
 
 - La firma ECDSA demuestra origen en el **sistema** y ausencia de alteraciones; no identifica a la persona. La atribución individual procede de sesión, RBAC y auditoría.
 - Una clave robada produce firmas válidas hasta que el receptor recibe un manifiesto nuevo; la ventana se medirá en P14.
-- La supresión de una cancelación puede sostener un estado viejo pero firmado mientras dure su frescura (máx. 10 min).
+- La supresión de una cancelación puede sostener un estado viejo pero firmado mientras dure su frescura (máx. 10 min). **Medido en P06b: 582 s.**
 - Fuera de cobertura: servidor que sirve una PWA maliciosa, dispositivo comprometido, superusuario de BD y reloj del cliente alterado.
 - HMAC encadenado y checkpoint externo detectan modificaciones bajo amenazas delimitadas; no sustituyen un almacenamiento inviolable ni un HSM.
 
 Riesgos de la implementación:
 
-| ID | Riesgo | Estado tras S2 |
-| --- | --- | --- |
-| R-01 | El firmante aislado no existía (T2, T3) | **Resuelto**: firmante en su propio contenedor (usuario 10001), socket 0660 y clave inaccesible para la API (P15) |
-| R-02 | Sin TLS de laboratorio (RNF01) | **Mitigado en código**: TLS con mkcert en Vite y cookies `Secure`/`__Host-` probadas en e2e; demostración con certificado pendiente |
-| R-03 | Rate limiting en memoria de un solo proceso | Abierto (la cuota de publicación sí se cuenta en la BD) |
-| R-04 | El límite por cuenta permite bloquear temporalmente una cuenta conocida | Abierto |
-| R-05 | La API usaba el rol propietario de PostgreSQL | **Resuelto**: rol `alertasegura_app` (P07) |
-| R-06 | Un manifiesto con `issued_at` futuro no se rechaza en `verifyManifest` (hallazgo H-1) | Abierto, para la verificación en la PWA (S3) |
-| R-07 | En Windows, los bind mounts no conservan dueño ni permisos 0400 de la clave | El aislamiento real se demuestra en Linux con un volumen (P15 B/C); en el laboratorio la clave solo se monta en `signer` |
+| ID | Riesgo | Estado tras S2 | Estado tras S3 |
+| --- | --- | --- | --- |
+| R-01 | El firmante aislado no existía (T2, T3) | **Resuelto**: firmante en su propio contenedor (usuario 10001), socket 0660 y clave inaccesible para la API (P15) | Resuelto (P15 en regresión, contenedor) |
+| R-02 | Sin TLS de laboratorio (RNF01) | **Mitigado en código**: TLS con mkcert en Vite y cookies `Secure`/`__Host-` probadas en e2e; demostración con certificado pendiente | **Demostrado** con certificado de mkcert (S3-44: TLS 1.3, `__Host-` Secure, HSTS). Falta que el usuario acepte la CA en el almacén de Windows para usarlo desde el navegador |
+| R-03 | Rate limiting en memoria de un solo proceso | Abierto (la cuota de publicación sí se cuenta en la BD) | Abierto |
+| R-04 | El límite por cuenta permite bloquear temporalmente una cuenta conocida | Abierto | Abierto |
+| R-05 | La API usaba el rol propietario de PostgreSQL | **Resuelto**: rol `alertasegura_app` (P07) | Resuelto |
+| R-06 | Un manifiesto con `issued_at` futuro no se rechaza en `verifyManifest` (hallazgo H-1) | Abierto, para la verificación en la PWA (S3) | **Resuelto** (S3-11): manifiesto y ESTADO con `issued_at` futuro se rechazan (tolerancia de 5 min) |
+| R-07 | En Windows, los bind mounts no conservan dueño ni permisos 0400 de la clave | El aislamiento real se demuestra en Linux con un volumen (P15 B/C); en el laboratorio la clave solo se monta en `signer` | Sin cambios |
+| R-08 | Sin checkpoint, un truncamiento del final de la auditoría no se detecta | — | Mitigado por procedimiento: `pnpm audit:checkpoint` periódico (P08b) |
+| R-09 | Un ESTADO antiguo reproducido sostiene VIGENTE hasta 10 min (T11) | — | Aceptado y medido (582 s en P06b); límite de diseño de §07.3 |

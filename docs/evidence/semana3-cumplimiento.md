@@ -80,6 +80,7 @@ y 1 checkpoint verificado → **CADENA ÍNTEGRA** ([`audit-verify-principal.txt`
 | B1: emisor autorizado en el manifiesto (cambio de precedencia decidido por ATLAS) | ALTA | ✅ |
 | Recorrido en Chrome con publicar, cancelar y los 6 estados (deuda S2-47) | MEDIA | ✅ |
 | Demostración TLS con mkcert (deuda D-5) | MEDIA | ✅ Con un límite: la CA no está en el almacén de Windows (abajo) |
+| Documentación: verificador, offline, cadena de auditoría y proxy; diagramas actualizados (S3-45) | MEDIA | ✅ Completada en la revisión final (abajo) |
 | PWA instalable, filtros y `trust:renew` | BAJA | ✅ |
 
 ## Decisiones (E-1 a E-6)
@@ -117,6 +118,7 @@ y 1 checkpoint verificado → **CADENA ÍNTEGRA** ([`audit-verify-principal.txt`
 | `emisores_autorizados` del manifiesto no se comprobaba | MOTO lo detectó; ATLAS decidió | Añadido a la fila 3 (B1) |
 | `g2-acceptance.mjs` sobrescribía la evidencia de la semana 2 | ATLAS | Opción `--out` añadida |
 | La web en un puerto distinto de `WEB_ORIGIN` → login rechazado por CSRF en la aceptación | ATLAS | Error de configuración del entorno de prueba, no del código; es el control funcionando |
+| **Revisión final:** la documentación seguía en la semana 1 (S2-44 y S3-45 pendientes). README y guía de inicio sin `AUDIT_HMAC_KEY` (la API no arrancaba desde cero), sin el firmante ni el manifiesto; arquitectura, modelo SQL, diagrama ER de Excalidraw y diagramas de comportamiento sin las tablas ni los flujos de las semanas 2 y 3 | ATLAS | **Corregido**: README, [guía de inicio](../guia-inicio-local.md), [arquitectura](../architecture/README.md), [base de datos](../database/README.md) con el ER nuevo (8 tablas), [diagramas](../diagramas-comportamiento.md) (19, con 3 flujos nuevos), [matriz y riesgos](../threat-model/README.md), [índice de evidencias](README.md) y [pruebas de seguridad](../../tests/security/README.md) |
 
 **Secretos:** ningún valor secreto del `.env` aparece en el código fusionado ni en las evidencias de G3. Se escanearon los
 7 valores y los patrones de clave privada PEM y JWK.
