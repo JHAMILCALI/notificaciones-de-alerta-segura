@@ -19,6 +19,8 @@ export const AUDIT_ACTIONS = [
   'ALERT_CANCELLED',
   'CANCEL_DENIED',
   'CANCEL_FAILED',
+  /** Fila génesis de la cadena HMAC (semana 3): la inserta la migración, con mac = 64 ceros. */
+  'AUDIT_CHAIN_GENESIS',
 ] as const;
 export const AuditActionSchema = z.enum(AUDIT_ACTIONS);
 export type AuditAction = z.infer<typeof AuditActionSchema>;
