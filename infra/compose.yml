@@ -56,7 +56,7 @@ services:
       SIGNER_SOCKET_PATH: /run/signer/signer.sock
     volumes:
       - type: bind
-        source: ${SIGNER_PRIVATE_KEY_FILE:-./secrets/signer-private-key.pem}
+        source: ${SIGNER_PRIVATE_KEY_FILE:-../secrets/signer/private.pem}  # relativa a infra/: la crea trust-cli keygen-signer
         target: /run/secrets/signer-private-key.pem
         read_only: true
       - signer_socket:/run/signer
@@ -101,7 +101,7 @@ services:
       - signer_socket:/run/signer
       # Manifiesto de confianza firmado por la raíz (lo emite la CLI offline); la API solo lo lee.
       - type: bind
-        source: ${TRUST_MANIFEST_HOST_FILE:-./secrets/manifest.json}
+        source: ${TRUST_MANIFEST_HOST_FILE:-../secrets/manifest.json}  # relativa a infra/: la emite trust-cli
         target: /run/trust/manifest.json
         read_only: true
 
