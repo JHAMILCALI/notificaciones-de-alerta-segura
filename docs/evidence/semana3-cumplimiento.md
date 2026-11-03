@@ -8,7 +8,9 @@
 **Rama:** `feat/semana-3` · **Plan:** [`../plan-semana3.md`](../plan-semana3.md) · **Contrato:**
 [`../coordination/api-contract-semana3.md`](../coordination/api-contract-semana3.md)
 
-ATLAS repitió todas las pruebas de G3 en su **propio entorno**, independiente de los de SHIRO y MOTO:
+ATLAS repitió las pruebas de navegador (P04, P05, P06, P10) y de proxy (P06b, P11) en su **propio entorno**, independiente de
+los de SHIRO y MOTO. P08 y P08b los ejecutó SHIRO sobre bases desechables; ATLAS revisó sus evidencias y comprobó la cadena
+real de la base principal con `audit:verify`. El entorno de ATLAS:
 - API compilada con el rol `alertasegura_app`;
 - firmante aislado en su named pipe;
 - web de producción, que es la única que registra el service worker;
