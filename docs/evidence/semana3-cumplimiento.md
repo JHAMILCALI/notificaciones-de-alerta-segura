@@ -138,9 +138,11 @@ Detalle en [`docs/threat-model`](../threat-model/README.md).
   como VIGENTE **hasta 10 min**. Se midieron 582 s. Es el límite de diseño de §07.3 y §13.
 - **Truncamiento sin checkpoint (T7):** sin checkpoint, un truncamiento de la cola no se detecta. Hace falta ejecutar
   `pnpm audit:checkpoint` periódicamente.
-- **mkcert:** la CA de mkcert existe, pero `mkcert -install` no terminó de añadirla al almacén de Windows, porque Windows
-  pide una confirmación que hay que aceptar a mano. Hasta que el usuario la acepte, el navegador avisará del certificado.
-  Las pruebas del navegador de G3 se hicieron por HTTP en `localhost`, que el navegador también trata como contexto seguro.
+- **mkcert (opcional, decisión del autor del 2026-11-03):** la CA de mkcert existe, pero no está en el almacén de Windows.
+  No se instalará: para las demostraciones públicas se usará **ngrok** y, más adelante, **Vercel**, que ya dan HTTPS con un
+  certificado válido. mkcert solo haría más fiel P11 por HTTPS: es la CA *del atacante* de laboratorio. P11 ya está
+  aprobada por HTTP, porque lo que se prueba es que la firma protege aunque TLS falle. Las pruebas del navegador de G3
+  se hicieron en `localhost`, que el navegador trata como contexto seguro.
 - **El manifiesto de demostración dura 24 h:** antes de cada demostración hay que renovarlo con `pnpm trust:renew`.
 - **Reloj del dispositivo:** si está manipulado, VENCIDA puede no detectarse. Está fuera de alcance (§02).
 
@@ -149,7 +151,9 @@ Detalle en [`docs/threat-model`](../threat-model/README.md).
 - **P12:** latencia de una verificación y de un lote de 500.
 - **P14:** revocación y rotación con medición de la ventana, y manifiesto antiguo rechazado.
 - **Reporte completo de P01 a P16**, memoria, matrices finales y defensa.
-- **El usuario debe aceptar la CA de mkcert** si quiere la demostración de TLS en el navegador.
+- **Publicación para demostraciones con ngrok** (preparación pendiente: `WEB_ORIGIN` con el dominio de ngrok,
+  `COOKIE_SECURE=true`, `TRUST_PROXY=true` y `allowedHosts` en Vite). Vercel queda para después: solo la PWA, porque la
+  API, el firmante (P15) y PostgreSQL necesitan un servicio de contenedores.
 
 ## Cómo reproducir
 
