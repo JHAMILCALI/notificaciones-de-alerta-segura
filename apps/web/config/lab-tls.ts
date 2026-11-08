@@ -46,15 +46,23 @@ export function apiTarget(env: LabTlsEnv, tlsEnabled: boolean): string {
 /**
  * Hosts extra que Vite acepta (S4-42), p. ej. el dominio de ngrok: WEB_ALLOWED_HOSTS=demo.ngrok-free.app.
  * Lista separada por comas. Vacía o ausente devuelve [] y Vite conserva su valor seguro por defecto
- * (localhost); nunca se abre a cualquier host, así que los comodines se rechazan.
+ * (localhost). Solo se aceptan hostnames exactos: Vite trata «.dominio» como comodín de sufijo y `true` como
+ * «cualquiera», así que se rechaza al arrancar todo lo que no sea un nombre completo (punto inicial, «*», esquema,
+ * «/», «:», entradas vacías en una lista, etc.).
  */
+const EXACT_HOSTNAME = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*$/i
+
 export function allowedHosts(env: LabTlsEnv): string[] {
-  const hosts = (env.WEB_ALLOWED_HOSTS ?? '')
-    .split(',')
-    .map((host) => host.trim())
-    .filter(Boolean)
-  if (hosts.some((host) => host.includes('*'))) {
-    throw new Error('WEB_ALLOWED_HOSTS no admite comodines: indique el dominio exacto (p. ej. demo.ngrok-free.app).')
+  const raw = (env.WEB_ALLOWED_HOSTS ?? '').trim()
+  if (raw === '') return []
+  const hosts = raw.split(',').map((host) => host.trim())
+  const invalid = hosts.filter((host) => !EXACT_HOSTNAME.test(host))
+  if (invalid.length > 0) {
+    throw new Error(
+      `WEB_ALLOWED_HOSTS solo admite hostnames exactos separados por comas (p. ej. demo.ngrok-free.app). ` +
+        `No se admiten comodines, punto inicial (.dominio), esquema (https://), «/», «:» ni entradas vacías. ` +
+        `Entradas inválidas: ${invalid.map((host) => JSON.stringify(host)).join(', ')}`,
+    )
   }
   return hosts
 }

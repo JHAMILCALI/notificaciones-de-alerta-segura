@@ -348,7 +348,7 @@ Reinicia la API (`pnpm dev:api`) para que lea los cambios. Antes de la demostrac
 # Terminal 1: API (con el .env anterior)
 pnpm dev:api
 
-# Terminal 2: web compilada. WEB_ALLOWED_HOSTS permite SOLO ese host además de localhost (sin comodines).
+# Terminal 2: web compilada. WEB_ALLOWED_HOSTS permite SOLO ese host exacto además de localhost (sin comodines, sin «.dominio», sin https://).
 pnpm --filter @alertasegura/web build
 $env:WEB_ALLOWED_HOSTS = "<dominio>"
 pnpm --filter @alertasegura/web preview
