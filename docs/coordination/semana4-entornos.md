@@ -25,6 +25,10 @@ S4-20 se integró después de repetir sus tres pruebas. El inicio de S4-21 tambi
 `turn_start_unobserved`; el coordinador conserva el despacho y espera evidencia de inicio o entrega,
 sin duplicar la tarea.
 S4-10 se integró tras comprobar 500 casos válidos, tres rechazos y bloqueo de rutas históricas.
+S4-30 se integró tras repetir P13 con el runner de Windows (código 0); la regresión completa
+G1–G3 sigue asignada a S4-31. La suite del proxy requiere certificados TLS para los seis modos.
 El primer inicio de S4-11 (`ctx_0c3871de0612`) falló antes de lanzar agente por
 `terminal_surface_ownership_unavailable`; Orca conservó el worktree y el reintento de la misma tarea
 en ese worktree quedó listo con `ctx_3fc9118e97a9`.
+El despacho S4-21 permanece `turn_start_unobserved`; se envió una indicación por Orca para
+confirmar recepción sin duplicar el encargo.
