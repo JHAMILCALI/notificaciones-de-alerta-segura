@@ -1,9 +1,9 @@
 {
   "tarea": "S4-30",
-  "descripcion": "Preparación de regresión G4 (G1, G2, G3) con salidas independientes bajo docs/evidence/g4/regresion-*",
-  "fecha": "2026-11-08T21:48:31.549Z",
+  "descripcion": "Preparación de regresión G4: validación de rutas y mapeo de pruebas hacia docs/evidence/g4/regresion-*",
+  "fecha": "2026-11-08T21:57:17.039Z",
   "entorno": {
-    "fecha": "2026-11-08T21:48:31.318Z",
+    "fecha": "2026-11-08T21:57:16.825Z",
     "plataforma": "win32 (x64)",
     "nodeVersion": "v24.14.0",
     "nodeValido": true,
@@ -32,7 +32,7 @@
       }
     }
   },
-  "totalPasosSimulados": 8,
+  "totalSuitesSimuladas": 8,
   "pasos": [
     {
       "id": "g1-acceptance",
@@ -45,7 +45,7 @@
       ],
       "titulo": "Aceptación G1 (Login, CSRF, Roles, Borradores Bolivia, Rate Limiting)",
       "comando": "node tests/security/g1-acceptance.mjs --base http://localhost:3000/api/v1 --out docs/evidence/g4/regresion-g1",
-      "directorioSalida": ".\\docs\\evidence\\g4\\regresion-g1",
+      "directorioSalida": "docs/evidence/g4/regresion-g1",
       "archivosSalidaEsperados": [
         "P01.json",
         "P02a.json",
@@ -71,8 +71,8 @@
         "P13"
       ],
       "titulo": "P13: Interoperabilidad criptográfica Node.js <-> Web Crypto nativo",
-      "comando": "pnpm --filter @alertasegura/verification exec vitest run -t P13 --reporter=json --outputFile=C:\\Users\\ASUS_TUF\\orca\\workspaces\\alertasegura\\s4-regresion\\docs\\evidence\\g4\\regresion-g1\\P13-vitest.json",
-      "directorioSalida": ".\\docs\\evidence\\g4\\regresion-g1",
+      "comando": "pnpm --filter @alertasegura/verification exec vitest run -t P13 --reporter=json --outputFile=docs/evidence/g4/regresion-g1/P13-vitest.json",
+      "directorioSalida": "docs/evidence/g4/regresion-g1",
       "archivosSalidaEsperados": [
         "P13-vitest.json"
       ],
@@ -98,7 +98,7 @@
       ],
       "titulo": "Aceptación G2 (Autorización emisores, Inmutabilidad SQL, Aislamiento Docker P15, Tipos de documento P16)",
       "comando": "node tests/security/g2-acceptance.mjs --base http://localhost:3000/api/v1 --api-container infra-api-1 --pg-container infra-postgres-1 --root-jwk C:\\Users\\ASUS_TUF\\.alertasegura-lab\\root\\root.public.jwk.json --out docs/evidence/g4/regresion-g2",
-      "directorioSalida": ".\\docs\\evidence\\g4\\regresion-g2",
+      "directorioSalida": "docs/evidence/g4/regresion-g2",
       "archivosSalidaEsperados": [
         "P02c.json",
         "P03.json",
@@ -131,7 +131,7 @@
       ],
       "titulo": "Aceptación G3 en Navegador Real (PWA: Revocación P04, Caducidad P05, Cancelación P06, Offline P10)",
       "comando": "node tests/security/g3-browser.mjs --web http://localhost:5173 --root-dir C:\\Users\\ASUS_TUF\\.alertasegura-lab\\root --out docs/evidence/g4/regresion-g3/navegador",
-      "directorioSalida": ".\\docs\\evidence\\g4\\regresion-g3\\navegador",
+      "directorioSalida": "docs/evidence/g4/regresion-g3/navegador",
       "archivosSalidaEsperados": [
         "resultado.json",
         "01-base-vigente.png",
@@ -164,24 +164,19 @@
         "P11",
         "P06b"
       ],
-      "titulo": "Aceptación G3 contra Proxy de Manipulación (6 modos de tamper-proxy: pasar, alterar, borrar, replay)",
-      "comando": "node tests/security/g3-proxy.mjs --proxy http://localhost:8443 --direct http://localhost:5173 --out docs/evidence/g4/regresion-g3/proxy",
-      "directorioSalida": ".\\docs\\evidence\\g4\\regresion-g3\\proxy",
+      "titulo": "Aceptación G3 contra Proxy de Manipulación (tamper-proxy con modo explícito)",
+      "comando": "node tests/security/g3-proxy.mjs --proxy http://localhost:8443 --mode pasar --direct http://localhost:5173 --out docs/evidence/g4/regresion-g3/proxy",
+      "directorioSalida": "docs/evidence/g4/regresion-g3/proxy",
       "archivosSalidaEsperados": [
-        "resultado-pasar.json",
-        "resultado-alterar-mensaje.json",
-        "resultado-alterar-fecha.json",
-        "resultado-alterar-manifiesto.json",
-        "resultado-borrar-eventos.json",
-        "resultado-estado-antiguo.json"
+        "resultado-pasar.json"
       ],
       "rutasSalidaSeguras": true,
       "sobrescribeHistorico": false,
       "precondiciones": [
         "Web y API en ejecución directa en `WEB_BASE`",
-        "tamper-proxy.mjs ejecutándose en puerto 8443 hacia http://localhost:5173",
+        "tamper-proxy.mjs ejecutándose en modo 'pasar' en puerto 8443 hacia http://localhost:5173",
         "Chrome headless disponible",
-        "Se repite para cada uno de los 6 modos o se orquesta secuencialmente",
+        "Para la suite completa de G3, repetir en los 6 modos: pasar, alterar-mensaje, alterar-fecha, alterar-manifiesto, borrar-eventos, estado-antiguo",
         "La raíz de confianza pública del bundle entregado por el proxy no debe alterarse"
       ],
       "estadoSimulacion": "VALIDADO_CORRECTO"
@@ -193,8 +188,8 @@
         "P08"
       ],
       "titulo": "P08: Detección de alteración e inserción maliciosa en AuditLog con audit:verify",
-      "comando": "pnpm --filter @alertasegura/database p08:evidence -- --mode p08 --out C:\\Users\\ASUS_TUF\\orca\\workspaces\\alertasegura\\s4-regresion\\docs\\evidence\\g4\\regresion-g3\\P08.json",
-      "directorioSalida": ".\\docs\\evidence\\g4\\regresion-g3",
+      "comando": "pnpm --filter @alertasegura/database p08:evidence -- --mode p08 --out docs/evidence/g4/regresion-g3/P08.json",
+      "directorioSalida": "docs/evidence/g4/regresion-g3",
       "archivosSalidaEsperados": [
         "P08.json"
       ],
@@ -215,8 +210,8 @@
         "P08b"
       ],
       "titulo": "P08b: Detección de truncamiento de la bitácora mediante checkpoint externo",
-      "comando": "pnpm --filter @alertasegura/database p08:evidence -- --mode p08b --out C:\\Users\\ASUS_TUF\\orca\\workspaces\\alertasegura\\s4-regresion\\docs\\evidence\\g4\\regresion-g3\\P08b.json",
-      "directorioSalida": ".\\docs\\evidence\\g4\\regresion-g3",
+      "comando": "pnpm --filter @alertasegura/database p08:evidence -- --mode p08b --out docs/evidence/g4/regresion-g3/P08b.json",
+      "directorioSalida": "docs/evidence/g4/regresion-g3",
       "archivosSalidaEsperados": [
         "P08b.json"
       ],
@@ -236,8 +231,8 @@
         "Auditoría-Cadena"
       ],
       "titulo": "Verificación de integridad de la cadena HMAC en la base de datos principal",
-      "comando": "pnpm audit:checkpoint && pnpm audit:verify",
-      "directorioSalida": ".\\docs\\evidence\\g4\\regresion-g3",
+      "comando": "pnpm audit:checkpoint && pnpm audit:verify > docs/evidence/g4/regresion-g3/audit-verify-principal.txt",
+      "directorioSalida": "docs/evidence/g4/regresion-g3",
       "archivosSalidaEsperados": [
         "audit-verify-principal.txt"
       ],
@@ -252,13 +247,14 @@
     }
   ],
   "limitaciones": [
-    "Esta tarea (S4-30) prepara y valida la regresión; la ejecución live completa corresponde a S4-31.",
-    "Docker y PostgreSQL deben iniciarse antes de ejecutar los tests de integración en vivo.",
-    "El archivo .env debe configurarse a partir de .env.example con contraseñas y claves de prueba fuera de Git.",
+    "Esta tarea (S4-30) prepara y valida rutas, mapeo y precondiciones de regresión; la ejecución live completa corresponde a S4-31.",
+    "La simulación valida rutas de salida, mapeo y opciones --out dinámicas; no evalúa la sintaxis ejecutable en vivo de servicios no levantados.",
+    "Docker daemon y contenedor PostgreSQL deben iniciarse antes de ejecutar los tests de integración en vivo.",
+    "El archivo .env debe configurarse a partir de .env.example con credenciales y claves de prueba fuera de Git.",
     "P09 en G1 agota deliberadamente el rate limit de login; la API requiere reinicio entre tandas de pruebas de login.",
     "P15 en G2 requiere el perfil Docker g2 (`docker compose ... --profile g2 up`) con el contenedor api corriendo.",
     "G3 Navegador y Proxy requieren Google Chrome headless y la Web compilada en producción (`vite preview`).",
     "tamper-proxy.mjs requiere orquestar los 6 modos de ataque (pasar, alterar-mensaje, alterar-fecha, alterar-manifiesto, borrar-eventos, estado-antiguo)."
   ],
-  "conclusion": "Todas las rutas de salida fueron verificadas y no interfieren con la evidencia histórica de G1, G2 o G3."
+  "conclusion": "La simulación validó exitosamente las rutas de salida, el mapeo de suites y las reglas de aislamiento sin sobrescribir evidencia histórica. La ejecución en vivo y emisión de veredictos finales corresponden a la tarea S4-31."
 }

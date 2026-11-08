@@ -10,18 +10,18 @@
 
 ## 1. Alcance y Objetivos de S4-30
 
-El cierre del GATE G4 exige demostrar que las garantías de seguridad validadas en las tres primeras semanas se mantienen intactas (regresión libre de regresiones). Esta tarea **S4-30** realiza la preparación completa del procedimiento para que **S4-31** ejecute la batería sin fricción.
+El cierre del GATE G4 exige demostrar que las garantías de seguridad validadas en las tres primeras semanas se mantienen intactas. Esta tarea **S4-30** realiza la preparación y validación del procedimiento para que **S4-31** ejecute la batería sin fricción.
 
 ### Principios de Aislamiento y Conservación:
-1. **No sobrescribir evidencia histórica:** Toda nueva salida se confina de forma estricta a subdirectorios de `docs/evidence/g4/regresion-*`. Las carpetas `docs/evidence/g1/`, `docs/evidence/g2/` y `docs/evidence/g3/` permanecen inmutables como constancia de las aprobaciones históricas.
+1. **No sobrescribir evidencia histórica:** Toda nueva salida se confina de forma estricta a subdirectorios dinámicos bajo `docs/evidence/g4/regresion-*`. Las carpetas `docs/evidence/g1/`, `docs/evidence/g2/` y `docs/evidence/g3/` permanecen inmutables.
 2. **Cero secretos en Git:** Ningún archivo `.env`, clave privada (`.pem`, `.key`, `jwk.d`), token de sesión ni dato confidencial se incluye en los commits o evidencias.
-3. **Automatización reproducible:** Se provee la herramienta orquestadora [`scripts/evidence/g4/regresion.mjs`](../../../../scripts/evidence/g4/regresion.mjs) con soporte de simulación segura (`--simular`), verificación de precondiciones (`--check-env`) y ejecución modular por Gate (`--gate g1|g2|g3|all`).
+3. **Automatización reproducible:** Se provee la herramienta orquestadora [`scripts/evidence/g4/regresion.mjs`](../../../../scripts/evidence/g4/regresion.mjs) con soporte de simulación segura (`--simular`), rutas dinámicas (`--out-dir`), modo explícito de proxy (`--proxy-mode`), captura de auditoría, verificación de precondiciones (`--check-env`) y salida no cero ante errores.
 
 ---
 
 ## 2. Inventario de Pruebas y Opciones `--out`
 
-A continuación se detalla cada script real del repositorio, sus argumentos de salida `--out` y los archivos que generará en `docs/evidence/g4/regresion-*`:
+A continuación se detalla cada script real del repositorio, sus argumentos de salida `--out` dinámicos y los archivos que generará en `docs/evidence/g4/regresion-*`:
 
 | Gate | Prueba | Descripción | Comando Real / Script | Opción `--out` | Archivos de Salida en G4 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -40,8 +40,8 @@ A continuación se detalla cada script real del repositorio, sus argumentos de s
 | **G3** | P05 | Adelanto de reloj virtual (alerta vencida) | `tests/security/g3-browser.mjs` | `--out docs/evidence/g4/regresion-g3/navegador` | `resultado.json`, capturas PNG |
 | **G3** | P06 PWA | Cancelación desde UI y rechazo de evento falso | `tests/security/g3-browser.mjs` | `--out docs/evidence/g4/regresion-g3/navegador` | `resultado.json`, capturas PNG |
 | **G3** | P10 | Modo sin conexión: shell en Service Worker, sin /api | `tests/security/g3-browser.mjs` | `--out docs/evidence/g4/regresion-g3/navegador` | `resultado.json`, capturas PNG |
-| **G3** | P11 | Proxy de manipulación en 4 modos de alteración | `tests/security/g3-proxy.mjs` | `--out docs/evidence/g4/regresion-g3/proxy` | `resultado-<modo>.json`, logs |
-| **G3** | P06b | Proxy de manipulación: borrado de eventos y replay | `tests/security/g3-proxy.mjs` | `--out docs/evidence/g4/regresion-g3/proxy` | `resultado-*.json`, logs |
+| **G3** | P11 | Proxy de manipulación con modo explícito (`--mode <modo>`) | `tests/security/g3-proxy.mjs` | `--out docs/evidence/g4/regresion-g3/proxy` | `resultado-<modo>.json` |
+| **G3** | P06b | Proxy de manipulación: borrado de eventos y replay | `tests/security/g3-proxy.mjs` | `--out docs/evidence/g4/regresion-g3/proxy` | `resultado-*.json` |
 | **G3** | P08 | Detección de alteración e inserción en bitácora HMAC | `packages/database/lab/p08-evidence.ts` | `--out .../regresion-g3/P08.json` | `P08.json` |
 | **G3** | P08b | Detección de truncamiento con checkpoint externo | `packages/database/lab/p08-evidence.ts` | `--out .../regresion-g3/P08b.json` | `P08b.json` |
 | **G3** | Auditoría | Verificación de cadena en base de datos principal | `pnpm audit:checkpoint && pnpm audit:verify` | Redirección de stdout | `audit-verify-principal.txt` |
@@ -50,10 +50,8 @@ A continuación se detalla cada script real del repositorio, sus argumentos de s
 
 ## 3. Matriz de Precondiciones Técnicas
 
-Para asegurar que las pruebas no fallen por motivos ambientales, el ejecutor de S4-31 debe validar las siguientes 5 dimensiones antes de disparar la suite:
-
 ### 3.1. Base de Datos (PostgreSQL 17)
-- **Servicio activo:** Servidor PostgreSQL escuchando en el puerto configurado (típicamente `5432` o el asignado al worktree).
+- **Servicio activo:** Servidor PostgreSQL escuchando en el puerto configurado (puerto 5432 o asignado al worktree).
 - **Esquema y roles:** Migraciones ejecutadas (`pnpm db:deploy`) y roles configurados (`pnpm db:roles`). El rol `alertasegura_app` debe tener permisos restringidos de solo inserción/lectura sin UPDATE/DELETE/TRUNCATE.
 - **Datos semilla:** `pnpm db:seed` aplicado con cuentas de administrador, auditor y emisor.
 - **Bases desechables (P08 y P08b):** El script `p08-evidence.ts` requiere permisos de conexión con el rol propietario para crear dinámicamente `alertasegura_p08_*` y `alertasegura_p08b_*`, migrarlas y destruirlas al terminar.
@@ -73,11 +71,11 @@ Para asegurar que las pruebas no fallen por motivos ambientales, el ejecutor de 
 - Biblioteca `playwright-core` (v1.56+) instalada.
 - Permisos para manipular el reloj de página (`page.clock`) y simular desconexión de red (`context.setOffline(true)`).
 
-### 3.4. Proxy de Manipulación (`tamper-proxy.mjs`)
+### 3.4. Proxy de Manipulación (`tamper-proxy.mjs` y `g3-proxy.mjs`)
 - Módulo nativo en Node sin dependencias externas (`tests/security/tamper-proxy.mjs`).
 - Modos requeridos: `pasar`, `alterar-mensaje`, `alterar-fecha`, `alterar-manifiesto`, `borrar-eventos`, `estado-antiguo`.
+- El ejecutor `g3-proxy.mjs` requiere explícitamente el argumento `--mode <modo>` cuando corre con `--proxy`.
 - Puerto libre disponible para escucha (por defecto `8443`).
-- El proxy debe asegurar que el bundle de la aplicación conserve íntegra la clave pública raíz anclada (`apps/web/src/trust/root.public.jwk.json`).
 
 ### 3.5. Docker (Perfil `g2`)
 - Motor Docker daemon activo (`Docker version 29.4+`).
@@ -122,7 +120,7 @@ $env:SIGNER_PRIVATE_KEY_PATH="$PWD\secrets\signer\private.pem"; node apps\signer
 # Terminal B (API):
 $env:TRUST_MANIFEST_FILE="$PWD\secrets\manifest.json"; $env:RATE_PUBLISH_LIMIT="500"; node apps\api\dist\main.js
 
-# Terminal C (Ejecución):
+# Terminal C (Ejecución G1):
 node scripts/evidence/g4/regresion.mjs --gate g1 --base http://localhost:3000/api/v1
 ```
 *Salidas generadas:* `docs/evidence/g4/regresion-g1/P01.json`, `P02a.json`, `P02b.json`, `P09.json`, `P13-vitest.json`.
@@ -145,7 +143,7 @@ API_TARGET=http://localhost:3000 pnpm --filter @alertasegura/web exec vite previ
 # Pruebas de navegador (P04, P05, P06, P10)
 node tests/security/g3-browser.mjs --web http://localhost:5173 --root-dir ~/.alertasegura-lab/root --out docs/evidence/g4/regresion-g3/navegador
 
-# Pruebas de proxy (P11, P06b)
+# Pruebas de proxy (P11, P06b) en cada uno de los 6 modos:
 for m in pasar alterar-mensaje alterar-fecha alterar-manifiesto borrar-eventos estado-antiguo; do
   node tests/security/tamper-proxy.mjs --mode $m --listen 8443 --target http://localhost:5173 &
   node tests/security/g3-proxy.mjs --proxy http://localhost:8443 --mode $m --direct http://localhost:5173 --out docs/evidence/g4/regresion-g3/proxy
@@ -165,24 +163,20 @@ pnpm audit:verify > docs/evidence/g4/regresion-g3/audit-verify-principal.txt
 
 ## 5. Verificación de Rutas y Simulación Segura (S4-30)
 
-Como comprobación final de esta tarea, se ejecutó una simulación controlada sin efectos secundarios en el entorno de trabajo:
+Como comprobación de esta tarea, se ejecutó la simulación controlada:
 
 ```powershell
 node scripts/evidence/g4/regresion.mjs --simular --out-report docs/evidence/g4/regresion-procedimiento/simulacion-verificacion.json
 ```
 
 ### Resultados de la Simulación:
-- **Pasos validados:** 8 suites principales cubriendo el 100% de los requisitos de G1, G2 y G3.
-- **Protección contra sobrescritura:** 100% verificado. La prueba unitaria de control confirmó que cualquier intento de apuntar `--out` a `docs/evidence/g1`, `g2` o `g3` aborta de inmediato con excepción de seguridad.
+- **Suites validadas:** 8 suites principales mapeadas hacia las pruebas de G1, G2 y G3.
+- **Rutas dinámicas comprobadas:** La opción `--out-dir` propaga correctamente rutas relativas dinámicas a todos los comandos y argumentos.
+- **Protección contra sobrescritura:** 100% verificado mediante pruebas adversas hacia `docs/evidence/g1`, `g2` y `g3` (aborto inmediato con error).
+- **Control de fallos:** Si se invoca sin `--simular` en un entorno incompleto o ante el fallo de un paso, el runner finaliza con código de salida no cero (1).
 - **Directorios preparados:**
   - `docs/evidence/g4/regresion-g1/`
   - `docs/evidence/g4/regresion-g2/`
   - `docs/evidence/g4/regresion-g3/navegador/`
   - `docs/evidence/g4/regresion-g3/proxy/`
   - `docs/evidence/g4/regresion-procedimiento/`
-
-### Limitaciones Identificadas para S4-31:
-1. **Configuración local de `.env`:** El worktree nuevo no posee un `.env` versionado (por política de seguridad). Debe inicializarse con credenciales y contraseñas de prueba antes de levantar contenedores.
-2. **Reinicio de API tras P09:** La prueba P09 satura el limitador de login para verificar la respuesta HTTP 429 con `RATE_LIMITED` en auditoría; si otra prueba requiere login inmediatamente después desde la misma IP, se debe reiniciar la API o aguardar la ventana TTL.
-3. **Dependencia de Docker para P15:** La prueba P15 no puede ejecutarse en modo puro de Windows nativo ya que valida permisos UNIX (UID 10002 vs 10001); requiere el perfil Docker `g2`.
-4. **Modo `vite preview` obligatorio:** `vite dev` no registra el Service Worker, lo que provocaría un falso negativo en P10 (modo sin conexión).
