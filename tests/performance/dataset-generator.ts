@@ -67,10 +67,25 @@ export interface P12Dataset {
 }
 
 export interface P12GeneratorOptions {
+  /** Cantidad de alertas válidas a generar (por defecto: 500) */
   count?: number;
+  /** Fecha de referencia fija para evaluación determinista (por defecto: 2026-11-08T12:00:00Z) */
   ahora?: Date;
+  /**
+   * Semilla para el generador pseudoaleatorio determinista (por defecto: 42).
+   *
+   * NOTA IMPORTANTE SOBRE REPRODUCIBILIDAD:
+   * La `seed` fija de forma determinista el contenido sintético de los documentos
+   * (UUIDs v4, departamentos, municipios, tipos de alerta, severidades y mensajes).
+   * Por razones de seguridad criptográfica estricta, las claves ECDSA P-256 (raíz y firmante)
+   * se generan efímeramente en RAM en cada corrida usando entropía del sistema operativo;
+   * por tanto, las claves (`kid`) y firmas son frescas en cada ejecución pero el contenido
+   * del conjunto de datos es 100% reproducible.
+   */
   seed?: number;
+  /** UUID del emisor autorizado en el manifiesto (por defecto: UUID sintético oficial) */
   emitterId?: string;
+  /** Si debe incluir casos alterados para pruebas negativas (por defecto: true) */
   includeAltered?: boolean;
 }
 

@@ -40,7 +40,20 @@ function getArg(flag: string, fallback: string): string {
 const targetCount = parseInt(getArg('--count', '500'), 10);
 const targetSeed = parseInt(getArg('--seed', '42'), 10);
 const relOutPath = getArg('--out', 'docs/evidence/g4/p12/resultado-s4-10.json');
-const outPath = path.isAbsolute(relOutPath) ? relOutPath : path.resolve(projectRoot, relOutPath);
+
+// Directorio estrictamente permitido para salvaguardar evidencia histórica (G1-G3)
+const allowedDir = path.resolve(projectRoot, 'docs/evidence/g4/p12');
+const outPath = path.isAbsolute(relOutPath)
+  ? path.normalize(relOutPath)
+  : path.normalize(path.resolve(projectRoot, relOutPath));
+
+// Verificación estricta de ruta de salida para impedir sobrescribir G1-G3
+const relToAllowed = path.relative(path.normalize(allowedDir), outPath);
+if (relToAllowed.startsWith('..') || path.isAbsolute(relToAllowed) || relToAllowed === '' || outPath.endsWith(path.sep)) {
+  console.error(`[Error de Seguridad] La ruta de salida '--out' (${relOutPath}) queda fuera del directorio permitido (${path.relative(projectRoot, allowedDir)}).`);
+  console.error('Para proteger la evidencia histórica de G1, G2 y G3, solo se permite escribir bajo docs/evidence/g4/p12/.');
+  process.exit(1);
+}
 
 function getGitInfo() {
   try {
@@ -239,6 +252,11 @@ async function main() {
       maxMs: Number(maxMs.toFixed(3)),
     },
     datasetMetadata: dataset.metadata,
+    notas: {
+      seedYReproducibilidad:
+        'La semilla fija el contenido sintético de los documentos (UUIDs, zonas, tipos, severidades y mensajes), garantizando reproducibilidad idéntica. Las claves ECDSA P-256 (raíz y firmante) son efímeras y se generan frescas en RAM en cada ejecución.',
+      trazabilidadCommit: `Evidencia capturada con HEAD en ${envInfo.gitCommit} sobre la rama ${envInfo.gitBranch}.`,
+    },
     casosAlterados: alteredDetails,
     primerosCasosValidos: validResults.slice(0, 5),
     ultimosCasosValidos: validResults.slice(-5),

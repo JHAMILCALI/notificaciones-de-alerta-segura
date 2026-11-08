@@ -1,6 +1,6 @@
 # Módulo de Rendimiento P12 — Generador y Contrato de Benchmark
 
-Este directorio contiene los artefactos preparados por **S4-10 (Antigravity)** para la tarea **S4-11 (Codex Rendimiento)**, conforme al plan oficial de la semana 4 (`docs/plan-semana4.md` §1, §4, §5) y el protocolo de entornos G4 (`docs/coordination/semana4-entornos.md`).
+Este directorio contiene los artefactos preparados por **S4-10 (Antigravity)** para la tarea **S4-11 (Codex Rendimiento)**, conforme al plan oficial de la semana 4 ([`docs/plan-semana4.md`](../../docs/plan-semana4.md) §1, §4, §5) y el protocolo de entornos G4 ([`docs/coordination/semana4-entornos.md`](../../docs/coordination/semana4-entornos.md)).
 
 ---
 
@@ -154,8 +154,11 @@ for (const altered of dataset.altered) {
 
 ## 5. Seguridad y Diseño Criptográfico
 
-- **Claves efímeras:** Se generan en memoria con `generateKeyPairSync('ec', { namedCurve: 'P-256' })`. Las claves privadas nunca se exportan en formato serializado ni se escriben en disco. El recolector de basura de Node las libera al terminar la generación.
+- **Distinción entre Semilla (`seed`) y Claves Efímeras:**
+  - La **semilla** (`seed`, por defecto `42`) alimenta el generador pseudoaleatorio determinista (Mulberry32) para fijar el contenido sintético de los documentos (UUIDs v4, departamento, municipio, tipo de alerta, severidad y mensaje). Con la misma semilla, el contenido de las alertas es 100% determinista e idéntico entre ejecuciones.
+  - Las **claves ECDSA P-256** (raíz y firmante) son efímeras y se generan frescas en RAM en cada ejecución mediante `generateKeyPairSync('ec', { namedCurve: 'P-256' })` utilizando la entropía criptográfica del sistema operativo. Esto garantiza que nunca se reutilicen claves privadas estáticas ni se versionen secretos. En consecuencia, cada corrida produce identificadores de clave (`kid`) y firmas digitales nuevos sobre el contenido determinista reproducible.
 - **Sin secretos en Git ni dependencias extras:** No se crearon ni modificaron archivos `.env`, no se requieren variables de entorno secretas ni se agregaron librerías externas.
+- **Protección de Evidencia Histórica:** El script `verify-dataset.ts` restringe estrictamente el argumento `--out` a rutas dentro de `docs/evidence/g4/p12/`, rechazando cualquier intento de sobrescribir evidencias históricas de G1, G2 o G3.
 - **Datos sintéticos realistas:** Se utilizan los catálogos oficiales de Bolivia (`DEPARTAMENTOS`, `TIPOS_ALERTA`, `NIVELES_ALERTA`) de `@alertasegura/shared` y municipios bolivianos reales.
 - **Conformidad de esquemas:** Todos los documentos generados cumplen estrictamente con `AlertaDocumentoSchema`, `EstadoDocumentoSchema` y `ManifiestoDocumentoSchema`.
 
