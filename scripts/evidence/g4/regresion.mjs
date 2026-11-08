@@ -11,7 +11,7 @@
  *  - Invocación segura de pnpm en Windows: ejecuta Node con el entrypoint JS de pnpm sin interpolar en shell (evita ENOENT/EINVAL y DEP0190).
  *  - Modo simulación (--simular / --dry-run): valida rutas, mapeo de suites y precondiciones sin requerir servicios en marcha.
  *  - Soporte de proxy con modo válido (--proxy-mode all|<modo>):
- *      - Si es 'all': usa --spawn con --modes y cert/key de laboratorio (o iteración multi-modo) para cobertura P11/P06b completa.
+ *      - Si es 'all': usa --spawn con --modes y cert/key de laboratorio para cobertura P11/P06b completa.
  *      - Si es un modo individual (p.ej. 'pasar'): advierte que es solo un control parcial y no cobertura P11/P06b completa.
  *  - Diagnóstico de entorno (--check-env): verifica disponibilidad de Node, Chrome, Docker, BD y puertos.
  *  - Captura de auditoría principal en archivo de salida.
@@ -67,7 +67,6 @@ const ROOT_JWK = getArg('--root-jwk', join(ROOT_DIR, 'root.public.jwk.json'));
 const PROXY_PORT = Number(getArg('--proxy-port', '8443'));
 const VALID_PROXY_MODES = ['pasar', 'alterar-mensaje', 'alterar-fecha', 'alterar-manifiesto', 'borrar-eventos', 'estado-antiguo'];
 const PROXY_MODE = getArg('--proxy-mode', 'all');
-const SPAWN_PROXY = hasFlag('--spawn');
 const TLS_CERT = getArg('--cert', resolve(REPO_ROOT, 'secrets/tls/localhost.pem'));
 const TLS_KEY = getArg('--key', resolve(REPO_ROOT, 'secrets/tls/localhost-key.pem'));
 
@@ -169,8 +168,7 @@ function resolvePnpmCommand() {
     }
   } catch {}
 
-  // Fallback seguro usando COMSPEC sin concatenar argumentos
-  return { command: process.env.COMSPEC || 'cmd.exe', argsPrefix: ['/d', '/s', '/c', 'pnpm'] };
+  throw new Error('No se encontró el entrypoint JavaScript de pnpm; instale pnpm o Corepack para ejecutar la regresión sin shell.');
 }
 
 /**
@@ -196,40 +194,24 @@ function buildRegressionSteps() {
       execArgs: ['tests/security/g3-proxy.mjs', '--spawn', '--target', WEB_BASE, '--cert', TLS_CERT, '--key', TLS_KEY, '--modes', VALID_PROXY_MODES.join(','), '--out', outG3ProxyRel],
       runner: 'custom',
       customExecute: () => {
-        // En ejecución en vivo: si existen cert/key corre spawn; si no, ejecuta secuencialmente los 6 modos con tamper-proxy
         console.log(`[g3-proxy] Ejecutando suite multi-modo completa (${VALID_PROXY_MODES.join(', ')})...`);
         assertSafePath(OUT_G3_PROXY, 'OUT_G3_PROXY');
         mkdirSync(OUT_G3_PROXY, { recursive: true });
 
-        if (existsSync(TLS_CERT) && existsSync(TLS_KEY)) {
-          const res = spawnSync(process.execPath, [
-            join(REPO_ROOT, 'tests/security/g3-proxy.mjs'),
-            '--spawn',
-            '--target', WEB_BASE,
-            '--cert', TLS_CERT,
-            '--key', TLS_KEY,
-            '--modes', VALID_PROXY_MODES.join(','),
-            '--out', outG3ProxyRel,
-          ], { cwd: REPO_ROOT, stdio: 'inherit', env: process.env });
-          return res.status === 0;
+        if (!existsSync(TLS_CERT) || !existsSync(TLS_KEY)) {
+          console.error('[g3-proxy] Faltan certificado o clave TLS de laboratorio; no se puede demostrar la cobertura de seis modos.');
+          return false;
         }
-
-        // Modo secuencial conectando a proxy local por cada modo
-        for (const mode of VALID_PROXY_MODES) {
-          console.log(`[g3-proxy] Ejecutando modo: ${mode}`);
-          const res = spawnSync(process.execPath, [
-            join(REPO_ROOT, 'tests/security/g3-proxy.mjs'),
-            '--proxy', `http://localhost:${PROXY_PORT}`,
-            '--mode', mode,
-            '--direct', WEB_BASE,
-            '--out', outG3ProxyRel,
-          ], { cwd: REPO_ROOT, stdio: 'inherit', env: process.env });
-          if (res.status !== 0) {
-            console.error(`[g3-proxy] Falló en modo ${mode}`);
-            return false;
-          }
-        }
-        return true;
+        const res = spawnSync(process.execPath, [
+          join(REPO_ROOT, 'tests/security/g3-proxy.mjs'),
+          '--spawn',
+          '--target', WEB_BASE,
+          '--cert', TLS_CERT,
+          '--key', TLS_KEY,
+          '--modes', VALID_PROXY_MODES.join(','),
+          '--out', outG3ProxyRel,
+        ], { cwd: REPO_ROOT, stdio: 'inherit', env: process.env });
+        return res.status === 0;
       },
       outDir: OUT_G3_PROXY,
       archivosSalida: VALID_PROXY_MODES.map((m) => `resultado-${m}.json`),
@@ -237,7 +219,7 @@ function buildRegressionSteps() {
       requiresEnv: true,
       precondiciones: [
         'Web y API en ejecución directa en `WEB_BASE`',
-        `Para modo 'all': certificados en ${certRel} / ${keyRel} con --spawn, o tamper-proxy activo secuencialmente en puerto ${PROXY_PORT}`,
+        `Para modo 'all': certificados de laboratorio en ${certRel} / ${keyRel} para --spawn`,
         'Chrome headless disponible',
         'Cubre los 6 modos: pasar, alterar-mensaje, alterar-fecha, alterar-manifiesto, borrar-eventos, estado-antiguo',
       ],
@@ -725,7 +707,6 @@ Parámetros de conexión y entorno:
   --proxy-port <puerto>      Puerto local para tamper-proxy (por defecto: 8443).
   --proxy-mode <all|modo>    Modo de manipulación para tamper-proxy (por defecto: all).
                              Opciones: all (6 modos para P11/P06b completa), o modo individual: pasar, alterar-mensaje, alterar-fecha, alterar-manifiesto, borrar-eventos, estado-antiguo.
-  --spawn                    Usa --spawn con cert/key para ejecutar tamper-proxy internamente en g3-proxy.
   --cert <ruta>              Certificado TLS de laboratorio para proxy (por defecto: secrets/tls/localhost.pem).
   --key <ruta>               Clave privada TLS de laboratorio para proxy (por defecto: secrets/tls/localhost-key.pem).
 

@@ -8,7 +8,7 @@ Script de automatización y orquestación para la batería de regresión de los 
 2. **Invocación Segura de pnpm:** En Windows, Node >= 20.12 rechaza `.cmd`/`.bat` sin shell y produce `ENOENT` o `EINVAL`. El runner resuelve el entrypoint JS directo (`pnpm.js`) y lo ejecuta con Node sin intermediación de shell (`shell: false`), evitando vulnerabilidades de interpolación de argumentos (DEP0190).
 3. **Modo Simulación (`--simular` / `--dry-run`):** Permite verificar rutas de salida, mapeo de suites y precondiciones sin requerir la ejecución de servicios ni alterar el estado del sistema.
 4. **Diagnóstico de Entorno (`--check-env`):** Evalúa la disponibilidad de Node.js (>=24), Docker daemon, Google Chrome y puertos locales requeridos (5432, 3000, 5173, 8443).
-5. **Soporte de Proxy con Modo Válido:** Soporta `--proxy-mode all|<modo>` (por defecto `all`). En modo `all` emplea `--spawn` con certificados de laboratorio o iteración sobre los 6 modos. En un modo individual advierte que es solo un control de escenario aislado y no cobertura completa de P11/P06b.
+5. **Soporte de Proxy con Modo Válido:** Soporta `--proxy-mode all|<modo>` (por defecto `all`). En modo `all` emplea `--spawn` con certificados TLS de laboratorio y falla si faltan. En un modo individual advierte que es solo un control de escenario aislado y no cobertura completa de P11/P06b.
 6. **Captura de Auditoría:** Captura la salida de `pnpm audit:checkpoint && pnpm audit:verify` y la guarda directamente en `docs/evidence/g4/regresion-g3/audit-verify-principal.txt`.
 7. **Control de Código de Salida:** Devuelve código de salida no cero (1) ante la ausencia de precondiciones (.env) o el fallo de cualquier paso durante la ejecución en vivo.
 
@@ -58,7 +58,6 @@ node scripts/evidence/g4/regresion.mjs --step g3-proxy --proxy-mode alterar-mens
 | `--root-dir <ruta>` | Directorio de la clave raíz | `~/.alertasegura-lab/root` |
 | `--proxy-port <puerto>` | Puerto de escucha para tamper-proxy | `8443` |
 | `--proxy-mode <all\|modo>` | Modo para tamper-proxy (`all` o modo individual) | `all` |
-| `--spawn` | Usa `--spawn` en g3-proxy con certificados TLS | `false` |
 | `--cert <ruta>` | Certificado TLS para proxy | `secrets/tls/localhost.pem` |
 | `--key <ruta>` | Clave TLS para proxy | `secrets/tls/localhost-key.pem` |
 
