@@ -1,0 +1,65 @@
+{
+  "id": "P03",
+  "title": "Alterar mensaje, fecha o severidad del JSON → firma no válida",
+  "base": "http://127.0.0.1:3300/api/v1",
+  "startedAt": "2026-11-08T23:48:55.735Z",
+  "finishedAt": "2026-11-08T23:49:12.187Z",
+  "preparation": {
+    "manifestVersion": 5,
+    "keyIdActivo": "llVcSpHkfKfuUn1u84xuiuas6VPUPn2dIrU9KTob75c",
+    "rootKeyId": "spGtZx5pWxQCw3jlHWaV-2iRbhUzbcyjSk00aUQzDuk",
+    "alertaId": "27a44734-0e9e-4f2d-800e-3671028aaa63",
+    "note": "Se modifica el documento servido por la API, se re-canonicaliza y se conserva la firma original."
+  },
+  "steps": [
+    {
+      "step": "Control: la alerta original verifica con la clave del manifiesto",
+      "expected": "válida",
+      "observed": "válida (GRANIZADA, LA_PAZ, NARANJA)",
+      "result": "OK"
+    },
+    {
+      "step": "mensaje alterado (hash recalculado)",
+      "expected": "SIGNATURE_INVALID",
+      "observed": "SIGNATURE_INVALID",
+      "result": "OK"
+    },
+    {
+      "step": "expira_en adelantada 3 días (hash recalculado)",
+      "expected": "SIGNATURE_INVALID",
+      "observed": "SIGNATURE_INVALID",
+      "result": "OK"
+    },
+    {
+      "step": "severidad NARANJA → ROJA (hash recalculado)",
+      "expected": "SIGNATURE_INVALID",
+      "observed": "SIGNATURE_INVALID",
+      "result": "OK"
+    },
+    {
+      "step": "departamento cambiado (hash recalculado)",
+      "expected": "SIGNATURE_INVALID",
+      "observed": "SIGNATURE_INVALID",
+      "result": "OK"
+    },
+    {
+      "step": "mensaje alterado conservando hash_payload",
+      "expected": "HASH_MISMATCH",
+      "observed": "HASH_MISMATCH",
+      "result": "OK"
+    },
+    {
+      "step": "La copia `resumen` no interviene: el mensaje verificado sale de los bytes firmados",
+      "expected": "mensaje verificado = resumen.mensaje",
+      "observed": "coinciden",
+      "result": "OK"
+    },
+    {
+      "step": "PostgreSQL guarda exactamente los bytes firmados (bytea) y su SHA-256",
+      "expected": "bytes iguales y hash coherente",
+      "observed": "bytes iguales; hash columna=calculado: true",
+      "result": "OK"
+    }
+  ],
+  "status": "APROBADO"
+}

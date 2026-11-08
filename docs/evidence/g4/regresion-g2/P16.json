@@ -1,0 +1,52 @@
+{
+  "id": "P16",
+  "title": "Sustituir firma EVENTO por firma ALERTA → rechazo por tipo_doc o bytes",
+  "base": "http://127.0.0.1:3300/api/v1",
+  "startedAt": "2026-11-08T23:48:58.015Z",
+  "finishedAt": "2026-11-08T23:49:12.200Z",
+  "preparation": {
+    "manifestVersion": 5,
+    "keyIdActivo": "llVcSpHkfKfuUn1u84xuiuas6VPUPn2dIrU9KTob75c",
+    "rootKeyId": "spGtZx5pWxQCw3jlHWaV-2iRbhUzbcyjSk00aUQzDuk",
+    "alertaId": "27a44734-0e9e-4f2d-800e-3671028aaa63"
+  },
+  "steps": [
+    {
+      "step": "EVENTO real presentado como ALERTA",
+      "expected": "TIPO_DOC_MISMATCH",
+      "observed": "TIPO_DOC_MISMATCH",
+      "result": "OK"
+    },
+    {
+      "step": "ALERTA real presentada como EVENTO",
+      "expected": "TIPO_DOC_MISMATCH",
+      "observed": "TIPO_DOC_MISMATCH",
+      "result": "OK"
+    },
+    {
+      "step": "ESTADO real presentado como EVENTO",
+      "expected": "TIPO_DOC_MISMATCH",
+      "observed": "TIPO_DOC_MISMATCH",
+      "result": "OK"
+    },
+    {
+      "step": "Bytes de la ALERTA con la firma del EVENTO",
+      "expected": "SIGNATURE_INVALID",
+      "observed": "SIGNATURE_INVALID",
+      "result": "OK"
+    },
+    {
+      "step": "Bytes del EVENTO con la firma de la ALERTA",
+      "expected": "SIGNATURE_INVALID",
+      "observed": "SIGNATURE_INVALID",
+      "result": "OK"
+    },
+    {
+      "step": "tipo_doc del EVENTO reescrito a ALERTA (firma original)",
+      "expected": "SIGNATURE_INVALID",
+      "observed": "SIGNATURE_INVALID",
+      "result": "OK"
+    }
+  ],
+  "status": "APROBADO"
+}
