@@ -11,6 +11,7 @@ export interface LabTlsEnv {
   LAB_TLS_CERT?: string
   LAB_TLS_KEY?: string
   API_TARGET?: string
+  WEB_ALLOWED_HOSTS?: string
 }
 
 /**
@@ -40,4 +41,20 @@ export function apiTarget(env: LabTlsEnv, tlsEnabled: boolean): string {
   const configured = env.API_TARGET?.trim()
   if (configured) return configured.replace(/\/+$/, '')
   return tlsEnabled ? 'https://localhost:3000' : 'http://localhost:3000'
+}
+
+/**
+ * Hosts extra que Vite acepta (S4-42), p. ej. el dominio de ngrok: WEB_ALLOWED_HOSTS=demo.ngrok-free.app.
+ * Lista separada por comas. Vacía o ausente devuelve [] y Vite conserva su valor seguro por defecto
+ * (localhost); nunca se abre a cualquier host, así que los comodines se rechazan.
+ */
+export function allowedHosts(env: LabTlsEnv): string[] {
+  const hosts = (env.WEB_ALLOWED_HOSTS ?? '')
+    .split(',')
+    .map((host) => host.trim())
+    .filter(Boolean)
+  if (hosts.some((host) => host.includes('*'))) {
+    throw new Error('WEB_ALLOWED_HOSTS no admite comodines: indique el dominio exacto (p. ej. demo.ngrok-free.app).')
+  }
+  return hosts
 }

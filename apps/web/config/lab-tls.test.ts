@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { apiTarget, loadLabTls } from './lab-tls.ts'
+import { allowedHosts, apiTarget, loadLabTls } from './lab-tls.ts'
 
 let root: string
 beforeEach(() => {
@@ -53,5 +53,24 @@ describe('apiTarget', () => {
   it('respeta API_TARGET (por ejemplo la API de otro puerto) sin la barra final', () => {
     expect(apiTarget({ API_TARGET: 'http://localhost:3200/' }, false)).toBe('http://localhost:3200')
     expect(apiTarget({ API_TARGET: 'https://localhost:3200' }, true)).toBe('https://localhost:3200')
+  })
+})
+
+describe('allowedHosts', () => {
+  it('sin WEB_ALLOWED_HOSTS no añade hosts (Vite conserva su valor seguro por defecto)', () => {
+    expect(allowedHosts({})).toEqual([])
+    expect(allowedHosts({ WEB_ALLOWED_HOSTS: ' , ' })).toEqual([])
+  })
+
+  it('lee una lista separada por comas, sin espacios', () => {
+    expect(allowedHosts({ WEB_ALLOWED_HOSTS: 'demo.ngrok-free.app, otro.example.com' })).toEqual([
+      'demo.ngrok-free.app',
+      'otro.example.com',
+    ])
+  })
+
+  it('rechaza comodines: nunca se abre a cualquier host', () => {
+    expect(() => allowedHosts({ WEB_ALLOWED_HOSTS: '*' })).toThrow(/comodines/)
+    expect(() => allowedHosts({ WEB_ALLOWED_HOSTS: '*.ngrok-free.app' })).toThrow(/comodines/)
   })
 })
