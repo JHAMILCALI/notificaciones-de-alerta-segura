@@ -31,8 +31,8 @@ G1–G3 sigue asignada a S4-31. La suite del proxy requiere certificados TLS par
 El primer inicio de S4-11 (`ctx_0c3871de0612`) falló antes de lanzar agente por
 `terminal_surface_ownership_unavailable`; Orca conservó el worktree y el reintento de la misma tarea
 en ese worktree quedó listo con `ctx_3fc9118e97a9`.
-El despacho S4-21 permanece `turn_start_unobserved`; se envió una indicación por Orca para
-confirmar recepción sin duplicar el encargo.
+El despacho S4-21 quedó inicialmente `turn_start_unobserved`; la indicación enviada por Orca
+permitió recibir su entrega sin duplicar el encargo.
 S4-21 entregó tres ventanas conectadas de 29 996,83, 30 068,68 y 30 034,33 ms, junto con
 rollback correcto. La captura sin red mostró indebidamente A como VIGENTE bajo la copia v1;
 S4-22 corrige ese estado antes de la repetición independiente P14.
