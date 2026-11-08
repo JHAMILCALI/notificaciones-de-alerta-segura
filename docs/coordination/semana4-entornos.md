@@ -14,8 +14,12 @@
 | S4-10 | Antigravity | `s4-p12-datos` | `ctx_e4d003428413` |
 | S4-20 | Codex | `s4-p14-confianza` | `ctx_695e057f5900` |
 | S4-30 | Antigravity | `s4-regresion` | `ctx_65562e758498` |
+| S4-21 | Codex | `s4-p14-navegador` | `ctx_4482a949a421` |
 
 Run Orca: `run_8dfbac084569`. Terminal adicional de seguimiento: `G4 monitor`. Los tres
 trabajadores deben registrar sus puertos y bases de laboratorio efectivos antes de ejecutar pruebas que los usen.
 El inicio de S4-20 quedó inicialmente como `turn_start_unobserved` en Orca; el transcript confirmó que Codex
 recibió la tarea y está inspeccionando el código. No se reenvió el despacho para evitar duplicar el trabajo.
+S4-20 se integró después de repetir sus tres pruebas. El inicio de S4-21 también quedó como
+`turn_start_unobserved`; el coordinador conserva el despacho y espera evidencia de inicio o entrega,
+sin duplicar la tarea.
