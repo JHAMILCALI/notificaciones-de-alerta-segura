@@ -311,6 +311,69 @@ base y el volumen del socket).
 **Pruebas de aislamiento incluidas:** `bash infra/scripts/p15-api-isolation.sh <contenedor-api>` (P15, lado API) y
 `pnpm --filter @alertasegura/database p07:evidence` (P07, con `DATABASE_URL` = el rol de la app).
 
+## Demostración pública con ngrok
+
+ngrok publica **un solo puerto**. Se expone la web (`vite preview`, puerto 5173), que ya reenvía `/api` a la API
+(puerto 3000), así el navegador ve un único origen HTTPS y las cookies de sesión (`SameSite=Strict`) siguen funcionando.
+La API y PostgreSQL **no** se exponen.
+
+```
+navegador ──HTTPS──▶ ngrok ──HTTP──▶ vite preview :5173 ──/api──▶ API :3000
+                  (X-Forwarded-For/Proto/Host)
+```
+
+**Antes de la primera vez** (una sola vez, fuera del repositorio):
+
+1. Instala ngrok y crea una cuenta gratuita. En el panel de ngrok, **Domains**, reclama tu **dominio estático gratuito**
+   (algo como `<nombre>.ngrok-free.app`; no cambia entre sesiones, así el `.env` no se toca cada vez).
+2. Guarda tu token en tu equipo: `ngrok config add-authtoken <TU_TOKEN>`. El token **nunca** va a Git, al `.env` ni a
+   capturas de pantalla.
+
+### 1. Cambia el `.env`
+
+Sustituye `<dominio>` por tu dominio estático (sin barra final):
+
+| Variable | Valor | Por qué |
+| --- | --- | --- |
+| `WEB_ORIGIN` | `https://<dominio>` | La API solo acepta peticiones de ese origen (`Origin`, CSRF). Con el origen `http://localhost:5173` el login por el túnel falla con `CSRF_INVALID`. |
+| `COOKIE_SECURE` | `true` | Las cookies pasan a `__Host-as_session` / `__Host-as_csrf` con `Secure`; el navegador las acepta porque el origen es HTTPS. |
+| `TRUST_PROXY` | `1` | ngrok es el único proxy delante: la API toma la IP real del cliente de `X-Forwarded-For`. Sin esto el límite por IP vería a todos como una sola IP (`127.0.0.1`); con un número mayor que el de proxies reales, un cliente podría falsear su IP. `true` equivale a `1`. |
+
+Reinicia la API (`pnpm dev:api`) para que lea los cambios. Antes de la demostración renueva el manifiesto de confianza
+(`pnpm trust:renew`; dura 24 h) y compila la web.
+
+### 2. Levanta la web y el túnel
+
+```powershell
+# Terminal 1: API (con el .env anterior)
+pnpm dev:api
+
+# Terminal 2: web compilada. WEB_ALLOWED_HOSTS permite SOLO ese host además de localhost (sin comodines).
+pnpm --filter @alertasegura/web build
+$env:WEB_ALLOWED_HOSTS = "<dominio>"
+pnpm --filter @alertasegura/web preview
+
+# Terminal 3: el túnel hacia el puerto de la web
+ngrok http --url=https://<dominio> 5173
+```
+
+Sin `WEB_ALLOWED_HOSTS`, Vite responde `Blocked request. This host is not allowed` al dominio de ngrok. En bash:
+`WEB_ALLOWED_HOSTS=<dominio> pnpm --filter @alertasegura/web preview`.
+
+✅ Comprobación: abre `https://<dominio>/login` (la versión gratuita muestra antes una página de aviso de ngrok; acepta
+y sigue), entra con un usuario del paso 7 y comprueba en las herramientas del navegador que las cookies empiezan por
+`__Host-` y llevan `Secure`.
+
+### 3. Aviso de exposición
+
+- Mientras el túnel está abierto, **cualquiera con la URL puede llegar al login** desde Internet. Usa contraseñas
+  fuertes (las `SEED_*` de ejemplo del paso 0.3 no sirven para esto) y crea los usuarios solo con lo que vas a
+  mostrar. No cargues datos reales.
+- **Apaga el túnel al terminar** (`Ctrl+C` en la terminal de ngrok) y, si cambiaste las contraseñas para la demo, rótalas.
+- No subas a Git el token de ngrok, el `.env` ni la URL de una sesión; el dominio estático es tuyo, no lo publiques en el repositorio.
+- Al terminar, devuelve `WEB_ORIGIN=http://localhost:5173`, `COOKIE_SECURE=false` y `TRUST_PROXY=false` para el
+  trabajo local con `pnpm dev`.
+
 ## Apagar (en orden inverso)
 
 1. `Ctrl+C` en la terminal (o terminales) de `pnpm dev`: detiene la web y la API.
