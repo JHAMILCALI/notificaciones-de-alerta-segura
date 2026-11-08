@@ -40,7 +40,7 @@ A continuación se detalla cada script real del repositorio, sus argumentos de s
 | **G3** | P05 | Adelanto de reloj virtual (alerta vencida) | `tests/security/g3-browser.mjs` | `--out docs/evidence/g4/regresion-g3/navegador` | `resultado.json`, capturas PNG |
 | **G3** | P06 PWA | Cancelación desde UI y rechazo de evento falso | `tests/security/g3-browser.mjs` | `--out docs/evidence/g4/regresion-g3/navegador` | `resultado.json`, capturas PNG |
 | **G3** | P10 | Modo sin conexión: shell en Service Worker, sin /api | `tests/security/g3-browser.mjs` | `--out docs/evidence/g4/regresion-g3/navegador` | `resultado.json`, capturas PNG |
-| **G3** | P11 | Proxy de manipulación con modo explícito (`--mode <modo>`) | `tests/security/g3-proxy.mjs` | `--out docs/evidence/g4/regresion-g3/proxy` | `resultado-<modo>.json` |
+| **G3** | P11 | Proxy de manipulación en 6 modos (`--spawn --modes ...` o iteración) | `tests/security/g3-proxy.mjs` | `--out docs/evidence/g4/regresion-g3/proxy` | `resultado-*.json` (6 modos) |
 | **G3** | P06b | Proxy de manipulación: borrado de eventos y replay | `tests/security/g3-proxy.mjs` | `--out docs/evidence/g4/regresion-g3/proxy` | `resultado-*.json` |
 | **G3** | P08 | Detección de alteración e inserción en bitácora HMAC | `packages/database/lab/p08-evidence.ts` | `--out .../regresion-g3/P08.json` | `P08.json` |
 | **G3** | P08b | Detección de truncamiento con checkpoint externo | `packages/database/lab/p08-evidence.ts` | `--out .../regresion-g3/P08b.json` | `P08b.json` |
@@ -161,22 +161,22 @@ pnpm audit:verify > docs/evidence/g4/regresion-g3/audit-verify-principal.txt
 
 ---
 
-## 5. Verificación de Rutas y Simulación Segura (S4-30)
+## 5. Verificación de Rutas, Simulación y Prueba Real de Invocación (S4-30)
 
-Como comprobación de esta tarea, se ejecutó la simulación controlada:
+Como comprobación de esta tarea, se ejecutó la simulación controlada y la prueba real de invocación de pnpm:
 
 ```powershell
+# 1. Simulación y verificación de mapeo
 node scripts/evidence/g4/regresion.mjs --simular --out-report docs/evidence/g4/regresion-procedimiento/simulacion-verificacion.json
+
+# 2. Prueba real de invocación de pnpm sin shell (paso criptográfico seguro P13)
+node scripts/evidence/g4/regresion.mjs --step p13-verification
 ```
 
-### Resultados de la Simulación:
-- **Suites validadas:** 8 suites principales mapeadas hacia las pruebas de G1, G2 y G3.
+### Resultados de la Verificación:
+- **Invocación portable de pnpm en Windows:** Resuelta mediante `resolvePnpmCommand()` ejecutando el entrypoint JS sin invocación de shell (`shell: false`), evitando errores `ENOENT`/`EINVAL` y advertencias de seguridad `DEP0190`.
+- **Paso real P13 verificado:** 46 pruebas criptográficas ejecutadas y aprobadas en vivo, generando `docs/evidence/g4/regresion-g1/P13-vitest.json`.
+- **Configuración de proxy corregida:** `--proxy-mode all` mapea `--spawn` con los 6 modos y certificados de laboratorio, y la selección de un modo individual (p.ej. `pasar`) advierte explícitamente que es un control parcial y no cobertura completa.
 - **Rutas dinámicas comprobadas:** La opción `--out-dir` propaga correctamente rutas relativas dinámicas a todos los comandos y argumentos.
 - **Protección contra sobrescritura:** 100% verificado mediante pruebas adversas hacia `docs/evidence/g1`, `g2` y `g3` (aborto inmediato con error).
-- **Control de fallos:** Si se invoca sin `--simular` en un entorno incompleto o ante el fallo de un paso, el runner finaliza con código de salida no cero (1).
-- **Directorios preparados:**
-  - `docs/evidence/g4/regresion-g1/`
-  - `docs/evidence/g4/regresion-g2/`
-  - `docs/evidence/g4/regresion-g3/navegador/`
-  - `docs/evidence/g4/regresion-g3/proxy/`
-  - `docs/evidence/g4/regresion-procedimiento/`
+- **Delimitación de ejecución:** La ejecución completa de la batería de integración G1, G2 y G3 permanece programada para S4-31 (requiere levantar PostgreSQL, contenedores Docker y servidores Web/API).

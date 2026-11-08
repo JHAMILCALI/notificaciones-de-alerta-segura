@@ -8,9 +8,12 @@
  *  - Inspecciona y reproduce las pruebas de regresión existentes de G1, G2 y G3.
  *  - Enruta todas las evidencias dinámicamente bajo `docs/evidence/g4/regresion-*` (o `--out-dir`).
  *  - Protección estricta: prohíbe de forma estricta cualquier sobrescritura en `docs/evidence/g1`, `g2` o `g3`.
- *  - Modo simulación (--simular / --dry-run): valida rutas, mapeo de suites y precondiciones sin ejecutar servicios.
+ *  - Invocación segura de pnpm en Windows: ejecuta Node con el entrypoint JS de pnpm sin interpolar en shell (evita ENOENT/EINVAL y DEP0190).
+ *  - Modo simulación (--simular / --dry-run): valida rutas, mapeo de suites y precondiciones sin requerir servicios en marcha.
+ *  - Soporte de proxy con modo válido (--proxy-mode all|<modo>):
+ *      - Si es 'all': usa --spawn con --modes y cert/key de laboratorio (o iteración multi-modo) para cobertura P11/P06b completa.
+ *      - Si es un modo individual (p.ej. 'pasar'): advierte que es solo un control parcial y no cobertura P11/P06b completa.
  *  - Diagnóstico de entorno (--check-env): verifica disponibilidad de Node, Chrome, Docker, BD y puertos.
- *  - Soporte de proxy con modo válido (--proxy-mode <modo>, por defecto 'pasar'; modos válidos: pasar, alterar-mensaje, alterar-fecha, alterar-manifiesto, borrar-eventos, estado-antiguo).
  *  - Captura de auditoría principal en archivo de salida.
  *  - Control de fallos: la ejecución en vivo devuelve código de salida no cero (1) ante cualquier error.
  *
@@ -18,6 +21,7 @@
  *   node scripts/evidence/g4/regresion.mjs --help
  *   node scripts/evidence/g4/regresion.mjs --simular [--out-report docs/evidence/g4/regresion-procedimiento/simulacion-verificacion.json]
  *   node scripts/evidence/g4/regresion.mjs --check-env
+ *   node scripts/evidence/g4/regresion.mjs --step p13-verification
  *   node scripts/evidence/g4/regresion.mjs --gate g1 [--base http://localhost:3000/api/v1]
  */
 
@@ -62,10 +66,13 @@ const ROOT_DIR = getArg('--root-dir', join(homedir(), '.alertasegura-lab', 'root
 const ROOT_JWK = getArg('--root-jwk', join(ROOT_DIR, 'root.public.jwk.json'));
 const PROXY_PORT = Number(getArg('--proxy-port', '8443'));
 const VALID_PROXY_MODES = ['pasar', 'alterar-mensaje', 'alterar-fecha', 'alterar-manifiesto', 'borrar-eventos', 'estado-antiguo'];
-const PROXY_MODE = getArg('--proxy-mode', 'pasar');
+const PROXY_MODE = getArg('--proxy-mode', 'all');
+const SPAWN_PROXY = hasFlag('--spawn');
+const TLS_CERT = getArg('--cert', resolve(REPO_ROOT, 'secrets/tls/localhost.pem'));
+const TLS_KEY = getArg('--key', resolve(REPO_ROOT, 'secrets/tls/localhost-key.pem'));
 
-if (!VALID_PROXY_MODES.includes(PROXY_MODE) && PROXY_MODE !== 'all') {
-  console.error(`Error: Modo de proxy no válido: '${PROXY_MODE}'. Modos permitidos: ${VALID_PROXY_MODES.join(', ')}, all`);
+if (PROXY_MODE !== 'all' && !VALID_PROXY_MODES.includes(PROXY_MODE)) {
+  console.error(`Error: Modo de proxy no válido: '${PROXY_MODE}'. Modos permitidos: all, ${VALID_PROXY_MODES.join(', ')}`);
   process.exit(1);
 }
 
@@ -118,6 +125,55 @@ assertSafePath(OUT_G3_PROXY, 'OUT_G3_PROXY');
 assertSafePath(OUT_PROC, 'OUT_PROC');
 
 /**
+ * Resuelve la invocación de pnpm en cualquier plataforma de forma segura y sin shell.
+ * En Windows, Node >= 20.12 rechaza spawnSync('pnpm.cmd') con EINVAL si shell !== true,
+ * y spawnSync('pnpm') devuelve ENOENT.
+ * Para evitar vulnerabilidades de interpolación de shell (DEP0190), localizamos el script
+ * JavaScript de pnpm (distribuido por corepack o npm global) y lo ejecutamos directamente
+ * con process.execPath (Node.js) pasando argumentos como arreglo sin interpolación.
+ */
+function resolvePnpmCommand() {
+  if (platform() !== 'win32') {
+    return { command: 'pnpm', argsPrefix: [] };
+  }
+
+  const appData = process.env.APPDATA || '';
+  const nodeDir = dirname(process.execPath);
+  const candidates = [
+    join(appData, 'npm', 'node_modules', 'corepack', 'dist', 'pnpm.js'),
+    join(appData, 'npm', 'node_modules', 'pnpm', 'bin', 'pnpm.cjs'),
+    join(nodeDir, 'node_modules', 'corepack', 'dist', 'pnpm.js'),
+    join(nodeDir, 'node_modules', 'pnpm', 'bin', 'pnpm.cjs'),
+  ];
+
+  for (const c of candidates) {
+    if (existsSync(c)) {
+      return { command: process.execPath, argsPrefix: [c] };
+    }
+  }
+
+  // Intento de extracción desde pnpm.cmd sin ejecutarlo
+  try {
+    const whereOut = execSync('where.exe pnpm.cmd', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+    const cmdPath = whereOut.split(/\r?\n/)[0];
+    if (cmdPath && existsSync(cmdPath)) {
+      const content = readFileSync(cmdPath, 'utf8');
+      const match = content.match(/"(%dp0%[^"]+\.c?js)"/i) || content.match(/"([^"]+\.c?js)"/i);
+      if (match) {
+        const jsRel = match[1].replace(/%dp0%/gi, dirname(cmdPath) + sep);
+        const resolvedJs = resolve(jsRel);
+        if (existsSync(resolvedJs)) {
+          return { command: process.execPath, argsPrefix: [resolvedJs] };
+        }
+      }
+    }
+  } catch {}
+
+  // Fallback seguro usando COMSPEC sin concatenar argumentos
+  return { command: process.env.COMSPEC || 'cmd.exe', argsPrefix: ['/d', '/s', '/c', 'pnpm'] };
+}
+
+/**
  * Definición dinámica de los pasos de regresión utilizando rutas derivadas de OUT_BASE.
  */
 function buildRegressionSteps() {
@@ -125,6 +181,89 @@ function buildRegressionSteps() {
   const outG2Rel = rel(OUT_G2);
   const outG3BrowserRel = rel(OUT_G3_BROWSER);
   const outG3ProxyRel = rel(OUT_G3_PROXY);
+
+  // Configuración de paso g3-proxy según modo
+  let proxyStepConfig;
+  if (PROXY_MODE === 'all') {
+    const certRel = rel(TLS_CERT);
+    const keyRel = rel(TLS_KEY);
+    proxyStepConfig = {
+      id: 'g3-proxy',
+      gate: 'g3',
+      pruebas: ['P11', 'P06b'],
+      titulo: 'Aceptación G3 contra Proxy de Manipulación (6 modos: pasar, alterar-mensaje, alterar-fecha, alterar-manifiesto, borrar-eventos, estado-antiguo)',
+      comando: `node tests/security/g3-proxy.mjs --spawn --target ${WEB_BASE} --cert ${certRel} --key ${keyRel} --modes ${VALID_PROXY_MODES.join(',')} --out ${outG3ProxyRel}`,
+      execArgs: ['tests/security/g3-proxy.mjs', '--spawn', '--target', WEB_BASE, '--cert', TLS_CERT, '--key', TLS_KEY, '--modes', VALID_PROXY_MODES.join(','), '--out', outG3ProxyRel],
+      runner: 'custom',
+      customExecute: () => {
+        // En ejecución en vivo: si existen cert/key corre spawn; si no, ejecuta secuencialmente los 6 modos con tamper-proxy
+        console.log(`[g3-proxy] Ejecutando suite multi-modo completa (${VALID_PROXY_MODES.join(', ')})...`);
+        assertSafePath(OUT_G3_PROXY, 'OUT_G3_PROXY');
+        mkdirSync(OUT_G3_PROXY, { recursive: true });
+
+        if (existsSync(TLS_CERT) && existsSync(TLS_KEY)) {
+          const res = spawnSync(process.execPath, [
+            join(REPO_ROOT, 'tests/security/g3-proxy.mjs'),
+            '--spawn',
+            '--target', WEB_BASE,
+            '--cert', TLS_CERT,
+            '--key', TLS_KEY,
+            '--modes', VALID_PROXY_MODES.join(','),
+            '--out', outG3ProxyRel,
+          ], { cwd: REPO_ROOT, stdio: 'inherit', env: process.env });
+          return res.status === 0;
+        }
+
+        // Modo secuencial conectando a proxy local por cada modo
+        for (const mode of VALID_PROXY_MODES) {
+          console.log(`[g3-proxy] Ejecutando modo: ${mode}`);
+          const res = spawnSync(process.execPath, [
+            join(REPO_ROOT, 'tests/security/g3-proxy.mjs'),
+            '--proxy', `http://localhost:${PROXY_PORT}`,
+            '--mode', mode,
+            '--direct', WEB_BASE,
+            '--out', outG3ProxyRel,
+          ], { cwd: REPO_ROOT, stdio: 'inherit', env: process.env });
+          if (res.status !== 0) {
+            console.error(`[g3-proxy] Falló en modo ${mode}`);
+            return false;
+          }
+        }
+        return true;
+      },
+      outDir: OUT_G3_PROXY,
+      archivosSalida: VALID_PROXY_MODES.map((m) => `resultado-${m}.json`),
+      cobertura: 'COMPLETA_PENDIENTE_S4_31',
+      requiresEnv: true,
+      precondiciones: [
+        'Web y API en ejecución directa en `WEB_BASE`',
+        `Para modo 'all': certificados en ${certRel} / ${keyRel} con --spawn, o tamper-proxy activo secuencialmente en puerto ${PROXY_PORT}`,
+        'Chrome headless disponible',
+        'Cubre los 6 modos: pasar, alterar-mensaje, alterar-fecha, alterar-manifiesto, borrar-eventos, estado-antiguo',
+      ],
+    };
+  } else {
+    proxyStepConfig = {
+      id: 'g3-proxy',
+      gate: 'g3',
+      pruebas: ['P11-control-base'],
+      titulo: `Aceptación G3 contra Proxy de Manipulación (control parcial: modo ${PROXY_MODE})`,
+      comando: `node tests/security/g3-proxy.mjs --proxy http://localhost:${PROXY_PORT} --mode ${PROXY_MODE} --direct ${WEB_BASE} --out ${outG3ProxyRel}`,
+      execArgs: ['tests/security/g3-proxy.mjs', '--proxy', `http://localhost:${PROXY_PORT}`, '--mode', PROXY_MODE, '--direct', WEB_BASE, '--out', outG3ProxyRel],
+      runner: 'node',
+      outDir: OUT_G3_PROXY,
+      archivosSalida: [`resultado-${PROXY_MODE}.json`],
+      cobertura: 'PARCIAL_SOLO_CONTROL',
+      notaCobertura: `AVISO: El modo '${PROXY_MODE}' evalúa únicamente un escenario aislado. NO constituye cobertura completa de P11/P06b (requiere los 6 modos en S4-31).`,
+      requiresEnv: true,
+      precondiciones: [
+        'Web y API en ejecución directa en `WEB_BASE`',
+        `tamper-proxy.mjs ejecutándose en modo '${PROXY_MODE}' en puerto ${PROXY_PORT} hacia ${WEB_BASE}`,
+        'Chrome headless disponible',
+        `AVISO: El modo '${PROXY_MODE}' es solo de control; la cobertura completa de P11 y P06b requiere los 6 modos en S4-31`,
+      ],
+    };
+  }
 
   return [
     // ========== G1 ==========
@@ -138,6 +277,7 @@ function buildRegressionSteps() {
       runner: 'node',
       outDir: OUT_G1,
       archivosSalida: ['P01.json', 'P02a.json', 'P02b.json', 'P09.json'],
+      requiresEnv: true,
       precondiciones: [
         'PostgreSQL en marcha con migraciones y roles (`alertasegura_app`)',
         'Seed aplicado (`SEED_ADMIN_*`, `SEED_AUDITOR_*`)',
@@ -157,6 +297,7 @@ function buildRegressionSteps() {
       runner: 'pnpm',
       outDir: OUT_G1,
       archivosSalida: ['P13-vitest.json'],
+      requiresEnv: false,
       precondiciones: [
         'Node.js >= 24',
         'Paquetes compartidos compilados (`pnpm build:packages`)',
@@ -182,6 +323,7 @@ function buildRegressionSteps() {
       runner: 'node',
       outDir: OUT_G2,
       archivosSalida: ['P02c.json', 'P03.json', 'P06.json', 'P07.json', 'P15.json', 'P15-salida.txt', 'P16.json'],
+      requiresEnv: true,
       precondiciones: [
         'Perfil Docker g2 en ejecución (`docker compose -f infra/compose.yml --env-file .env --profile g2 up -d --build --wait`)',
         `Contenedor de API disponible (${API_CONTAINER})`,
@@ -215,6 +357,7 @@ function buildRegressionSteps() {
         '11-p10-sin-red-no-comprobable.png',
         '12-p10-recarga-sin-red.png',
       ],
+      requiresEnv: true,
       precondiciones: [
         'Google Chrome instalado (ejecución headless)',
         'API en marcha con `TRUST_MANIFEST_FILE` vigente',
@@ -224,26 +367,7 @@ function buildRegressionSteps() {
         'Manifiesto de laboratorio renovado que autorice al emisor 1 (`pnpm trust:renew --hours 24`)',
       ],
     },
-    {
-      id: 'g3-proxy',
-      gate: 'g3',
-      pruebas: ['P11', 'P06b'],
-      titulo: 'Aceptación G3 contra Proxy de Manipulación (tamper-proxy con modo explícito)',
-      comando: `node tests/security/g3-proxy.mjs --proxy http://localhost:${PROXY_PORT} --mode ${PROXY_MODE} --direct ${WEB_BASE} --out ${outG3ProxyRel}`,
-      execArgs: ['tests/security/g3-proxy.mjs', '--proxy', `http://localhost:${PROXY_PORT}`, '--mode', PROXY_MODE, '--direct', WEB_BASE, '--out', outG3ProxyRel],
-      runner: 'node',
-      outDir: OUT_G3_PROXY,
-      archivosSalida: [
-        `resultado-${PROXY_MODE}.json`,
-      ],
-      precondiciones: [
-        'Web y API en ejecución directa en `WEB_BASE`',
-        `tamper-proxy.mjs ejecutándose en modo '${PROXY_MODE}' en puerto ${PROXY_PORT} hacia ${WEB_BASE}`,
-        'Chrome headless disponible',
-        'Para la suite completa de G3, repetir en los 6 modos: pasar, alterar-mensaje, alterar-fecha, alterar-manifiesto, borrar-eventos, estado-antiguo',
-        'La raíz de confianza pública del bundle entregado por el proxy no debe alterarse',
-      ],
-    },
+    proxyStepConfig,
     {
       id: 'p08-evidence',
       gate: 'g3',
@@ -254,6 +378,7 @@ function buildRegressionSteps() {
       runner: 'pnpm',
       outDir: OUT_G3,
       archivosSalida: ['P08.json'],
+      requiresEnv: true,
       precondiciones: [
         'Servidor PostgreSQL accesible con privilegios de creación de base de datos',
         'El script crea automáticamente una base desechable `alertasegura_p08_*`, la migra, la manipula y la destruye',
@@ -271,6 +396,7 @@ function buildRegressionSteps() {
       runner: 'pnpm',
       outDir: OUT_G3,
       archivosSalida: ['P08b.json'],
+      requiresEnv: true,
       precondiciones: [
         'Igual que P08: requiere servidor PostgreSQL con usuario administrador',
         'Crea base desechable `alertasegura_p08b_*` y la destruye al terminar',
@@ -283,24 +409,26 @@ function buildRegressionSteps() {
       pruebas: ['Auditoría-Cadena'],
       titulo: 'Verificación de integridad de la cadena HMAC en la base de datos principal',
       comando: `pnpm audit:checkpoint && pnpm audit:verify > ${rel(join(OUT_G3, 'audit-verify-principal.txt'))}`,
-      execArgs: ['audit:checkpoint', '&&', 'pnpm', 'audit:verify'],
+      execArgs: ['audit:checkpoint', '&&', 'audit:verify'],
       runner: 'custom',
       customExecute: () => {
         const outFilePath = resolve(OUT_G3, 'audit-verify-principal.txt');
         assertSafePath(outFilePath, 'audit-verify-principal.txt');
+        const pnpm = resolvePnpmCommand();
         try {
-          const cpRes = execSync('pnpm audit:checkpoint', { cwd: REPO_ROOT, encoding: 'utf8' });
-          const verRes = execSync('pnpm audit:verify', { cwd: REPO_ROOT, encoding: 'utf8' });
-          writeFileSync(outFilePath, `${cpRes}\n${verRes}\n`, 'utf8');
-          return true;
+          const cpRes = spawnSync(pnpm.command, [...pnpm.argsPrefix, 'audit:checkpoint'], { cwd: REPO_ROOT, encoding: 'utf8', env: process.env });
+          const verRes = spawnSync(pnpm.command, [...pnpm.argsPrefix, 'audit:verify'], { cwd: REPO_ROOT, encoding: 'utf8', env: process.env });
+          const outText = `=== AUDIT CHECKPOINT ===\n${cpRes.stdout || ''}${cpRes.stderr || ''}\n(exit ${cpRes.status})\n\n=== AUDIT VERIFY ===\n${verRes.stdout || ''}${verRes.stderr || ''}\n(exit ${verRes.status})\n`;
+          writeFileSync(outFilePath, outText, 'utf8');
+          return cpRes.status === 0 && verRes.status === 0;
         } catch (err) {
-          const errOutput = `${err?.stdout ?? ''}\n${err?.stderr ?? ''}\n${String(err)}`;
-          writeFileSync(outFilePath, errOutput, 'utf8');
+          writeFileSync(outFilePath, `ERROR: ${String(err)}\n`, 'utf8');
           return false;
         }
       },
       outDir: OUT_G3,
       archivosSalida: ['audit-verify-principal.txt'],
+      requiresEnv: true,
       precondiciones: [
         'Base principal con migraciones aplicadas y fila génesis intacta',
         'Variable `AUDIT_HMAC_KEY` configurada en .env',
@@ -432,6 +560,8 @@ async function runSimulation(selectedSteps) {
       archivosSalidaEsperados: step.archivosSalida,
       rutasSalidaSeguras: true,
       sobrescribeHistorico: false,
+      cobertura: step.cobertura || 'COMPLETA',
+      ...(step.notaCobertura ? { notaCobertura: step.notaCobertura } : {}),
       precondiciones: step.precondiciones,
       estadoSimulacion: 'VALIDADO_CORRECTO',
     };
@@ -442,19 +572,20 @@ async function runSimulation(selectedSteps) {
     console.log(`  Comando: ${step.comando}`);
     console.log(`  Salida:  ${rel(step.outDir)}`);
     console.log(`  Archivos esperados: ${step.archivosSalida.join(', ')}`);
+    if (step.notaCobertura) console.log(`  Nota:    ${step.notaCobertura}`);
     console.log(`  Rutas de salida: VALIDADAS (sin sobrescritura de g1, g2 ni g3)`);
     console.log('');
   }
 
   const limitations = [
-    'Esta tarea (S4-30) prepara y valida rutas, mapeo y precondiciones de regresión; la ejecución live completa corresponde a S4-31.',
+    'Esta tarea (S4-30) prepara y valida rutas, mapeo y precondiciones de regresión; la ejecución live completa de G1, G2 y G3 corresponde a S4-31.',
     'La simulación valida rutas de salida, mapeo y opciones --out dinámicas; no evalúa la sintaxis ejecutable en vivo de servicios no levantados.',
     'Docker daemon y contenedor PostgreSQL deben iniciarse antes de ejecutar los tests de integración en vivo.',
-    'El archivo .env debe configurarse a partir de .env.example con credenciales y claves de prueba fuera de Git.',
+    'El archivo .env debe configurarse a partir de .env.example con credenciales y claves de prueba fuera de Git para los pasos que interactúan con BD/API.',
     'P09 en G1 agota deliberadamente el rate limit de login; la API requiere reinicio entre tandas de pruebas de login.',
     'P15 en G2 requiere el perfil Docker g2 (`docker compose ... --profile g2 up`) con el contenedor api corriendo.',
     'G3 Navegador y Proxy requieren Google Chrome headless y la Web compilada en producción (`vite preview`).',
-    'tamper-proxy.mjs requiere orquestar los 6 modos de ataque (pasar, alterar-mensaje, alterar-fecha, alterar-manifiesto, borrar-eventos, estado-antiguo).',
+    'La cobertura completa de P11 y P06b requiere ejecutar los 6 modos del proxy (pasar, alterar-mensaje, alterar-fecha, alterar-manifiesto, borrar-eventos, estado-antiguo); ejecutar únicamente el modo pasar es un control parcial.',
   ];
 
   const report = {
@@ -519,19 +650,23 @@ async function main() {
     process.exit(0);
   }
 
-  // Modo ejecución en vivo (tarea S4-31)
+  // Modo ejecución en vivo
   console.log('\n========================================================================');
   console.log('   EJECUCIÓN EN VIVO DE REGRESIÓN G4');
   console.log('   Nota: La preparación y simulación de S4-30 se realiza con `--simular`.');
   console.log('========================================================================\n');
 
   const envDiag = await checkEnvironment();
-  if (!envDiag.envFileExists) {
+  const needsEnv = selected.some((s) => s.requiresEnv !== false);
+
+  if (needsEnv && !envDiag.envFileExists) {
     console.error('ERROR: Archivo .env no encontrado en la raíz del repositorio.');
-    console.error('Cree el archivo .env a partir de .env.example con las credenciales de prueba antes de la ejecución.');
+    console.error('Los pasos seleccionados requieren credenciales de prueba en .env.');
+    console.error('Cree el archivo .env a partir de .env.example antes de la ejecución.');
     process.exit(1);
   }
 
+  const pnpmInfo = resolvePnpmCommand();
   let failedCount = 0;
 
   for (const step of selected) {
@@ -543,7 +678,7 @@ async function main() {
     if (step.runner === 'custom' && typeof step.customExecute === 'function') {
       stepOk = step.customExecute();
     } else if (step.runner === 'pnpm') {
-      const proc = spawnSync('pnpm', step.execArgs, { cwd: REPO_ROOT, stdio: 'inherit', env: process.env });
+      const proc = spawnSync(pnpmInfo.command, [...pnpmInfo.argsPrefix, ...step.execArgs], { cwd: REPO_ROOT, stdio: 'inherit', env: process.env });
       stepOk = proc.status === 0;
     } else {
       const proc = spawnSync(process.execPath, step.execArgs, { cwd: REPO_ROOT, stdio: 'inherit', env: process.env });
@@ -588,8 +723,11 @@ Parámetros de conexión y entorno:
   --root-dir <ruta>          Ruta de la raíz de laboratorio (por defecto: ~/.alertasegura-lab/root).
   --root-jwk <ruta>          Ruta al archivo root.public.jwk.json de laboratorio.
   --proxy-port <puerto>      Puerto local para tamper-proxy (por defecto: 8443).
-  --proxy-mode <modo>        Modo de manipulación para tamper-proxy (por defecto: pasar).
-                             Modos válidos: pasar, alterar-mensaje, alterar-fecha, alterar-manifiesto, borrar-eventos, estado-antiguo.
+  --proxy-mode <all|modo>    Modo de manipulación para tamper-proxy (por defecto: all).
+                             Opciones: all (6 modos para P11/P06b completa), o modo individual: pasar, alterar-mensaje, alterar-fecha, alterar-manifiesto, borrar-eventos, estado-antiguo.
+  --spawn                    Usa --spawn con cert/key para ejecutar tamper-proxy internamente en g3-proxy.
+  --cert <ruta>              Certificado TLS de laboratorio para proxy (por defecto: secrets/tls/localhost.pem).
+  --key <ruta>               Clave privada TLS de laboratorio para proxy (por defecto: secrets/tls/localhost-key.pem).
 
 Reglas de seguridad:
   * Prohibición absoluta de sobrescribir docs/evidence/g1, docs/evidence/g2 o docs/evidence/g3.

@@ -1,9 +1,9 @@
 {
   "tarea": "S4-30",
   "descripcion": "Preparación de regresión G4: validación de rutas y mapeo de pruebas hacia docs/evidence/g4/regresion-*",
-  "fecha": "2026-11-08T21:57:17.039Z",
+  "fecha": "2026-11-08T22:05:07.938Z",
   "entorno": {
-    "fecha": "2026-11-08T21:57:16.825Z",
+    "fecha": "2026-11-08T22:05:07.630Z",
     "plataforma": "win32 (x64)",
     "nodeVersion": "v24.14.0",
     "nodeValido": true,
@@ -54,6 +54,7 @@
       ],
       "rutasSalidaSeguras": true,
       "sobrescribeHistorico": false,
+      "cobertura": "COMPLETA",
       "precondiciones": [
         "PostgreSQL en marcha con migraciones y roles (`alertasegura_app`)",
         "Seed aplicado (`SEED_ADMIN_*`, `SEED_AUDITOR_*`)",
@@ -78,6 +79,7 @@
       ],
       "rutasSalidaSeguras": true,
       "sobrescribeHistorico": false,
+      "cobertura": "COMPLETA",
       "precondiciones": [
         "Node.js >= 24",
         "Paquetes compartidos compilados (`pnpm build:packages`)",
@@ -110,6 +112,7 @@
       ],
       "rutasSalidaSeguras": true,
       "sobrescribeHistorico": false,
+      "cobertura": "COMPLETA",
       "precondiciones": [
         "Perfil Docker g2 en ejecución (`docker compose -f infra/compose.yml --env-file .env --profile g2 up -d --build --wait`)",
         "Contenedor de API disponible (infra-api-1)",
@@ -147,6 +150,7 @@
       ],
       "rutasSalidaSeguras": true,
       "sobrescribeHistorico": false,
+      "cobertura": "COMPLETA",
       "precondiciones": [
         "Google Chrome instalado (ejecución headless)",
         "API en marcha con `TRUST_MANIFEST_FILE` vigente",
@@ -164,20 +168,25 @@
         "P11",
         "P06b"
       ],
-      "titulo": "Aceptación G3 contra Proxy de Manipulación (tamper-proxy con modo explícito)",
-      "comando": "node tests/security/g3-proxy.mjs --proxy http://localhost:8443 --mode pasar --direct http://localhost:5173 --out docs/evidence/g4/regresion-g3/proxy",
+      "titulo": "Aceptación G3 contra Proxy de Manipulación (6 modos: pasar, alterar-mensaje, alterar-fecha, alterar-manifiesto, borrar-eventos, estado-antiguo)",
+      "comando": "node tests/security/g3-proxy.mjs --spawn --target http://localhost:5173 --cert secrets/tls/localhost.pem --key secrets/tls/localhost-key.pem --modes pasar,alterar-mensaje,alterar-fecha,alterar-manifiesto,borrar-eventos,estado-antiguo --out docs/evidence/g4/regresion-g3/proxy",
       "directorioSalida": "docs/evidence/g4/regresion-g3/proxy",
       "archivosSalidaEsperados": [
-        "resultado-pasar.json"
+        "resultado-pasar.json",
+        "resultado-alterar-mensaje.json",
+        "resultado-alterar-fecha.json",
+        "resultado-alterar-manifiesto.json",
+        "resultado-borrar-eventos.json",
+        "resultado-estado-antiguo.json"
       ],
       "rutasSalidaSeguras": true,
       "sobrescribeHistorico": false,
+      "cobertura": "COMPLETA_PENDIENTE_S4_31",
       "precondiciones": [
         "Web y API en ejecución directa en `WEB_BASE`",
-        "tamper-proxy.mjs ejecutándose en modo 'pasar' en puerto 8443 hacia http://localhost:5173",
+        "Para modo 'all': certificados en secrets/tls/localhost.pem / secrets/tls/localhost-key.pem con --spawn, o tamper-proxy activo secuencialmente en puerto 8443",
         "Chrome headless disponible",
-        "Para la suite completa de G3, repetir en los 6 modos: pasar, alterar-mensaje, alterar-fecha, alterar-manifiesto, borrar-eventos, estado-antiguo",
-        "La raíz de confianza pública del bundle entregado por el proxy no debe alterarse"
+        "Cubre los 6 modos: pasar, alterar-mensaje, alterar-fecha, alterar-manifiesto, borrar-eventos, estado-antiguo"
       ],
       "estadoSimulacion": "VALIDADO_CORRECTO"
     },
@@ -195,6 +204,7 @@
       ],
       "rutasSalidaSeguras": true,
       "sobrescribeHistorico": false,
+      "cobertura": "COMPLETA",
       "precondiciones": [
         "Servidor PostgreSQL accesible con privilegios de creación de base de datos",
         "El script crea automáticamente una base desechable `alertasegura_p08_*`, la migra, la manipula y la destruye",
@@ -217,6 +227,7 @@
       ],
       "rutasSalidaSeguras": true,
       "sobrescribeHistorico": false,
+      "cobertura": "COMPLETA",
       "precondiciones": [
         "Igual que P08: requiere servidor PostgreSQL con usuario administrador",
         "Crea base desechable `alertasegura_p08b_*` y la destruye al terminar",
@@ -238,6 +249,7 @@
       ],
       "rutasSalidaSeguras": true,
       "sobrescribeHistorico": false,
+      "cobertura": "COMPLETA",
       "precondiciones": [
         "Base principal con migraciones aplicadas y fila génesis intacta",
         "Variable `AUDIT_HMAC_KEY` configurada en .env",
@@ -247,14 +259,14 @@
     }
   ],
   "limitaciones": [
-    "Esta tarea (S4-30) prepara y valida rutas, mapeo y precondiciones de regresión; la ejecución live completa corresponde a S4-31.",
+    "Esta tarea (S4-30) prepara y valida rutas, mapeo y precondiciones de regresión; la ejecución live completa de G1, G2 y G3 corresponde a S4-31.",
     "La simulación valida rutas de salida, mapeo y opciones --out dinámicas; no evalúa la sintaxis ejecutable en vivo de servicios no levantados.",
     "Docker daemon y contenedor PostgreSQL deben iniciarse antes de ejecutar los tests de integración en vivo.",
-    "El archivo .env debe configurarse a partir de .env.example con credenciales y claves de prueba fuera de Git.",
+    "El archivo .env debe configurarse a partir de .env.example con credenciales y claves de prueba fuera de Git para los pasos que interactúan con BD/API.",
     "P09 en G1 agota deliberadamente el rate limit de login; la API requiere reinicio entre tandas de pruebas de login.",
     "P15 en G2 requiere el perfil Docker g2 (`docker compose ... --profile g2 up`) con el contenedor api corriendo.",
     "G3 Navegador y Proxy requieren Google Chrome headless y la Web compilada en producción (`vite preview`).",
-    "tamper-proxy.mjs requiere orquestar los 6 modos de ataque (pasar, alterar-mensaje, alterar-fecha, alterar-manifiesto, borrar-eventos, estado-antiguo)."
+    "La cobertura completa de P11 y P06b requiere ejecutar los 6 modos del proxy (pasar, alterar-mensaje, alterar-fecha, alterar-manifiesto, borrar-eventos, estado-antiguo); ejecutar únicamente el modo pasar es un control parcial."
   ],
   "conclusion": "La simulación validó exitosamente las rutas de salida, el mapeo de suites y las reglas de aislamiento sin sobrescribir evidencia histórica. La ejecución en vivo y emisión de veredictos finales corresponden a la tarea S4-31."
 }
