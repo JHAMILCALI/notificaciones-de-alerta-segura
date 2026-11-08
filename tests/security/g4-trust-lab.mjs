@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 /** Laboratorio P14 aislado. Los secretos y todos los artefactos de cada corrida viven fuera de Git. */
 import { createServer } from 'node:http';
-import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { initRoot, issueManifest, keygenSigner, rotate } from '../../tools/trust-cli/src/commands.ts';
+import { assertOutsideRepo } from '../../tools/trust-cli/src/paths.ts';
 import { loadSigningKey } from '../../apps/signer/src/key.ts';
 import { parseSignRequest, signDocument } from '../../apps/signer/src/sign.ts';
 import { verifyAlerta, verifyManifest } from '../../packages/verification/src/index.ts';
@@ -41,9 +42,14 @@ function alertRequest(label, now) {
 }
 
 /** Genera raíz, A, B y manifiestos v1/v2. Solo se admite un directorio nuevo fuera del repositorio. */
-export async function createScenario(dir = mkdtempSync(join(tmpdir(), 'alertasegura-p14-')), now = new Date()) {
-  const base = resolve(dir);
+export async function createScenario(dir, now = new Date()) {
+  const base = resolve(dir ?? mkdtempSync(join(tmpdir(), 'alertasegura-p14-')));
   const rootDir = join(base, 'root');
+  // Comprobar la ruta futura de la raíz también detecta un --dir igual a la raíz de otro worktree.
+  assertOutsideRepo(rootDir, 'El escenario P14');
+  if (dir !== undefined && existsSync(base)) {
+    throw new Error(`El directorio del escenario ya existe: ${base}`);
+  }
   const signerA = join(base, 'private', 'A');
   const signerB = join(base, 'private', 'B');
   const { keyId: rootKeyId } = await initRoot({ rootDir });
@@ -170,7 +176,12 @@ async function main(args) {
     console.log('Uso: node tests/security/g4-trust-lab.mjs [--dir DIRECTORIO_NUEVO_FUERA_DE_GIT] [--port PUERTO]');
     return;
   }
-  const option = (name) => { const i = args.indexOf(name); return i < 0 ? undefined : args[i + 1]; };
+  const option = (name) => {
+    const i = args.indexOf(name);
+    if (i < 0) return undefined;
+    if (!args[i + 1] || args[i + 1].startsWith('--')) throw new Error(`Falta valor de ${name}`);
+    return args[i + 1];
+  };
   const dir = option('--dir');
   const port = option('--port') === undefined ? 0 : Number(option('--port'));
   if (!Number.isInteger(port) || port < 0 || port > 65535) throw new Error('Puerto inválido');

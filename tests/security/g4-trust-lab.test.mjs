@@ -1,14 +1,17 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { verifyAlerta, verifyManifest, VerificationError } from '../../packages/verification/src/index.ts';
 import { AlertaListResponseSchema, AlertaResponseSchema, TrustManifestResponseSchema } from '../../packages/shared/dist/esm/index.js';
 import { checkScenario, createScenario, startLabApi } from './g4-trust-lab.mjs';
 
 test('P14: raíz temporal, cadena v1→v2, revocación, API y rollback', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'p14-test-'));
+  const parent = mkdtempSync(join(tmpdir(), 'p14-test-'));
+  const dir = join(parent, 'scenario');
   let api;
   try {
     const scenario = await createScenario(dir);
@@ -70,6 +73,41 @@ test('P14: raíz temporal, cadena v1→v2, revocación, API y rollback', async (
     assert.equal((await get('/__lab/status')).t0, null);
   } finally {
     if (api) await api.close();
+    rmSync(parent, { recursive: true, force: true });
+  }
+});
+
+test('P14: createScenario y CLI rechazan --dir dentro de Git antes de crear claves', async () => {
+  const script = fileURLToPath(new URL('./g4-trust-lab.mjs', import.meta.url));
+  const repoCandidate = join(dirname(script), 'g4-trust-rejected-scenario');
+  assert.equal(existsSync(repoCandidate), false);
+  await assert.rejects(createScenario(repoCandidate), (error) => error.code === 'PATH_INSIDE_REPO');
+  const cli = spawnSync(process.execPath, [script, '--dir', repoCandidate], { encoding: 'utf8' });
+  assert.notEqual(cli.status, 0);
+  assert.match(cli.stderr, /repositorio Git/);
+  assert.equal(existsSync(repoCandidate), false);
+
+  const worktree = mkdtempSync(join(tmpdir(), 'p14-worktree-'));
+  try {
+    writeFileSync(join(worktree, '.git'), 'gitdir: C:/tmp/otro-worktree\n');
+    const candidate = join(worktree, 'scenario');
+    await assert.rejects(createScenario(candidate), (error) => error.code === 'PATH_INSIDE_REPO');
+    assert.equal(existsSync(candidate), false);
+  } finally {
+    rmSync(worktree, { recursive: true, force: true });
+  }
+});
+
+test('P14: createScenario y CLI rechazan un directorio externo preexistente sin escribir claves', async () => {
+  const script = fileURLToPath(new URL('./g4-trust-lab.mjs', import.meta.url));
+  const dir = mkdtempSync(join(tmpdir(), 'p14-existing-'));
+  try {
+    await assert.rejects(createScenario(dir), /ya existe/);
+    const cli = spawnSync(process.execPath, [script, '--dir', dir], { encoding: 'utf8' });
+    assert.notEqual(cli.status, 0);
+    assert.match(cli.stderr, /ya existe/);
+    assert.deepEqual(readdirSync(dir), []);
+  } finally {
     rmSync(dir, { recursive: true, force: true });
   }
 });
