@@ -1,0 +1,264 @@
+{
+  "tarea": "S4-30",
+  "descripcion": "Preparación de regresión G4 (G1, G2, G3) con salidas independientes bajo docs/evidence/g4/regresion-*",
+  "fecha": "2026-11-08T21:48:31.549Z",
+  "entorno": {
+    "fecha": "2026-11-08T21:48:31.318Z",
+    "plataforma": "win32 (x64)",
+    "nodeVersion": "v24.14.0",
+    "nodeValido": true,
+    "envFileExists": false,
+    "envExampleExists": true,
+    "dockerDisponible": true,
+    "dockerVersion": "Docker version 29.4.0, build 9d7ad9f",
+    "chromeDisponible": true,
+    "chromePath": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+    "puertos": {
+      "postgres_default": {
+        "port": 5432,
+        "escuchando": true
+      },
+      "api_default": {
+        "port": 3000,
+        "escuchando": false
+      },
+      "web_preview_default": {
+        "port": 5173,
+        "escuchando": false
+      },
+      "proxy_test": {
+        "port": 8443,
+        "escuchando": false
+      }
+    }
+  },
+  "totalPasosSimulados": 8,
+  "pasos": [
+    {
+      "id": "g1-acceptance",
+      "gate": "G1",
+      "pruebas": [
+        "P01",
+        "P02a",
+        "P02b",
+        "P09"
+      ],
+      "titulo": "Aceptación G1 (Login, CSRF, Roles, Borradores Bolivia, Rate Limiting)",
+      "comando": "node tests/security/g1-acceptance.mjs --base http://localhost:3000/api/v1 --out docs/evidence/g4/regresion-g1",
+      "directorioSalida": ".\\docs\\evidence\\g4\\regresion-g1",
+      "archivosSalidaEsperados": [
+        "P01.json",
+        "P02a.json",
+        "P02b.json",
+        "P09.json"
+      ],
+      "rutasSalidaSeguras": true,
+      "sobrescribeHistorico": false,
+      "precondiciones": [
+        "PostgreSQL en marcha con migraciones y roles (`alertasegura_app`)",
+        "Seed aplicado (`SEED_ADMIN_*`, `SEED_AUDITOR_*`)",
+        "API en marcha y sana en /health",
+        "Firmante en marcha y accesible para la API",
+        "Variables de entorno del seed en .env",
+        "Advertencia: P09 agota intencionalmente la cuota de login; reiniciar API si se repite inmediatamente"
+      ],
+      "estadoSimulacion": "VALIDADO_CORRECTO"
+    },
+    {
+      "id": "p13-verification",
+      "gate": "G1",
+      "pruebas": [
+        "P13"
+      ],
+      "titulo": "P13: Interoperabilidad criptográfica Node.js <-> Web Crypto nativo",
+      "comando": "pnpm --filter @alertasegura/verification exec vitest run -t P13 --reporter=json --outputFile=C:\\Users\\ASUS_TUF\\orca\\workspaces\\alertasegura\\s4-regresion\\docs\\evidence\\g4\\regresion-g1\\P13-vitest.json",
+      "directorioSalida": ".\\docs\\evidence\\g4\\regresion-g1",
+      "archivosSalidaEsperados": [
+        "P13-vitest.json"
+      ],
+      "rutasSalidaSeguras": true,
+      "sobrescribeHistorico": false,
+      "precondiciones": [
+        "Node.js >= 24",
+        "Paquetes compartidos compilados (`pnpm build:packages`)",
+        "Sin dependencia de base de datos ni red (prueba puramente algorítmica)"
+      ],
+      "estadoSimulacion": "VALIDADO_CORRECTO"
+    },
+    {
+      "id": "g2-acceptance",
+      "gate": "G2",
+      "pruebas": [
+        "P02c",
+        "P03",
+        "P06",
+        "P07",
+        "P15",
+        "P16"
+      ],
+      "titulo": "Aceptación G2 (Autorización emisores, Inmutabilidad SQL, Aislamiento Docker P15, Tipos de documento P16)",
+      "comando": "node tests/security/g2-acceptance.mjs --base http://localhost:3000/api/v1 --api-container infra-api-1 --pg-container infra-postgres-1 --root-jwk C:\\Users\\ASUS_TUF\\.alertasegura-lab\\root\\root.public.jwk.json --out docs/evidence/g4/regresion-g2",
+      "directorioSalida": ".\\docs\\evidence\\g4\\regresion-g2",
+      "archivosSalidaEsperados": [
+        "P02c.json",
+        "P03.json",
+        "P06.json",
+        "P07.json",
+        "P15.json",
+        "P15-salida.txt",
+        "P16.json"
+      ],
+      "rutasSalidaSeguras": true,
+      "sobrescribeHistorico": false,
+      "precondiciones": [
+        "Perfil Docker g2 en ejecución (`docker compose -f infra/compose.yml --env-file .env --profile g2 up -d --build --wait`)",
+        "Contenedor de API disponible (infra-api-1)",
+        "Contenedor de PostgreSQL disponible (infra-postgres-1)",
+        "Raíz de confianza pública en C:\\Users\\ASUS_TUF\\.alertasegura-lab\\root\\root.public.jwk.json",
+        "Script `infra/scripts/p15-api-isolation.sh` ejecutable",
+        "Usuario alertasegura_app sin privilegios de UPDATE/DELETE/TRUNCATE sobre AlertaPublicada, EventoAlerta, EstadoAlerta, AuditLog"
+      ],
+      "estadoSimulacion": "VALIDADO_CORRECTO"
+    },
+    {
+      "id": "g3-browser",
+      "gate": "G3",
+      "pruebas": [
+        "P04",
+        "P05",
+        "P06",
+        "P10"
+      ],
+      "titulo": "Aceptación G3 en Navegador Real (PWA: Revocación P04, Caducidad P05, Cancelación P06, Offline P10)",
+      "comando": "node tests/security/g3-browser.mjs --web http://localhost:5173 --root-dir C:\\Users\\ASUS_TUF\\.alertasegura-lab\\root --out docs/evidence/g4/regresion-g3/navegador",
+      "directorioSalida": ".\\docs\\evidence\\g4\\regresion-g3\\navegador",
+      "archivosSalidaEsperados": [
+        "resultado.json",
+        "01-base-vigente.png",
+        "04-p04-no-confiable.png",
+        "05-p04-evidencia.png",
+        "06-p05-vencida.png",
+        "07-p05-evidencia.png",
+        "08-p06-cancelada-en-panel.png",
+        "09-p06-cancelada-detalle.png",
+        "10-p06-evento-falsificado.png",
+        "11-p10-sin-red-no-comprobable.png",
+        "12-p10-recarga-sin-red.png"
+      ],
+      "rutasSalidaSeguras": true,
+      "sobrescribeHistorico": false,
+      "precondiciones": [
+        "Google Chrome instalado (ejecución headless)",
+        "API en marcha con `TRUST_MANIFEST_FILE` vigente",
+        "Web de producción en ejecución (`vite preview --port 5173` con `API_TARGET` hacia la API)",
+        "Importante: el Service Worker solo se registra en la build de producción de Vite",
+        "Raíz de laboratorio en `--root-dir` coincidente con la anclada en apps/web/src/trust/root.public.jwk.json",
+        "Manifiesto de laboratorio renovado que autorice al emisor 1 (`pnpm trust:renew --hours 24`)"
+      ],
+      "estadoSimulacion": "VALIDADO_CORRECTO"
+    },
+    {
+      "id": "g3-proxy",
+      "gate": "G3",
+      "pruebas": [
+        "P11",
+        "P06b"
+      ],
+      "titulo": "Aceptación G3 contra Proxy de Manipulación (6 modos de tamper-proxy: pasar, alterar, borrar, replay)",
+      "comando": "node tests/security/g3-proxy.mjs --proxy http://localhost:8443 --direct http://localhost:5173 --out docs/evidence/g4/regresion-g3/proxy",
+      "directorioSalida": ".\\docs\\evidence\\g4\\regresion-g3\\proxy",
+      "archivosSalidaEsperados": [
+        "resultado-pasar.json",
+        "resultado-alterar-mensaje.json",
+        "resultado-alterar-fecha.json",
+        "resultado-alterar-manifiesto.json",
+        "resultado-borrar-eventos.json",
+        "resultado-estado-antiguo.json"
+      ],
+      "rutasSalidaSeguras": true,
+      "sobrescribeHistorico": false,
+      "precondiciones": [
+        "Web y API en ejecución directa en `WEB_BASE`",
+        "tamper-proxy.mjs ejecutándose en puerto 8443 hacia http://localhost:5173",
+        "Chrome headless disponible",
+        "Se repite para cada uno de los 6 modos o se orquesta secuencialmente",
+        "La raíz de confianza pública del bundle entregado por el proxy no debe alterarse"
+      ],
+      "estadoSimulacion": "VALIDADO_CORRECTO"
+    },
+    {
+      "id": "p08-evidence",
+      "gate": "G3",
+      "pruebas": [
+        "P08"
+      ],
+      "titulo": "P08: Detección de alteración e inserción maliciosa en AuditLog con audit:verify",
+      "comando": "pnpm --filter @alertasegura/database p08:evidence -- --mode p08 --out C:\\Users\\ASUS_TUF\\orca\\workspaces\\alertasegura\\s4-regresion\\docs\\evidence\\g4\\regresion-g3\\P08.json",
+      "directorioSalida": ".\\docs\\evidence\\g4\\regresion-g3",
+      "archivosSalidaEsperados": [
+        "P08.json"
+      ],
+      "rutasSalidaSeguras": true,
+      "sobrescribeHistorico": false,
+      "precondiciones": [
+        "Servidor PostgreSQL accesible con privilegios de creación de base de datos",
+        "El script crea automáticamente una base desechable `alertasegura_p08_*`, la migra, la manipula y la destruye",
+        "`AUDIT_HMAC_KEY` disponible o generada en memoria para el test",
+        "`pnpm db:generate` ejecutado previamente"
+      ],
+      "estadoSimulacion": "VALIDADO_CORRECTO"
+    },
+    {
+      "id": "p08b-evidence",
+      "gate": "G3",
+      "pruebas": [
+        "P08b"
+      ],
+      "titulo": "P08b: Detección de truncamiento de la bitácora mediante checkpoint externo",
+      "comando": "pnpm --filter @alertasegura/database p08:evidence -- --mode p08b --out C:\\Users\\ASUS_TUF\\orca\\workspaces\\alertasegura\\s4-regresion\\docs\\evidence\\g4\\regresion-g3\\P08b.json",
+      "directorioSalida": ".\\docs\\evidence\\g4\\regresion-g3",
+      "archivosSalidaEsperados": [
+        "P08b.json"
+      ],
+      "rutasSalidaSeguras": true,
+      "sobrescribeHistorico": false,
+      "precondiciones": [
+        "Igual que P08: requiere servidor PostgreSQL con usuario administrador",
+        "Crea base desechable `alertasegura_p08b_*` y la destruye al terminar",
+        "Comprueba que el truncamiento es indetectable sin checkpoint y detectable con checkpoint"
+      ],
+      "estadoSimulacion": "VALIDADO_CORRECTO"
+    },
+    {
+      "id": "audit-verify-principal",
+      "gate": "G3",
+      "pruebas": [
+        "Auditoría-Cadena"
+      ],
+      "titulo": "Verificación de integridad de la cadena HMAC en la base de datos principal",
+      "comando": "pnpm audit:checkpoint && pnpm audit:verify",
+      "directorioSalida": ".\\docs\\evidence\\g4\\regresion-g3",
+      "archivosSalidaEsperados": [
+        "audit-verify-principal.txt"
+      ],
+      "rutasSalidaSeguras": true,
+      "sobrescribeHistorico": false,
+      "precondiciones": [
+        "Base principal con migraciones aplicadas y fila génesis intacta",
+        "Variable `AUDIT_HMAC_KEY` configurada en .env",
+        "Checkpoint guardado fuera de la base en `~/.alertasegura-lab/audit-checkpoints/`"
+      ],
+      "estadoSimulacion": "VALIDADO_CORRECTO"
+    }
+  ],
+  "limitaciones": [
+    "Esta tarea (S4-30) prepara y valida la regresión; la ejecución live completa corresponde a S4-31.",
+    "Docker y PostgreSQL deben iniciarse antes de ejecutar los tests de integración en vivo.",
+    "El archivo .env debe configurarse a partir de .env.example con contraseñas y claves de prueba fuera de Git.",
+    "P09 en G1 agota deliberadamente el rate limit de login; la API requiere reinicio entre tandas de pruebas de login.",
+    "P15 en G2 requiere el perfil Docker g2 (`docker compose ... --profile g2 up`) con el contenedor api corriendo.",
+    "G3 Navegador y Proxy requieren Google Chrome headless y la Web compilada en producción (`vite preview`).",
+    "tamper-proxy.mjs requiere orquestar los 6 modos de ataque (pasar, alterar-mensaje, alterar-fecha, alterar-manifiesto, borrar-eventos, estado-antiguo)."
+  ],
+  "conclusion": "Todas las rutas de salida fueron verificadas y no interfieren con la evidencia histórica de G1, G2 o G3."
+}
