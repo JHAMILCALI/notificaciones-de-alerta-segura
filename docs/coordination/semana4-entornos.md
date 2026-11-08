@@ -7,4 +7,15 @@
 - **Aislamiento:** cada trabajador recibe un worktree Orca nuevo. Las claves P14 son de laboratorio y quedan fuera de Git; no revocar la raíz usada por el entorno principal. Usar BD y puertos propios por trabajador. Al iniciar, 3100, 3200, 3101 y 3201 no estaban escuchando; cada trabajador verificará disponibilidad antes de reservarlos.
 - **Seguridad de entrega:** sin `.env`, claves privadas, tokens ni datos reales en commits o evidencia. El integrador revisa el diff, repite la prueba decisiva y registra el veredicto.
 
-La asignación concreta de worktrees y puertos se añade aquí al iniciar cada trabajador.
+## Worktrees asignados
+
+| Tarea | Agente | Worktree Orca | Despacho |
+| --- | --- | --- | --- |
+| S4-10 | Antigravity | `s4-p12-datos` | `ctx_e4d003428413` |
+| S4-20 | Codex | `s4-p14-confianza` | `ctx_695e057f5900` |
+| S4-30 | Antigravity | `s4-regresion` | `ctx_65562e758498` |
+
+Run Orca: `run_8dfbac084569`. Terminal adicional de seguimiento: `G4 monitor`. Los tres
+trabajadores deben registrar sus puertos y bases de laboratorio efectivos antes de ejecutar pruebas que los usen.
+El inicio de S4-20 quedó inicialmente como `turn_start_unobserved` en Orca; el transcript confirmó que Codex
+recibió la tarea y está inspeccionando el código. No se reenvió el despacho para evitar duplicar el trabajo.
