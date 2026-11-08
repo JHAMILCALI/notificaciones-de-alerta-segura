@@ -15,6 +15,7 @@
 | S4-20 | Codex | `s4-p14-confianza` | `ctx_695e057f5900` |
 | S4-30 | Antigravity | `s4-regresion` | `ctx_65562e758498` |
 | S4-21 | Codex | `s4-p14-navegador` | `ctx_4482a949a421` |
+| S4-11 | Codex | `s4-p12-rendimiento` | `ctx_3fc9118e97a9` |
 
 Run Orca: `run_8dfbac084569`. Terminal adicional de seguimiento: `G4 monitor`. Los tres
 trabajadores deben registrar sus puertos y bases de laboratorio efectivos antes de ejecutar pruebas que los usen.
@@ -23,3 +24,7 @@ recibió la tarea y está inspeccionando el código. No se reenvió el despacho 
 S4-20 se integró después de repetir sus tres pruebas. El inicio de S4-21 también quedó como
 `turn_start_unobserved`; el coordinador conserva el despacho y espera evidencia de inicio o entrega,
 sin duplicar la tarea.
+S4-10 se integró tras comprobar 500 casos válidos, tres rechazos y bloqueo de rutas históricas.
+El primer inicio de S4-11 (`ctx_0c3871de0612`) falló antes de lanzar agente por
+`terminal_surface_ownership_unavailable`; Orca conservó el worktree y el reintento de la misma tarea
+en ese worktree quedó listo con `ctx_3fc9118e97a9`.
