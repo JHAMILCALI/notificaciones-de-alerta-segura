@@ -235,8 +235,24 @@ describe('sin conexión (P10)', () => {
 
     renderApp({ fetchMock: api([], manifiesto, true), route: '/alertas' })
     expect(await screen.findByText(/Sin conexión con el servidor/)).toBeInTheDocument()
-    // La copia sigue siendo reciente (ESTADO de 9 min), así que la nueva verificación local la acepta.
+    expect(await screen.findByText(/No comprobable/)).toBeInTheDocument()
+    expect(screen.queryByText(/^✔ Vigente/)).not.toBeInTheDocument()
+    // La firma de la copia sigue siendo verificable, pero la red ausente impide confirmar vigencia.
     expect(await screen.findByRole('heading', { name: 'Lluvias intensas' })).toBeInTheDocument()
+  })
+
+  it('sin red muestra NO COMPROBABLE también para una clave no confiable de la copia', async () => {
+    const ajena = await makeKey()
+    const noConfiable = await item(ID_B, { key: ajena })
+    localStorage.setItem(LAST_ALERTS_KEY, JSON.stringify({ manifiesto, alertas: [
+      { id: vigente.id, alerta: vigente.alerta, eventos: [], estado: vigente.estado },
+      { id: noConfiable.id, alerta: noConfiable.alerta, eventos: [], estado: noConfiable.estado },
+    ] }))
+    renderApp({ fetchMock: api([], manifiesto, true), route: '/alertas' })
+    expect((await screen.findAllByText(/No comprobable/)).length).toBeGreaterThanOrEqual(2)
+    expect(screen.queryByText(/^✔ Vigente/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/No confiable/)).not.toBeInTheDocument()
+    expect(screen.getByText(/Sin conexión con el servidor/)).toBeInTheDocument()
   })
 
   it('el detalle también funciona con la copia guardada', async () => {
@@ -245,6 +261,19 @@ describe('sin conexión (P10)', () => {
     renderApp({ fetchMock: api([], manifiesto, true), route: `/alertas/${ID_A}` })
     expect(await screen.findByText(/Sin conexión con el servidor/)).toBeInTheDocument()
     expect(screen.getAllByText(/No comprobable/).length).toBeGreaterThan(0)
+  })
+
+  it('el detalle sin red mantiene la evidencia firmada sin afirmar vigencia actual', async () => {
+    localStorage.setItem(LAST_ALERTS_KEY, JSON.stringify({ manifiesto, alertas: [
+      { id: vigente.id, alerta: vigente.alerta, eventos: [], estado: vigente.estado },
+    ] }))
+    renderApp({ fetchMock: api([], manifiesto, true), route: `/alertas/${ID_A}` })
+    expect(await screen.findByText(/Sin conexión con el servidor/)).toBeInTheDocument()
+    expect(screen.getAllByText(/No comprobable/).length).toBeGreaterThan(0)
+    expect(screen.queryByText(/^✔ Vigente/)).not.toBeInTheDocument()
+    const evidencia = screen.getByRole('heading', { name: 'Evidencia de verificación' }).closest('section') as HTMLElement
+    expect(within(evidencia).getByText('Firma de la alerta')).toBeInTheDocument()
+    expect(within(evidencia).getByText(/copia guardada; no confirman la vigencia actual/)).toBeInTheDocument()
   })
 })
 
