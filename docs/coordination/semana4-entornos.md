@@ -1,0 +1,10 @@
+# Entornos y protocolo de evidencia de G4
+
+- **Base de integración:** `feat/semana-4`, worktree Orca `semana4-integracion`, creado desde `feat/semana-3` en `d21924b`.
+- **Fuente de aceptación:** propuesta definitiva de seguridad de cuatro semanas, secciones 10 y 11, PDF local del coordinador. P12 propone ≤50 ms por alerta y ≤1 s por lote de 500 en equipo de referencia documentado. Son metas locales, no una garantía. P14 exige revocación, rotación, medición de demora y rechazo del manifiesto anterior si el cliente ya vio la versión nueva; no indica un máximo de segundos.
+- **Relojes:** `performance.now()` o `process.hrtime.bigint()` para duraciones, junto con fecha UTC para ordenar eventos entre procesos. Registrar zona horaria, desfase observado entre equipos y fuente del tiempo. No restar marcas monotónicas de procesos distintos.
+- **Formato:** cada corrida conserva commit, versión de Node y navegador, CPU/RAM/SO, modo de energía, configuración de caché, entradas o semilla, comando exacto, salida y criterio evaluado. Guardar salidas nuevas bajo `docs/evidence/g4/`; nunca sobrescribir evidencia G1–G3.
+- **Aislamiento:** cada trabajador recibe un worktree Orca nuevo. Las claves P14 son de laboratorio y quedan fuera de Git; no revocar la raíz usada por el entorno principal. Usar BD y puertos propios por trabajador. Al iniciar, 3100, 3200, 3101 y 3201 no estaban escuchando; cada trabajador verificará disponibilidad antes de reservarlos.
+- **Seguridad de entrega:** sin `.env`, claves privadas, tokens ni datos reales en commits o evidencia. El integrador revisa el diff, repite la prueba decisiva y registra el veredicto.
+
+La asignación concreta de worktrees y puertos se añade aquí al iniciar cada trabajador.

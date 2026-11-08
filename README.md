@@ -184,4 +184,4 @@ material público y verifica con Web Crypto contra la raíz anclada en su bundle
 
 ## Documentación
 
-[Arquitectura](docs/architecture/README.md) · [Base de datos](docs/database/README.md) · [Diagramas](docs/diagramas-comportamiento.md) · [Modelo de amenazas](docs/threat-model/README.md) · Contrato API ([S1](docs/coordination/api-contract.md), [S2](docs/coordination/api-contract-semana2.md), [S3](docs/coordination/api-contract-semana3.md)) · Planes ([S2](docs/plan-semana2.md), [S3](docs/plan-semana3.md)) · [Coordinación](docs/coordination/README.md)
+[Arquitectura](docs/architecture/README.md) · [Base de datos](docs/database/README.md) · [Diagramas](docs/diagramas-comportamiento.md) · [Modelo de amenazas](docs/threat-model/README.md) · Contrato API ([S1](docs/coordination/api-contract.md), [S2](docs/coordination/api-contract-semana2.md), [S3](docs/coordination/api-contract-semana3.md)) · Planes ([S2](docs/plan-semana2.md), [S3](docs/plan-semana3.md), [S4](docs/plan-semana4.md)) · [Coordinación](docs/coordination/README.md)

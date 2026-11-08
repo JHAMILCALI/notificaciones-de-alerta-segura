@@ -1,14 +1,15 @@
 # Coordinación multiagente
 
-ATLAS (Opus 5.5) es el orquestador en todas las semanas. Se encarga de la arquitectura, los contratos de
-`packages/shared`, la revisión, la integración, la aceptación de caja negra, las evidencias y la documentación. Los
-agentes de implementación cambiaron entre semanas:
+ATLAS (Opus 5.5) coordinó las semanas 1–3. La semana 4 está planificada con Codex principal como coordinador y
+agentes Codex y Antigravity. Quien coordina se encarga de los contratos compartidos, la revisión, la integración,
+la aceptación de caja negra, las evidencias y la documentación. Los agentes de implementación se reparten así:
 
 | Semana | Agentes | Mecanismo | Gate |
 | --- | --- | --- | --- |
 | 1 | **FORGE** (backend) y **CIPHER** (frontend y criptografía), Sonnet 5.5 | Subagentes de Claude Code lanzados por ATLAS desde su sesión. Encargos: [`forge-semana1.md`](forge-semana1.md), [`cipher-semana1.md`](cipher-semana1.md) | G1 ✅ |
 | 2 | **SHIRO** (backend y BD) y **MOTO** (criptografía, firmante, CLI de confianza y web) | Sesiones de Claude Code independientes. ATLAS les escribe con `SendMessage` y cada una trabaja en su **worktree** | G2 ✅ |
 | 3 | **SHIRO** (backend) y **MOTO** (frontend y verificación) | Igual que en la semana 2 | G3 ✅ |
+| 4 (planificada) | Agentes Codex y Antigravity | Worktrees aislados, tareas con dependencias y revisión cruzada | G4 pendiente |
 
 **Fichas y contratos por semana:**
 
@@ -17,6 +18,7 @@ agentes de implementación cambiaron entre semanas:
 | 1 | [`api-contract.md`](api-contract.md) | [FORGE](forge-semana1.md) · [CIPHER](cipher-semana1.md) | — |
 | 2 | [`api-contract-semana2.md`](api-contract-semana2.md) | [SHIRO](shiro-semana2.md) · [MOTO](moto-semana2.md) | [`plan-semana2.md`](../plan-semana2.md) |
 | 3 | [`api-contract-semana3.md`](api-contract-semana3.md) | [SHIRO](shiro-semana3.md) · [MOTO](moto-semana3.md) | [`plan-semana3.md`](../plan-semana3.md) |
+| 4 (planificada) | Contrato en S4-00 | [Manifiesto de tareas](semana4-tareas.json) | [Plan de la semana 4](../plan-semana4.md) |
 
 ## Worktrees y ramas (desde la semana 2)
 
