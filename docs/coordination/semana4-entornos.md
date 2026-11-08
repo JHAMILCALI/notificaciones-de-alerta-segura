@@ -16,6 +16,7 @@
 | S4-30 | Antigravity | `s4-regresion` | `ctx_65562e758498` |
 | S4-21 | Codex | `s4-p14-navegador` | `ctx_4482a949a421` |
 | S4-11 | Codex | `s4-p12-rendimiento` | `ctx_3fc9118e97a9` |
+| S4-22 | Codex | `s4-p14-navegador` | `ctx_9f4ce2d80ac4` |
 
 Run Orca: `run_8dfbac084569`. Terminal adicional de seguimiento: `G4 monitor`. Los tres
 trabajadores deben registrar sus puertos y bases de laboratorio efectivos antes de ejecutar pruebas que los usen.
@@ -32,3 +33,6 @@ El primer inicio de S4-11 (`ctx_0c3871de0612`) falló antes de lanzar agente por
 en ese worktree quedó listo con `ctx_3fc9118e97a9`.
 El despacho S4-21 permanece `turn_start_unobserved`; se envió una indicación por Orca para
 confirmar recepción sin duplicar el encargo.
+S4-21 entregó tres ventanas conectadas de 29 996,83, 30 068,68 y 30 034,33 ms, junto con
+rollback correcto. La captura sin red mostró indebidamente A como VIGENTE bajo la copia v1;
+S4-22 corrige ese estado antes de la repetición independiente P14.
