@@ -123,7 +123,7 @@ async function main() {
   // -------------------------------------------------------------------------
   // FASE 2: Comprobación con el Verificador Real (`verifyAlerta`)
   // -------------------------------------------------------------------------
-  console.log('\n[Fase 2] Verificando las 500 alertas válidas con verifyAlerta()...');
+  console.log(`\n[Fase 2] Verificando las ${targetCount} alertas válidas con verifyAlerta()...`);
 
   const validResults: { id: string; estado: string; decidida_por: string | null; durationMs: number }[] = [];
   const durations: number[] = [];
@@ -267,7 +267,7 @@ async function main() {
 
   console.log('\n' + '='.repeat(70));
   console.log(`[Resultado] Evidencia guardada en: ${outPath}`);
-  console.log(`[Resultado Global] ${evaluacionExitosa ? '✓ APROBADO (500 válidos, alteradas rechazadas)' : '✕ FALLIDO'}`);
+  console.log(`[Resultado Global] ${evaluacionExitosa ? `✓ APROBADO (${targetCount} válidos, alteradas rechazadas)` : '✕ FALLIDO'}`);
   console.log('='.repeat(70));
 
   if (!evaluacionExitosa) {

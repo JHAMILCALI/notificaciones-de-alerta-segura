@@ -5,7 +5,7 @@
 **Responsable:** Antigravity Preparación  
 **Fecha:** 2026-11-08  
 **Rama:** `JHAMILCALI/s4-p12-datos`  
-**Commit base de ejecución:** [`3729da43b4389526a6e4af6353f3643eb9950714`](file:///C:/Users/ASUS_TUF/orca/workspaces/alertasegura/s4-p12-datos)  
+**Commit base de ejecución:** `3729da43b4389526a6e4af6353f3643eb9950714`  
 **Archivo de resultados estructurados:** [`resultado-s4-10.json`](./resultado-s4-10.json)  
 
 ---
