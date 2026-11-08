@@ -19,15 +19,17 @@ const NOMBRE_COMPROBACION: Record<ComprobacionId, string> = {
   estado_fresco: 'Estado firmado reciente',
 }
 
-function Evidencia({ item }: { item: AlertaVerificada }) {
+function Evidencia({ item, sinRed }: { item: AlertaVerificada; sinRed: boolean }) {
   const { resultado } = item
   const evaluadas = new Set(resultado.evidencia.map((c) => c.id))
   return (
     <section className="card" aria-labelledby="evidencia-title">
       <h2 id="evidencia-title">Evidencia de verificación</h2>
+      {sinRed && <p className="muted">Estas comprobaciones corresponden a la copia guardada; no confirman la vigencia actual.</p>}
       {resultado.decidida_por !== null && (
         <p className="muted">
-          Decidió el resultado: <strong>{NOMBRE_COMPROBACION[resultado.decidida_por]}</strong>
+          {sinRed ? 'En la copia guardada, decidió el resultado: ' : 'Decidió el resultado: '}
+          <strong>{NOMBRE_COMPROBACION[resultado.decidida_por]}</strong>
         </p>
       )}
       <ul className="evidencia-lista">
@@ -109,13 +111,14 @@ export function AlertaDetallePage() {
       <section className="card" aria-labelledby="detalle-title">
         <h1 id="detalle-title">{alerta === null ? 'Alerta sin contenido verificable' : TIPO_ALERTA_ETIQUETAS[alerta.tipo]}</h1>
         <p className="alerta-estado">
-          <EstadoBadge estado={item.resultado.estado} />
+          <EstadoBadge estado={item.estadoMostrado} />
           {alerta !== null && <NivelBadge nivel={alerta.severidad} />}
         </p>
-        <p>{ESTADO_EXPLICACION[item.resultado.estado]}</p>
+        <p>{ESTADO_EXPLICACION[item.estadoMostrado]}</p>
         {fuente === 'guardada' && (
           <p role="status" className="alert warn">
-            Sin conexión con el servidor: se usó la última copia guardada, verificada de nuevo ahora.
+            Sin conexión con el servidor: se usó la última copia guardada para revisar sus firmas. No se puede confirmar
+            la vigencia actual.
           </p>
         )}
         {alerta !== null && (
@@ -139,11 +142,12 @@ export function AlertaDetallePage() {
           </>
         )}
         <p className="muted">
-          Verificado a las <time dateTime={verificadoEn.toISOString()}>{formatDateTimeBolivia(verificadoEn.toISOString())}</time> ·
+          {fuente === 'guardada' ? 'Copia revisada a las ' : 'Verificado a las '}
+          <time dateTime={verificadoEn.toISOString()}>{formatDateTimeBolivia(verificadoEn.toISOString())}</time> ·
           Identificador: <code>{item.id}</code>
         </p>
       </section>
-      <Evidencia item={item} />
+      <Evidencia item={item} sinRed={fuente === 'guardada'} />
       <Eventos item={item} />
     </>
   )

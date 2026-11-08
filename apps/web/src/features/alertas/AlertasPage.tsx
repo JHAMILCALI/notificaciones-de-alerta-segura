@@ -18,18 +18,18 @@ import { useCarga } from './useCarga.ts'
 import { cargarAlertas, type AlertaVerificada } from './verificar.ts'
 
 function AlertaItem({ item }: { item: AlertaVerificada }) {
-  const { resultado } = item
+  const { estadoMostrado } = item
   const alerta = contenidoConfiable(item)
   return (
     <li className="alerta-item">
       <p className="alerta-estado">
-        <EstadoBadge estado={resultado.estado} />
+        <EstadoBadge estado={estadoMostrado} />
         {alerta !== null && <NivelBadge nivel={alerta.severidad} />}
       </p>
       {alerta === null ? (
         <>
           <h3>Alerta sin contenido verificable</h3>
-          <p className="muted">{ESTADO_EXPLICACION[resultado.estado]}</p>
+          <p className="muted">{ESTADO_EXPLICACION[estadoMostrado]}</p>
         </>
       ) : (
         <>
@@ -39,7 +39,7 @@ function AlertaItem({ item }: { item: AlertaVerificada }) {
             {alerta.zona.municipio !== null && ` · ${alerta.zona.municipio}`} · emitida{' '}
             <time dateTime={alerta.emitida_en}>{formatDateTimeBolivia(alerta.emitida_en)}</time>
           </p>
-          {resultado.estado !== 'VIGENTE' && <p className="muted">{ESTADO_EXPLICACION[resultado.estado]}</p>}
+          {estadoMostrado !== 'VIGENTE' && <p className="muted">{ESTADO_EXPLICACION[estadoMostrado]}</p>}
           <p className="alerta-mensaje">{alerta.mensaje}</p>
         </>
       )}
@@ -110,12 +110,12 @@ export function AlertasPage() {
           <>
             {carga.data.fuente === 'guardada' && (
               <p role="status" className="alert warn">
-                Sin conexión con el servidor: se muestran las últimas alertas guardadas, verificadas de nuevo ahora. Sin un
-                estado reciente no se puede confirmar que sigan vigentes.
+                Sin conexión con el servidor: se revisan las firmas de las últimas alertas guardadas, pero no se puede
+                confirmar su vigencia actual.
               </p>
             )}
             <p className="muted">
-              Verificado a las{' '}
+              {carga.data.fuente === 'guardada' ? 'Copia revisada a las ' : 'Verificado a las '}
               <time dateTime={carga.data.verificadoEn.toISOString()}>
                 {formatDateTimeBolivia(carga.data.verificadoEn.toISOString())}
               </time>

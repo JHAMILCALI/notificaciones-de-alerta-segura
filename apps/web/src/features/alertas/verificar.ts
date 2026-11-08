@@ -1,5 +1,5 @@
 import { verifyAlerta, verifyManifest, type ResultadoAlerta } from '@alertasegura/verification'
-import type { AlertaPublicada, SignedEnvelope } from '@alertasegura/shared'
+import type { AlertaPublicada, EstadoVerificacion, SignedEnvelope } from '@alertasegura/shared'
 import { isApiError } from '../../lib/api.ts'
 import type { ApiClient } from '../../lib/api.ts'
 import { ROOT_JWK } from '../../trust/root.ts'
@@ -13,7 +13,10 @@ import {
 
 export interface AlertaVerificada {
   id: string
+  /** Resultado criptográfico de la copia recibida o guardada, conservado para mostrar su evidencia. */
   resultado: ResultadoAlerta
+  /** Sin red no se confirma la vigencia actual, aunque el ESTADO guardado aún no haya caducado. */
+  estadoMostrado: EstadoVerificacion
 }
 
 export interface Carga<T> {
@@ -31,7 +34,9 @@ function aStored(alerta: AlertaPublicada): StoredAlert {
  * Verifica en el navegador, con la raíz anclada y la hora real. La versión máxima del manifiesto solo sube
  * con un manifiesto verificado (S3-22): un manifiesto antiguo o alterado nunca la modifica.
  */
-async function verificar(alertas: StoredAlert[], manifiesto: SignedEnvelope, ahora: Date): Promise<AlertaVerificada[]> {
+async function verificar(
+  alertas: StoredAlert[], manifiesto: SignedEnvelope, ahora: Date, fuente: Carga<unknown>['fuente'],
+): Promise<AlertaVerificada[]> {
   const versionMinimaVista = readManifestVersionMax()
   try {
     const verificado = await verifyManifest({ envelope: manifiesto, rootJwk: ROOT_JWK, ahora, versionMinima: versionMinimaVista })
@@ -40,9 +45,8 @@ async function verificar(alertas: StoredAlert[], manifiesto: SignedEnvelope, aho
     // El detalle de por qué falla el manifiesto queda en la evidencia de cada alerta.
   }
   return Promise.all(
-    alertas.map(async (a) => ({
-      id: a.id,
-      resultado: await verifyAlerta({
+    alertas.map(async (a) => {
+      const resultado = await verifyAlerta({
         alerta: a.alerta,
         eventos: a.eventos,
         estado: a.estado,
@@ -50,8 +54,9 @@ async function verificar(alertas: StoredAlert[], manifiesto: SignedEnvelope, aho
         rootJwk: ROOT_JWK,
         ahora,
         versionMinimaVista,
-      }),
-    })),
+      })
+      return { id: a.id, resultado, estadoMostrado: fuente === 'guardada' ? 'NO_COMPROBABLE' : resultado.estado }
+    }),
   )
 }
 
@@ -77,7 +82,7 @@ export async function cargarAlertas(api: ApiClient): Promise<Carga<AlertaVerific
     fuente = 'guardada'
   }
   const ahora = new Date()
-  return { data: await verificar(alertas, manifiesto, ahora), fuente, verificadoEn: ahora }
+  return { data: await verificar(alertas, manifiesto, ahora, fuente), fuente, verificadoEn: ahora }
 }
 
 export async function cargarAlerta(api: ApiClient, id: string): Promise<Carga<AlertaVerificada>> {
@@ -100,7 +105,7 @@ export async function cargarAlerta(api: ApiClient, id: string): Promise<Carga<Al
     fuente = 'guardada'
   }
   const ahora = new Date()
-  const [item] = await verificar([alerta], manifiesto, ahora)
+  const [item] = await verificar([alerta], manifiesto, ahora, fuente)
   if (item === undefined) throw new Error('Sin resultado de verificación')
   return { data: item, fuente, verificadoEn: ahora }
 }

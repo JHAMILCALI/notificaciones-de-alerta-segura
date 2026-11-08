@@ -154,13 +154,20 @@ try {
     await offline.profile.setOffline(true);
     await labPost('/__lab/manifest/v2');
     await offline.page.getByText('Sin conexión con el servidor:', { exact: false }).waitFor({ timeout: 45_000 });
+    await requireState(offline.page, ID_A, 'no-comprobable');
+    await requireState(offline.page, ID_B, 'no-comprobable');
     const stateA = await state(offline.page, ID_A);
     const stateB = await state(offline.page, ID_B);
     const max = await offline.page.evaluate(() => localStorage.getItem('as_manifest_version_max'));
     const screenshot = await shot(offline.page, 'sin-red-copia-v1');
-    if (stateA !== 'vigente' || stateB !== 'no-confiable' || max !== '1') throw new Error(`Sin red: A ${stateA}, B ${stateB}, máximo ${max}`);
-    events.push({ check: 'sin red tras v1', result: 'OK', max, stateA: 'VIGENTE', stateB: 'NO_CONFIABLE', screenshot,
-      note: 'La copia de ESTADO sigue fresca; esta observación no espera su caducidad.' });
+    if (stateA !== 'no-comprobable' || stateB !== 'no-comprobable' || max !== '1') throw new Error(`Sin red: A ${stateA}, B ${stateB}, máximo ${max}`);
+    await card(offline.page, ID_A).getByRole('link', { name: 'Ver evidencia de verificación' }).click();
+    await offline.page.locator('.badge.estado-no-comprobable').waitFor();
+    await offline.page.getByText('Firma de la alerta', { exact: true }).waitFor();
+    await offline.page.getByText('Estas comprobaciones corresponden a la copia guardada;', { exact: false }).waitFor();
+    const detailScreenshot = await shot(offline.page, 'sin-red-detalle-evidencia');
+    events.push({ check: 'sin red tras v1', result: 'OK', max, stateA: 'NO_COMPROBABLE', stateB: 'NO_COMPROBABLE',
+      screenshot, detailScreenshot, note: 'La copia de ESTADO sigue fresca, pero no confirma vigencia actual.' });
   } finally { await offline.profile.close(); }
 
   result.worstObservedMs = Math.max(...samples.map((sample) => sample.elapsedMs));
