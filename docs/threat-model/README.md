@@ -56,7 +56,7 @@ Los estados se actualizan al cierre de cada semana, con su evidencia.
 
 ## Amenazas altas → control → prueba (OE1)
 
-OE1 exige que el 100 % de las amenazas altas tenga un control y una prueba asignados y verificados empíricamente.
+OE1 exige que las siete amenazas altas tengan controles y pruebas asignados y verificados empíricamente.
 Las siete amenazas ALTAS (T1, T2, T3, T5, T6, T10 y T11) disponen de controles implementados y están cubiertos, con los límites de la sección 8, en el cierre de la Semana 4:
 
 | Amenaza alta | Control verificado | Evidencia en S4 (GATE G4) | Estado en S4 |
@@ -86,7 +86,7 @@ Riesgos de la implementación y evolución al cierre de la Semana 4:
 
 | ID | Riesgo | Estado tras S2 | Estado tras S3 | Estado tras S4 (GATE G4) |
 | --- | --- | --- | --- | --- |
-| R-01 | El firmante aislado no existía (T2, T3) | **Resuelto**: firmante en su propio contenedor (usuario 10001), socket 0660 y clave inaccesible para la API (P15) | Resuelto (P15 en regresión, contenedor) | **Parcial (Límite justificado)**. Comprobación B (usuario API 10002 recibe `EACCES`) y C (firmante 10001 lee `LEIDA`) dieron PASS sobre `infra-api:latest`. La comprobación A falló porque el runner se invocó sin el contenedor de la API correcto (registrado en `P15.json` exactamente como `"container": "--pg-container"`), no por fallo de aislamiento de RAM ([`P15.json`](../evidence/g4/regresion-g2/P15.json)) |
+| R-01 | El firmante aislado no existía (T2, T3) | **Resuelto**: firmante en su propio contenedor (usuario 10001), socket 0660 y clave inaccesible para la API (P15) | Resuelto (P15 en regresión, contenedor) | **Parcial (Límite justificado)**. Comprobación B (usuario API 10002 recibe `EACCES`) y C (firmante 10001 lee `LEIDA`) dieron PASS sobre `infra-api:latest`. La comprobación A falló porque el runner se invocó sin el contenedor de la API correcto (registrado en `P15.json` exactamente como `"container": "--pg-container"`), sin que ello evalúe la comprobación A ([`P15.json`](../evidence/g4/regresion-g2/P15.json)) |
 | R-02 | Sin TLS de laboratorio (RNF01) | **Mitigado en código**: TLS con mkcert en Vite y cookies `Secure`/`__Host-` probadas en e2e; demostración con certificado pendiente | **Demostrado** con certificado de mkcert (S3-44: TLS 1.3, `__Host-` Secure, HSTS). Falta que el usuario acepte la CA en el almacén de Windows para usarlo desde el navegador | **Mitigado y preparado para demostración**. Simulación local completa de terminación TLS y proxy reverso tipo ngrok validada en [`S4-42`](../evidence/g4/ngrok/s4-42.md) (12/12 checks OK: `WEB_ALLOWED_HOSTS`, cookies `__Host-`, HSTS y `TRUST_PROXY=1`). Demostración real en navegador opera bajo contexto seguro `localhost` |
 | R-03 | Rate limiting en memoria de un solo proceso | Abierto (la cuota de publicación sí se cuenta en la BD) | Abierto | **Abierto (Aceptado en prototipo)**. Mitigado en nodo único para login e IP; las cuotas de publicación por emisor sí cuentan con persistencia transaccional en PostgreSQL ([`s2-26`](../evidence/g2/)) |
 | R-04 | El límite por cuenta permite bloquear temporalmente una cuenta conocida | Abierto | Abierto | **Abierto (Trade-off de seguridad)**. Decisión consciente de diseño para priorizar la protección contra ataques de fuerza bruta sobre credenciales de emisores |
