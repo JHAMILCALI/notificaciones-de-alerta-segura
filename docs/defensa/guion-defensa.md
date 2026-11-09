@@ -174,11 +174,11 @@
 
 ### Pregunta 6: ¿Por qué en la prueba P15 de aislamiento de clave privada del firmante se reporta cumplimiento «parcial»?
 - **Respuesta:**
-  - El cumplimiento es parcial exclusivamente por una restricción de infraestructura del laboratorio de pruebas local (máquina con sistema operativo Windows y recursos de memoria RAM limitados), no por una falla del diseño de seguridad.
-  - La prueba P15 ejecutó el script oficial `infra/scripts/p15-api-isolation.sh` contra la imagen de producción `infra-api:latest`. Las dos comprobaciones deterministas de aislamiento se aprobaron con éxito:
-    - **Comprobación B:** El usuario de la API (`10002`) montando la ruta de la clave privada recibe estrictamente `EACCES` (permiso denegado por permisos Linux `0400`).
-    - **Comprobación C:** El usuario del firmante (`10001`) sí puede leer la clave (`LEIDA`).
-  - Únicamente se omitió la comprobación A (mantener encendido el contenedor continuo de la API) para evitar colisiones de puertos y saturación de paginación de memoria. El aislamiento entre procesos está formalmente verificado y documentado como límite en el mapa de evidencias.
+  - El cumplimiento es parcial debido a que la comprobación A del script de prueba (`infra/scripts/p15-api-isolation.sh`) falló por un error de invocación (se le pasó un nombre de contenedor erróneo en los parámetros de ejecución del runner), no por un fallo del mecanismo de seguridad ni por problemas de memoria RAM.
+  - Las dos comprobaciones deterministas del control de aislamiento se ejecutaron contra la imagen oficial `infra-api:latest` y resultaron completamente aprobadas con estado PASS:
+    - **Comprobación B (PASS):** El usuario de la API (`10002`) montando la ruta de la clave privada recibe estrictamente `EACCES` (permiso denegado bajo permisos Linux `0400`).
+    - **Comprobación C (PASS):** El usuario del firmante (`10001`) sí puede leer la clave (`LEIDA`).
+  - El aislamiento de procesos y privilegios de mínimos permisos entre API y firmante queda por tanto formalmente demostrado, documentándose el estado PARCIAL con total rigor y transparencia técnica.
 - **Evidencia enlazada:**
   - Reporte de ejecución de aislamiento P15 ([`docs/evidence/g4/regresion-g2/P15.json`](../evidence/g4/regresion-g2/P15.json)).
   - Salida de ejecución B/C en contenedor ([`docs/evidence/g4/regresion-g2/P15-aislamiento-bc.txt`](../evidence/g4/regresion-g2/P15-aislamiento-bc.txt)).
