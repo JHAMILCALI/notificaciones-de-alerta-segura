@@ -4,7 +4,6 @@
 **Documento:** Guion y Plan de Defensa (Hito GATE G4 · S4-41)  
 **Duración Total Estimada:** 15 minutos  
 **Orquestación:** ATLAS  
-**Revisión:** MOTO  
 **Fecha:** Noviembre de 2026  
 **Rama:** `JHAMILCALI/s4-ag-memoria`  
 **Referencias Clave:** Memoria Técnica ([`docs/memoria/memoria-borrador.md`](../memoria/memoria-borrador.md)), Mapa de Evidencia G4 ([`docs/evidence/g4/mapa-p01-p16.md`](../evidence/g4/mapa-p01-p16.md)), Modelo de Amenazas ([`docs/threat-model/README.md`](../threat-model/README.md)).
@@ -89,13 +88,13 @@
     ```bash
     node tests/performance/p12-benchmark.ts --out docs/evidence/g4/p12/resultado-s4-11.json
     ```
-    *En Google Chrome real (el entorno donde opera el ciudadano), la verificación individual requirió un percentil p95 de apenas **2,33 ms**, superando holgadamente la meta propuesta de ≤ 50 ms. El lote completo de 500 alertas se verificó en un p50 de **650,1 ms** y un máximo de **865,3 ms**, cumpliendo la exigente meta de ≤ 1 segundo.*
+    *En Google Chrome real (el entorno donde opera el ciudadano), la verificación individual requirió un percentil p95 de apenas **2,33 ms** (meta ≤ 50 ms). El lote de 500 alertas se verificó en un p50 de **650,1 ms** y un máximo de **865,3 ms**, **cumpliendo con poco margen** la meta de ≤ 1 segundo (el peor lote está entre 865 y 947 ms, entre un 5 % y un 14 % por debajo de 1 s, y el p50 oscila entre 650 y 807 ms según la corrida y la RAM libre).*
     *En Node.js el lote requirió 1 563 ms; esto no afecta al ciudadano pues Node opera solo en backend, y nuestro diagnóstico identificó que se debe a la importación repetitiva de claves JWK que puede optimizarse con memoización.*
   - ***Prueba P14 (Ventana de Revocación y Rollback):** Mediante la suite de laboratorio independiente:*
     ```bash
     node tests/security/g4-lab-resume.mjs
     ```
-    *Medimos el tiempo exacto desde que el laboratorio publica un manifiesto con clave revocada hasta que la PWA conectada deja de confiar en ella. En tres series independientes (S4-21, S4-22 y la revisión S4-23) la ventana observada fue de **unos 30 segundos** (peor caso: **30 098 ms**), gobernada estrictamente por el intervalo de refresco `REFRESCO_MS` de la web.*
+    *Medimos el tiempo exacto desde que el laboratorio publica un manifiesto con clave revocada hasta que la PWA conectada deja de confiar en ella. En tres series independientes (S4-21, S4-22 y la revisión S4-23) la ventana observada fue de **unos 30 segundos con la pestaña activa** (peor caso: **30 098 ms**), gobernada por el intervalo de refresco `REFRESCO_MS` de la web (se hace notar que `useCarga.ts` usa `setInterval` sin gestionar visibilidad y Chrome limita temporizadores en segundo plano).*
     *Asimismo, comprobamos que si un adversario intenta reinyectar un manifiesto v1 previo, la PWA bloquea el rollback con el error `MANIFEST_VERSION_TOO_LOW`, protegiendo la versión máxima recordada»*.
 
 ---
@@ -103,15 +102,15 @@
 ### Bloque 5: Conclusiones, Riesgos Residuales y Cierre
 - **Tiempo asignado:** 12:30 – 15:00 (2.5 minutos).
 - **Qué se muestra:**
-  - Tabla de cumplimiento de objetivos OE1 a OE6 y matriz T1–T11 (100% mitigado en amenazas de alto impacto).
+  - Tabla de cumplimiento de objetivos OE1 a OE6 y matriz T1–T11 (cubiertos, con los límites de la sección 8 de la memoria).
   - Diapositiva de riesgos residuales explicitados con rigor académico.
 - **Qué se dice:**
-  - *«En conclusión, AlertaSegura demuestra que la verificación criptográfica local en el navegador es una solución viable, eficiente y altamente escalable para la protección de alertas públicas.*
+  - *«En conclusión, AlertaSegura demuestra que la verificación criptográfica local en el navegador es una solución viable y eficiente para la protección de alertas públicas.*
   - *Cumplimos con rigor científico la política de explicitar todos los riesgos residuales y límites del diseño:*
     - *La ventana de revocación para clientes conectados es de ~30 s (P14).*
     - *La ventana de replay ante supresión de eventos por proxy es de 582 s medidos (dentro de los 600 s de frescura de P06b).*
     - *La detección de truncamiento en auditoría requiere indispensablemente la custodia externa de checkpoints (P08b).*
-  - *Agradecemos a nuestro coordinador ATLAS, a MOTO en la revisión técnica y quedamos a disposición de los señores miembros del tribunal para responder a sus preguntas»*.
+  - *Agradecemos a nuestro coordinador ATLAS y quedamos a disposición de los señores miembros del tribunal para responder a sus preguntas»*.
 
 ---
 
@@ -124,14 +123,14 @@
   - Si un proxy malicioso o una API comprometida modifica el manifiesto, altera una alerta o introduce datos falsos, la verificación local en Web Crypto falla de inmediato catalogándose como `MANIPULADA` o `NO COMPROBABLE`, sin importar qué cabeceras o códigos HTTP devuelva el servidor.
 - **Evidencia enlazada:**
   - Prueba P11 en 4 modos de ataque MitM ([`docs/evidence/g4/regresion-g3/proxy/`](../evidence/g4/regresion-g3/proxy/)).
-  - Decisión arquitectónica E-1 en memoria técnica ([`docs/memoria/memoria-borrador.md`](../memoria/memoria-borrador.md#4-arquitectura-del-sistema-y-límites-de-confianza)).
+  - Decisión arquitectónica E-1 en la documentación de arquitectura ([`docs/architecture/README.md`](../architecture/README.md)).
 
 ---
 
 ### Pregunta 2: En la prueba P12, el lote de 500 alertas tardó 1 563 ms en Node.js, superando la meta de 1 segundo de la propuesta (§10). ¿Por qué sostienen que la prueba cumple?
 - **Respuesta:**
   - La propuesta oficial establece metas de referencia locales para evaluar la viabilidad práctica de la solución en el dispositivo del ciudadano.
-  - En **Google Chrome real** (el entorno oficial donde el ciudadano ejecuta la PWA), la verificación de 500 alertas tardó un **p50 de 650,1 ms y un máximo de 865,3 ms**, cumpliendo holgadamente la meta de menos de 1 segundo. A nivel individual, tardó **2,33 ms** (p95), muy por debajo de los 50 ms exigidos.
+  - En **Google Chrome real** (el entorno oficial donde el ciudadano ejecuta la PWA), la verificación de 500 alertas tardó un **p50 de 650,1 ms y un máximo de 865,3 ms**, **cumpliendo con poco margen** la meta de menos de 1 segundo (el peor lote está entre 865 y 947 ms, entre un 5 % y un 14 % por debajo de 1 s, y el p50 oscila entre 650 y 807 ms según la corrida y la RAM libre). A nivel individual, tardó **2,33 ms** (p95), por debajo de los 50 ms exigidos.
   - La medición en Node.js se documentó con total transparencia diagnóstica: en Node dominan las llamadas a `importKey` y el cálculo repetitivo del digest `kid` para cada una de las 500 alertas. Dado que Node.js es el entorno de servidor y no el cliente de consulta ciudadana, el coordinador ATLAS ratificó que la meta se juzga en el navegador.
 - **Evidencia enlazada:**
   - Reporte de medición formal S4-11 ([`docs/evidence/g4/p12/s4-11.md`](../evidence/g4/p12/s4-11.md)).
@@ -141,7 +140,7 @@
 
 ### Pregunta 3: Si se compromete la clave privada de un emisor y un atacante firma una alerta falsa, ¿cuánto tiempo está desprotegido el ciudadano hasta que surte efecto la revocación (P14)?
 - **Respuesta:**
-  - En un **cliente conectado**, la demora máxima observada en tres series experimentales independientes es de **unos 30 segundos** (peor caso: **30 098 ms** en la serie de revisión S4-23). Esto coincide exactamente con el intervalo de sondeo periódico configurado en la PWA (`REFRESCO_MS = 30000`). En cuanto el navegador descarga el manifiesto vN+1 con la clave revocada, la alerta pasa instantáneamente a `NO CONFIABLE` y su texto se oculta.
+  - En un **cliente conectado**, la demora máxima observada en tres series experimentales independientes es de **unos 30 segundos con la pestaña activa** (peor caso: **30 098 ms** en la serie de revisión S4-23), asociada al intervalo de sondeo periódico de la PWA (`REFRESCO_MS = 30000`). Se recalca que `useCarga.ts` usa `setInterval` sin gestionar la visibilidad de página y Chrome limita temporizadores en segundo plano. En cuanto el navegador procesa el refresco y descarga el manifiesto vN+1 con la clave revocada, la alerta pasa a `NO CONFIABLE` y su texto se oculta.
   - En un **cliente desconectado**, la alerta podría ser aceptada hasta que expire el manifiesto previamente almacenado (24 horas en el laboratorio, configurable hasta 7 días).
   - Asimismo, si el atacante intentara presentar un manifiesto antiguo (v1) para hacer creer que la clave sigue vigente, la PWA rechaza el retroceso mediante control de versión monótona (`MANIFEST_VERSION_TOO_LOW` → NO COMPROBABLE).
 - **Evidencia enlazada:**
@@ -154,7 +153,7 @@
 - **Respuesta:**
   - AlertaSegura cuenta con un mecanismo de doble validación: eventos de cancelación y documento `ESTADO` firmado.
   - Si el proxy borra el evento `CANCELACION`, la PWA consulta el documento `ESTADO`. Como la autoridad emitió un estado `CANCELADA` firmado por el firmante institucional, la alerta se presenta como cancelada a pesar de la ausencia del evento.
-  - Si el atacante intenta además reinyectar un documento `ESTADO` antiguo donde la alerta figuraba como vigente, este ataque de repetición (*replay*) solo tiene éxito mientras dicho estado antiguo mantenga su frescura temporal (máximo 10 minutos / 600 segundos). En nuestras mediciones de P06b se comprobó que a los **582 segundos** el estado expiró y la alerta transicionó irreversiblemente a `NO COMPROBABLE`.
+  - Si el atacante intenta además reinyectar un documento `ESTADO` antiguo donde la alerta figuraba como vigente, este ataque de repetición (*replay*) mantiene la alerta VIGENTE **al menos 582 s**, hasta 599 s por diseño (con primera lectura NO COMPROBABLE a los 612 s tras vencer la frescura máxima de 600 s; medido en P06b). Al expirar, la alerta transiciona irreversiblemente a `NO COMPROBABLE`.
 - **Evidencia enlazada:**
   - Prueba de borrado de eventos ([`docs/evidence/g4/regresion-g3/proxy/resultado-borrar-eventos.json`](../evidence/g4/regresion-g3/proxy/resultado-borrar-eventos.json)).
   - Prueba de reproducción de estado antiguo ([`docs/evidence/g4/regresion-g3/proxy/resultado-estado-antiguo.json`](../evidence/g4/regresion-g3/proxy/resultado-estado-antiguo.json)).
@@ -174,11 +173,11 @@
 
 ### Pregunta 6: ¿Por qué en la prueba P15 de aislamiento de clave privada del firmante se reporta cumplimiento «parcial»?
 - **Respuesta:**
-  - El cumplimiento es parcial debido a que la comprobación A del script de prueba (`infra/scripts/p15-api-isolation.sh`) falló por un error de invocación (se le pasó un nombre de contenedor erróneo en los parámetros de ejecución del runner), no por un fallo del mecanismo de seguridad ni por problemas de memoria RAM.
+  - El cumplimiento es parcial debido a que la comprobación A del script (`infra/scripts/p15-api-isolation.sh`) falló porque el runner se invocó sin el contenedor de la API correcto (registrado en `P15.json` exactamente como `"container": "--pg-container"`, lo que provocó que `docker exec` fallara en A1 y A3 con `unknown flag: --pg-container`), no por un fallo del mecanismo de seguridad ni por problemas de memoria RAM.
   - Las dos comprobaciones deterministas del control de aislamiento se ejecutaron contra la imagen oficial `infra-api:latest` y resultaron completamente aprobadas con estado PASS:
     - **Comprobación B (PASS):** El usuario de la API (`10002`) montando la ruta de la clave privada recibe estrictamente `EACCES` (permiso denegado bajo permisos Linux `0400`).
     - **Comprobación C (PASS):** El usuario del firmante (`10001`) sí puede leer la clave (`LEIDA`).
-  - El aislamiento de procesos y privilegios de mínimos permisos entre API y firmante queda por tanto formalmente demostrado, documentándose el estado PARCIAL con total rigor y transparencia técnica.
+  - B y C lo demuestran; A (6/6 en la semana 3, G3) no se repitió en G4 por un error de invocación, documentándose el estado PARCIAL con total rigor y transparencia técnica.
 - **Evidencia enlazada:**
   - Reporte de ejecución de aislamiento P15 ([`docs/evidence/g4/regresion-g2/P15.json`](../evidence/g4/regresion-g2/P15.json)).
   - Salida de ejecución B/C en contenedor ([`docs/evidence/g4/regresion-g2/P15-aislamiento-bc.txt`](../evidence/g4/regresion-g2/P15-aislamiento-bc.txt)).
