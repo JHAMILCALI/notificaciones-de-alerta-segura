@@ -1,0 +1,17 @@
+=== AUDIT CHECKPOINT ===
+[audit:checkpoint] seq 241 anotado en C:\Users\ASUS_TUF\.alertasegura-lab\audit-checkpoints\alertasegura_g4.jsonl (1 checkpoint(s)).
+$ pnpm --filter @alertasegura/database audit:checkpoint
+$ tsx lab/audit-checkpoint.ts
+
+(exit 0)
+
+=== AUDIT VERIFY ===
+Base: alertasegura_g4 · checkpoints: C:\Users\ASUS_TUF\.alertasegura-lab\audit-checkpoints\alertasegura_g4.jsonl
+Cadena de auditoría: 241 fila(s) encadenada(s), 0 anterior(es) a la cadena.
+  Última fila: seq 241, mac 393543ed461061fb…
+  Checkpoints verificados: 1 de 1.
+RESULTADO: CADENA ÍNTEGRA.
+$ pnpm --filter @alertasegura/database audit:verify
+$ tsx lab/audit-verify.ts
+
+(exit 0)

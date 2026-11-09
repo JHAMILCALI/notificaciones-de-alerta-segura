@@ -1,0 +1,215 @@
+{
+  "id": "P01",
+  "title": "Login seguro, sesiones y roles",
+  "base": "http://127.0.0.1:3300/api/v1",
+  "startedAt": "2026-11-08T23:44:56.873Z",
+  "finishedAt": "2026-11-08T23:46:04.811Z",
+  "preparation": {
+    "users": [
+      "ADMIN del seed",
+      "AUDITOR del seed",
+      "emisores A y B dados de alta con `pnpm lab issuer:add` (D-1)"
+    ],
+    "note": "Las contraseñas no se registran; las cookies aparecen truncadas."
+  },
+  "steps": [
+    {
+      "step": "GET /auth/csrf entrega token",
+      "expected": "200",
+      "observed": "200",
+      "result": "OK",
+      "detail": {
+        "response": {
+          "csrfToken": "7_JgX8Sh3PkeXHYifR7SmCf1Iwa5i5o5.fPYe1fmbnP4E9w5e8iwmKui0iEXSyR25AjRhAeAClc8"
+        }
+      }
+    },
+    {
+      "step": "Login ADMIN con contraseña errónea",
+      "expected": "401 INVALID_CREDENTIALS",
+      "observed": "401 INVALID_CREDENTIALS",
+      "result": "OK",
+      "detail": {
+        "response": {
+          "statusCode": 401,
+          "code": "INVALID_CREDENTIALS",
+          "message": "Credenciales inválidas"
+        }
+      }
+    },
+    {
+      "step": "Login con cuenta inexistente (mismo mensaje)",
+      "expected": "401 INVALID_CREDENTIALS",
+      "observed": "401 INVALID_CREDENTIALS",
+      "result": "OK",
+      "detail": {
+        "response": {
+          "statusCode": 401,
+          "code": "INVALID_CREDENTIALS",
+          "message": "Credenciales inválidas"
+        }
+      }
+    },
+    {
+      "step": "Login ADMIN correcto",
+      "expected": "200",
+      "observed": "200",
+      "result": "OK",
+      "detail": {
+        "response": {
+          "user": {
+            "id": "abd115a6-2a24-4065-bbd1-2de2926f7ce6",
+            "email": "admin@alertasegura.local",
+            "displayName": "Administrador Local",
+            "role": "ADMIN",
+            "permissions": [
+              "users:read",
+              "audit:read"
+            ]
+          },
+          "csrfToken": "S2buW_hSFALOvDn4KxorRFzD2u-15FzW.oada0kmpMTeS5BlgF_2BMrulN4Q1soMmuKNAehmdftc"
+        }
+      }
+    },
+    {
+      "step": "Cookie de sesión HttpOnly + SameSite=Strict + Path=/",
+      "expected": "HttpOnly; SameSite=Strict; Path=/",
+      "observed": "as_session=<43 caracteres omitidos>; Max-Age=28800; Path=/; Expires=Mon, 09 Nov 2026 07:44:57 GMT; HttpOnly; SameSite=Strict",
+      "result": "OK"
+    },
+    {
+      "step": "La respuesta no expone passwordHash",
+      "expected": "sin passwordHash",
+      "observed": "ausente",
+      "result": "OK"
+    },
+    {
+      "step": "GET /auth/me: ADMIN con users:read y audit:read, sin publicar ni dar de alta emisores",
+      "expected": "200 ADMIN [users:read, audit:read]",
+      "observed": "200 ADMIN [users:read,audit:read]",
+      "result": "OK"
+    },
+    {
+      "step": "D-1: el ADMIN ya no da de alta emisores por la API (endpoint retirado)",
+      "expected": "404",
+      "observed": "404 NOT_FOUND",
+      "result": "OK",
+      "detail": {
+        "response": {
+          "statusCode": 404,
+          "code": "NOT_FOUND",
+          "message": "Recurso no encontrado"
+        }
+      }
+    },
+    {
+      "step": "Laboratorio da de alta al emisor A (pnpm lab issuer:add)",
+      "expected": "emisor creado",
+      "observed": "$ tsx lab/lab.ts issuer:add --email emisor-a-0d535e1a@example.test --name 'Emisor A G1'",
+      "result": "OK"
+    },
+    {
+      "step": "Laboratorio da de alta al emisor B (pnpm lab issuer:add)",
+      "expected": "emisor creado",
+      "observed": "$ tsx lab/lab.ts issuer:add --email emisor-b-180abc59@example.test --name 'Emisor B G1'",
+      "result": "OK"
+    },
+    {
+      "step": "Login AUDITOR correcto",
+      "expected": "200",
+      "observed": "200",
+      "result": "OK",
+      "detail": {
+        "response": {
+          "user": {
+            "id": "eb299839-be59-45d5-b3e8-24a460b26a48",
+            "email": "auditor@alertasegura.local",
+            "displayName": "Auditor de ejemplo",
+            "role": "AUDITOR",
+            "permissions": [
+              "audit:read"
+            ]
+          },
+          "csrfToken": "6Va1x7BQVwoVqhUppJHKRk7u_ppqm4e0.W8qESnnBNJU_CdXBMygmZWWNwbZM8S7-Yc_nDgkK2UE"
+        }
+      }
+    },
+    {
+      "step": "AUDITOR lee la auditoría",
+      "expected": "200 con entradas",
+      "observed": "200 5 entradas",
+      "result": "OK"
+    },
+    {
+      "step": "Alta de emisores auditada (ISSUER_PROVISIONED con actor lab-script)",
+      "expected": "ambos emisores registrados",
+      "observed": "registrado, registrado",
+      "result": "OK"
+    },
+    {
+      "step": "Login emisor A correcto",
+      "expected": "200",
+      "observed": "200",
+      "result": "OK",
+      "detail": {
+        "response": {
+          "user": {
+            "id": "88e22773-f3d4-450d-a69a-a7aa80733904",
+            "email": "emisor-a-0d535e1a@example.test",
+            "displayName": "Emisor A G1",
+            "role": "ISSUER",
+            "permissions": [
+              "drafts:create",
+              "drafts:read-own",
+              "alerts:publish",
+              "alerts:cancel"
+            ]
+          },
+          "csrfToken": "yMhGulFxiGsOUP16ChXWjokPBh3k0k1O.H8bngMiLV3rsfmiiSm6E5KevgnS_jNlfuX4EhRu7jEw"
+        }
+      }
+    },
+    {
+      "step": "Emisor A tiene rol ISSUER con alerts:publish y alerts:cancel",
+      "expected": "200 ISSUER",
+      "observed": "200 ISSUER [drafts:create,drafts:read-own,alerts:publish,alerts:cancel]",
+      "result": "OK"
+    },
+    {
+      "step": "Logout ADMIN",
+      "expected": "204",
+      "observed": "204",
+      "result": "OK",
+      "detail": {
+        "response": null
+      }
+    },
+    {
+      "step": "La cookie anterior al logout ya no vale",
+      "expected": "401 UNAUTHENTICATED",
+      "observed": "401 UNAUTHENTICATED",
+      "result": "OK",
+      "detail": {
+        "response": {
+          "statusCode": 401,
+          "code": "UNAUTHENTICATED",
+          "message": "Autenticación requerida"
+        }
+      }
+    },
+    {
+      "step": "Token de sesión inventado se rechaza",
+      "expected": "401 UNAUTHENTICATED",
+      "observed": "401 UNAUTHENTICATED",
+      "result": "OK",
+      "detail": {
+        "response": {
+          "statusCode": 401,
+          "code": "UNAUTHENTICATED",
+          "message": "Autenticación requerida"
+        }
+      }
+    }
+  ],
+  "status": "APROBADO"
+}

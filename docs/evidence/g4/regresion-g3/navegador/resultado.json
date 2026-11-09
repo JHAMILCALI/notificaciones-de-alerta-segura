@@ -1,0 +1,141 @@
+{
+  "at": "2026-11-08T23:52:33.924Z",
+  "browser": "Google Chrome 156.0.8078.80 (headless)",
+  "web": "http://localhost:5300",
+  "rootDir": "C:\\Users\\ASUS_TUF/.alertasegura-lab/root",
+  "steps": [
+    {
+      "id": "BASE",
+      "step": "La alerta publicada se verifica en el navegador y se ve VIGENTE con su texto",
+      "result": "OK",
+      "observed": "✔ Vigente Alerta naranja Granizada La Paz · El Alto · emitida 8 nov de 2026, 7:52 p. m. Alerta G3 P10 8fb97bbc: simulacro de laboratorio, no es una alerta real.",
+      "screenshot": "01-base-vigente.png"
+    },
+    {
+      "id": "BASE",
+      "step": "Listado a 360 px sin desbordamiento horizontal",
+      "result": "OK",
+      "observed": "0px",
+      "screenshot": "02-listado-movil-360.png"
+    },
+    {
+      "id": "BASE",
+      "step": "Detalle con evidencia: 7 comprobaciones con ✅ y sin desbordamiento a 360 px",
+      "result": "OK",
+      "observed": "7×✅; 0px",
+      "screenshot": "03-detalle-evidencia-movil.png"
+    },
+    {
+      "id": "P04",
+      "step": "Manifiesto v6 que revoca la clave del firmante → las alertas pasan a NO CONFIABLE",
+      "result": "OK",
+      "observed": "insignia «No confiable», ninguna «Vigente»",
+      "screenshot": "04-p04-no-confiable.png"
+    },
+    {
+      "id": "P04",
+      "step": "No se muestra el contenido de una alerta no confiable",
+      "result": "OK",
+      "observed": "sin texto de la alerta"
+    },
+    {
+      "id": "P04",
+      "step": "Evidencia: la firma era válida pero la clave de confianza falla (❌ «revocada»)",
+      "result": "OK",
+      "observed": "✅ Manifiesto de confianza : correcta Manifiesto v6 firmado por la raíz anclada, vigente hasta 2026-11-09T23:52:25Z ✅ Firma de la alerta : correcta Firma ECDSA P-256 válida sobre los bytes recibidos; h",
+      "screenshot": "05-p04-evidencia.png"
+    },
+    {
+      "id": "P04",
+      "step": "La versión máxima recordada es la del manifiesto verificado",
+      "result": "OK",
+      "observed": "as_manifest_version_max=6"
+    },
+    {
+      "id": "P05",
+      "step": "Antes de adelantar el reloj la alerta de 1 h está VIGENTE",
+      "result": "OK",
+      "observed": "✔ Vigente Alerta naranja Granizada La Paz · El Alto · emitida 8 nov de 2026, 7:5"
+    },
+    {
+      "id": "P05",
+      "step": "Reloj adelantado más allá de expira_en → VENCIDA",
+      "result": "OK",
+      "observed": "insignia «Vencida»",
+      "screenshot": "06-p05-vencida.png"
+    },
+    {
+      "id": "P05",
+      "step": "El panel de evidencia muestra la firma como válida (✅) y la vigencia como fallida (❌)",
+      "result": "OK",
+      "observed": "✅ Manifiesto de confianza : correcta Manifiesto v5 firmado por la raíz anclada, vigente hasta 2026-11-09T23:32:35Z ✅ Firma de la alerta : correcta Firma ECDSA P-256 válida sobre los bytes recibidos; hash, key_id y tipo_d",
+      "screenshot": "07-p05-evidencia.png"
+    },
+    {
+      "id": "P06",
+      "step": "Cancelar desde la UI (con confirmación) → el borrador publicado queda «Cancelada»",
+      "result": "OK",
+      "observed": "POST /alerts/:id/cancel aceptado",
+      "screenshot": "08-p06-cancelada-en-panel.png"
+    },
+    {
+      "id": "P06",
+      "step": "El detalle público verifica la cancelación: CANCELADA con historial",
+      "result": "OK",
+      "observed": "insignia «Cancelada» + «Cancelación aceptada»",
+      "screenshot": "09-p06-cancelada-detalle.png"
+    },
+    {
+      "id": "P06",
+      "step": "Evento falsificado (otra clave) → rechazado en el detalle con su motivo y la alerta sigue VIGENTE",
+      "result": "OK",
+      "observed": "motivo «su clave no es de confianza»; estado «Vigente»",
+      "screenshot": "10-p06-evento-falsificado.png"
+    },
+    {
+      "id": "P10",
+      "step": "El service worker guardó el shell y ninguna URL /api",
+      "result": "OK",
+      "observed": "9 URLs en caché: /index.html, /, /favicon.svg, /manifest.webmanifest, /icon-192.png…"
+    },
+    {
+      "id": "P10",
+      "step": "La última respuesta vista se guardó en as_last_alerts (solo sobres firmados)",
+      "result": "OK",
+      "observed": "14335 caracteres"
+    },
+    {
+      "id": "P10",
+      "step": "Sin red y con el ESTADO caducado la alerta ya vista pasa a NO COMPROBABLE",
+      "result": "OK",
+      "observed": "insignia «No comprobable»",
+      "screenshot": "11-p10-sin-red-no-comprobable.png"
+    },
+    {
+      "id": "P10",
+      "step": "La PWA avisa de que usa la última copia guardada",
+      "result": "OK",
+      "observed": "banner de conexión visible"
+    },
+    {
+      "id": "P10",
+      "step": "Recargada sin red, la PWA carga desde el service worker",
+      "result": "OK",
+      "observed": "shell servido sin conexión",
+      "screenshot": "12-p10-recarga-sin-red.png"
+    },
+    {
+      "id": "P10",
+      "step": "Tras recargar sin red sigue siendo NO COMPROBABLE (nunca VIGENTE sin ESTADO fresco)",
+      "result": "OK",
+      "observed": "insignia «No comprobable»"
+    },
+    {
+      "id": "G3",
+      "step": "Sin errores inesperados en la consola",
+      "result": "OK",
+      "observed": "15 errores esperados (red cortada / 401)"
+    }
+  ],
+  "status": "APROBADO"
+}

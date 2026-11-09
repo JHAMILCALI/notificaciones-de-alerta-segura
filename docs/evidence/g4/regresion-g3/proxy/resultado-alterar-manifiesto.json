@@ -1,0 +1,31 @@
+{
+  "at": "2026-11-08T23:54:44.335Z",
+  "mode": "alterar-manifiesto",
+  "proxy": "http://localhost:8543",
+  "direct": "http://localhost:5300",
+  "rootDir": "C:\\Users\\ASUS_TUF/.alertasegura-lab/root",
+  "steps": [
+    {
+      "step": "La raíz anclada del bundle no cambia: el JS servido por el proxy es idéntico al directo y contiene la raíz esperada",
+      "result": "OK",
+      "observed": "sha256 041aed6ebc4b56c8… (igual al directo); contiene x/y de la raíz: true"
+    },
+    {
+      "step": "P11 alterar-manifiesto → NO COMPROBABLE y no se afirma nada de la alerta",
+      "result": "OK",
+      "observed": "No comprobable; manifiesto ❌",
+      "screenshot": "alterar-manifiesto-01-detalle.png"
+    },
+    {
+      "step": "Un manifiesto alterado no sube la versión máxima recordada",
+      "result": "OK",
+      "observed": "as_manifest_version_max=null"
+    },
+    {
+      "step": "Sin errores inesperados en la consola",
+      "result": "OK",
+      "observed": "2 errores esperados"
+    }
+  ],
+  "status": "APROBADO"
+}
