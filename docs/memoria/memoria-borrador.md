@@ -207,6 +207,13 @@ La tabla consolidada integra los resultados históricos alcanzados durante las t
 | **P15** | Aislamiento de clave privada del firmante: usuario API (10002) no puede leer clave de firma (10001, modo 0400). | [`docs/evidence/g4/regresion-g2/P15.json`](../evidence/g4/regresion-g2/P15.json) y [`P15-aislamiento-bc.txt`](../evidence/g4/regresion-g2/P15-aislamiento-bc.txt) | Aprobado en G2 en Docker (6/6 checks, [`g2/P15.json`](../evidence/semana2-cumplimiento.md)) | Comprobación B (usuario API 10002 montando clave recibe `EACCES`) y C (firmante 10001 lee `LEIDA`) aprobadas con éxito (PASS) sobre imagen `infra-api:latest`. La comprobación A falló por un error de invocación de script (se pasó el contenedor equivocado), no por omisión de RAM. | **PARCIAL** (Límite justificado) |
 | **P16** | Rechazo de tipos cruzados sobre documentos reales: firma de EVENTO en ALERTA, ESTADO en EVENTO y transposición. | [`docs/evidence/g4/regresion-g2/P16.json`](../evidence/g4/regresion-g2/P16.json) | Aprobado en G2 (6/6 checks, [`g2/P16.json`](../evidence/semana2-cumplimiento.md)) | 6/6 checks superados. Discriminador `tipo_doc` previene confusión criptográfica, generando `TIPO_DOC_MISMATCH` y `SIGNATURE_INVALID`. | **APROBADO** |
 
+### 6.1. Resumen Cuantitativo Consolidado de la Regresión (GATE G4)
+- **Total de pruebas / variantes evaluadas:** 21
+- **APROBADO:** 20 (P01, P02a, P02b, P02c, P03, P04, P05, P06 backend, P06 PWA, P06b, P07, P08, P08b, P09, P10, P11, P12 en Chrome, P13, P14, P16)
+- **PARCIAL:** 1 (P15: Comprobaciones B y C en PASS según `P15-aislamiento-bc.txt`; comprobación A falló por error de invocación en `P15.json`)
+- **FALLA:** 0
+- **Estado Global de Regresión:** SATISFACTORIO CON PENDIENTES (documentado conforme al mapa oficial de trazabilidad [`docs/evidence/g4/mapa-p01-p16.md`](../evidence/g4/mapa-p01-p16.md); veredicto final reservado a ATLAS).
+
 ---
 
 ## 7. Respuesta a la Pregunta Central de la Propuesta
