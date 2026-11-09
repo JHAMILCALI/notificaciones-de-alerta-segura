@@ -8,6 +8,7 @@ import {
 import { SessionPurgeService } from '../src/modules/auth/session-purge.service';
 import {
   API,
+  auditRows,
   createTestApp,
   createUser,
   loggedInBrowser,
@@ -199,5 +200,57 @@ describe('S2-45: API detrás de la PWA con TLS de laboratorio (WEB_ORIGIN https,
       .set('Origin', HTTPS_ORIGIN)
       .expect(201);
     AlertaResponseSchema.parse(published.body);
+  });
+});
+
+describe('S4-42: demo pública por ngrok (origen https del túnel, COOKIE_SECURE=true, TRUST_PROXY=1)', () => {
+  // Dominio de ejemplo: ngrok termina el TLS y reenvía por HTTP con X-Forwarded-*.
+  const PUBLIC_ORIGIN = 'https://demo.ngrok.example';
+  const CLIENT_IP = '198.51.100.7';
+  let t: TestApp;
+  beforeAll(async () => {
+    t = await createTestApp({
+      cookieSecure: true,
+      trustProxy: 1,
+      webOrigin: PUBLIC_ORIGIN,
+      rateLimits: { loginIp: { limit: 2, windowSeconds: 60 } },
+    });
+  });
+  afterAll(async () => {
+    await t.close();
+  });
+
+  it('el login funciona con cookies __Host- Secure y la IP auditada y limitada es la de X-Forwarded-For', async () => {
+    const user = await createUser(t.prisma, Role.ISSUER);
+    const agent = t.browser();
+    const viaTunnel = (req: import('supertest').Test) =>
+      req
+        .set('X-Forwarded-For', CLIENT_IP)
+        .set('X-Forwarded-Proto', 'https')
+        .set('X-Forwarded-Host', 'demo.ngrok.example')
+        .set('Origin', PUBLIC_ORIGIN);
+
+    const pre = await viaTunnel(agent.get(`${API}/auth/csrf`)).expect(200);
+    const token = (pre.body as { csrfToken: string }).csrfToken;
+    const login = (password: string) =>
+      viaTunnel(agent.post(`${API}/auth/login`))
+        .set('Cookie', `__Host-as_csrf=${token}`)
+        .set(CSRF_HEADER, token)
+        .send({ email: user.email, password });
+
+    const ok = await login(user.password).expect(200);
+    const cookies = ok.headers['set-cookie'] as unknown as string[];
+    expect(cookies.find((c) => c.startsWith('__Host-as_session='))).toMatch(
+      /;\s*Secure/i,
+    );
+    const [audit] = await auditRows(t.prisma, {
+      action: 'AUTH_LOGIN_SUCCEEDED',
+      actorId: user.id,
+    });
+    expect(audit?.ip).toBe(CLIENT_IP);
+
+    // El cupo por IP (2) cuenta la IP reenviada: el login correcto y un fallo lo agotan, el siguiente se limita.
+    await login('mala-contraseña-1').expect(401);
+    await login('mala-contraseña-2').expect(429);
   });
 });

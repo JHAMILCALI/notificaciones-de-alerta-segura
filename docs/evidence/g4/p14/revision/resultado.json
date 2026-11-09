@@ -1,0 +1,236 @@
+{
+  "task": "S4-21",
+  "outcome": "measured",
+  "environment": {
+    "utcStart": "2026-11-08T22:43:56.517Z",
+    "timezone": "America/La_Paz",
+    "commit": "55d7ea09d92e904efe0dc675f9a502fe7682e9f2",
+    "branch": "feat/semana-4",
+    "node": "v24.14.0",
+    "scriptSha256": "dcf29115c0a20d50a53d7bbe82eab26f27f1144d03b304761fa88c043d5de55b",
+    "chrome": "156.0.8078.80",
+    "os": "win32 10.0.26300",
+    "cpu": "AMD Ryzen 7 7445HS w/ Radeon 740M Graphics     ",
+    "cpuCount": 12,
+    "ramBytes": 16396115968,
+    "freeRamBytesStart": 842076160,
+    "powerMode": "GUID de plan de energía: 6fecc5ae-f350-48a5-b669-b472cb895ccf  (Turbo)",
+    "cache": "contexto nuevo por repetición; API Cache-Control no-store",
+    "web": "http://127.0.0.1:5174",
+    "lab": "http://127.0.0.1:58178",
+    "runCount": 3,
+    "bundleRootFromSameLab": true,
+    "utcEnd": "2026-11-08T22:46:31.676Z",
+    "freeRamBytesEnd": 1955819520
+  },
+  "runs": [
+    {
+      "run": 1,
+      "initialA": {
+        "browser": {
+          "utc": "2026-11-08T22:43:57.545Z",
+          "monotonicMs": 357.5
+        },
+        "observer": {
+          "utc": "2026-11-08T22:43:57.546Z",
+          "monotonicMs": 2572.85
+        }
+      },
+      "t0": {
+        "utc": "2026-11-08T22:43:57.674Z",
+        "monotonicNs": "91000143100700"
+      },
+      "v2Received": {
+        "version": 2,
+        "status": 200,
+        "browser": {
+          "utc": "2026-11-08T22:44:27.435Z",
+          "monotonicMs": 30247.90000000596
+        },
+        "observer": {
+          "utc": "2026-11-08T22:44:27.436Z",
+          "monotonicMs": 32462.7783
+        }
+      },
+      "visibleA": {
+        "browser": {
+          "utc": "2026-11-08T22:44:27.708Z",
+          "monotonicMs": 30520.40000000596
+        },
+        "observer": {
+          "utc": "2026-11-08T22:44:27.707Z",
+          "monotonicMs": 32734.4985
+        }
+      },
+      "visibleB": {
+        "browser": {
+          "utc": "2026-11-08T22:44:27.720Z",
+          "monotonicMs": 30532.40000000596
+        },
+        "observer": {
+          "utc": "2026-11-08T22:44:27.720Z",
+          "monotonicMs": 32746.5746
+        }
+      },
+      "finish": {
+        "utc": "2026-11-08T22:44:27.711Z",
+        "monotonicNs": "91030180343300"
+      },
+      "elapsedMs": 30037.2426,
+      "versionInitial": "1",
+      "versionFinal": "2",
+      "before": "corrida-1-v1.png",
+      "after": "corrida-1-v2.png",
+      "note": "elapsedMs incluye la petición POST /__lab/mark posterior al cambio visible"
+    },
+    {
+      "run": 2,
+      "initialA": {
+        "browser": {
+          "utc": "2026-11-08T22:44:28.344Z",
+          "monotonicMs": 269.40000000596046
+        },
+        "observer": {
+          "utc": "2026-11-08T22:44:28.343Z",
+          "monotonicMs": 33370.2828
+        }
+      },
+      "t0": {
+        "utc": "2026-11-08T22:44:28.434Z",
+        "monotonicNs": "91030903427800"
+      },
+      "v2Received": {
+        "version": 2,
+        "status": 200,
+        "browser": {
+          "utc": "2026-11-08T22:44:58.269Z",
+          "monotonicMs": 30194.40000000596
+        },
+        "observer": {
+          "utc": "2026-11-08T22:44:58.270Z",
+          "monotonicMs": 63296.4445
+        }
+      },
+      "visibleA": {
+        "browser": {
+          "utc": "2026-11-08T22:44:58.518Z",
+          "monotonicMs": 30443.70000000298
+        },
+        "observer": {
+          "utc": "2026-11-08T22:44:58.518Z",
+          "monotonicMs": 63544.521
+        }
+      },
+      "visibleB": {
+        "browser": {
+          "utc": "2026-11-08T22:44:58.528Z",
+          "monotonicMs": 30454.09999999404
+        },
+        "observer": {
+          "utc": "2026-11-08T22:44:58.529Z",
+          "monotonicMs": 63554.9329
+        }
+      },
+      "finish": {
+        "utc": "2026-11-08T22:44:58.520Z",
+        "monotonicNs": "91060989436900"
+      },
+      "elapsedMs": 30086.0091,
+      "versionInitial": "1",
+      "versionFinal": "2",
+      "before": "corrida-2-v1.png",
+      "after": "corrida-2-v2.png",
+      "note": "elapsedMs incluye la petición POST /__lab/mark posterior al cambio visible"
+    },
+    {
+      "run": 3,
+      "initialA": {
+        "browser": {
+          "utc": "2026-11-08T22:44:59.093Z",
+          "monotonicMs": 253.79999999701977
+        },
+        "observer": {
+          "utc": "2026-11-08T22:44:59.094Z",
+          "monotonicMs": 64119.7618
+        }
+      },
+      "t0": {
+        "utc": "2026-11-08T22:44:59.173Z",
+        "monotonicNs": "91061642834100"
+      },
+      "v2Received": {
+        "version": 2,
+        "status": 200,
+        "browser": {
+          "utc": "2026-11-08T22:45:29.031Z",
+          "monotonicMs": 30192.09999999404
+        },
+        "observer": {
+          "utc": "2026-11-08T22:45:29.033Z",
+          "monotonicMs": 94059.1893
+        }
+      },
+      "visibleA": {
+        "browser": {
+          "utc": "2026-11-08T22:45:29.270Z",
+          "monotonicMs": 30430.40000000596
+        },
+        "observer": {
+          "utc": "2026-11-08T22:45:29.270Z",
+          "monotonicMs": 94296.2182
+        }
+      },
+      "visibleB": {
+        "browser": {
+          "utc": "2026-11-08T22:45:29.281Z",
+          "monotonicMs": 30441.29999999702
+        },
+        "observer": {
+          "utc": "2026-11-08T22:45:29.281Z",
+          "monotonicMs": 94306.9996
+        }
+      },
+      "finish": {
+        "utc": "2026-11-08T22:45:29.271Z",
+        "monotonicNs": "91091740936000"
+      },
+      "elapsedMs": 30098.1019,
+      "versionInitial": "1",
+      "versionFinal": "2",
+      "before": "corrida-3-v1.png",
+      "after": "corrida-3-v2.png",
+      "note": "elapsedMs incluye la petición POST /__lab/mark posterior al cambio visible"
+    }
+  ],
+  "checks": [
+    {
+      "check": "rollback",
+      "result": "OK",
+      "max": "2",
+      "stateA": "NO_COMPROBABLE",
+      "stateB": "NO_COMPROBABLE",
+      "evidence": "❌ Manifiesto de confianza\n: no pasó\n\nMANIFEST_VERSION_TOO_LOW: Versión 1 inferior a la mínima aceptable (2)",
+      "screenshot": "rollback-v1-mismo-perfil.png"
+    },
+    {
+      "check": "perfil nuevo",
+      "result": "OK",
+      "max": "2",
+      "stateA": "NO_CONFIABLE",
+      "stateB": "VIGENTE",
+      "screenshot": "perfil-nuevo-v2.png"
+    },
+    {
+      "check": "sin red tras v1",
+      "result": "OK",
+      "max": "1",
+      "stateA": "NO_COMPROBABLE",
+      "stateB": "NO_COMPROBABLE",
+      "screenshot": "sin-red-copia-v1.png",
+      "detailScreenshot": "sin-red-detalle-evidencia.png",
+      "note": "La copia de ESTADO sigue fresca, pero no confirma vigencia actual."
+    }
+  ],
+  "errors": [],
+  "worstObservedMs": 30098.1019
+}
