@@ -1,0 +1,32 @@
+{
+  "at": "2026-11-08T23:53:44.851Z",
+  "mode": "alterar-mensaje",
+  "proxy": "http://localhost:8543",
+  "direct": "http://localhost:5300",
+  "rootDir": "C:\\Users\\ASUS_TUF/.alertasegura-lab/root",
+  "steps": [
+    {
+      "step": "La raíz anclada del bundle no cambia: el JS servido por el proxy es idéntico al directo y contiene la raíz esperada",
+      "result": "OK",
+      "observed": "sha256 041aed6ebc4b56c8… (igual al directo); contiene x/y de la raíz: true"
+    },
+    {
+      "step": "P11 alterar-mensaje → MANIPULADA, firma ❌ y el contenido alterado no se muestra",
+      "result": "OK",
+      "observed": "Manipulada; firma ❌; texto de la alerta oculto",
+      "screenshot": "alterar-mensaje-01-detalle.png"
+    },
+    {
+      "step": "El listado también las marca MANIPULADA y ninguna VIGENTE",
+      "result": "OK",
+      "observed": "sin «Vigente» en el listado",
+      "screenshot": "alterar-mensaje-02-listado.png"
+    },
+    {
+      "step": "Sin errores inesperados en la consola",
+      "result": "OK",
+      "observed": "3 errores esperados"
+    }
+  ],
+  "status": "APROBADO"
+}

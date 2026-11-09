@@ -1,0 +1,31 @@
+P15 — aislamiento de la clave privada del firmante respecto de la API
+fecha=2026-11-08T23:49:03Z imagen=infra-api:latest contenedor=--pg-container
+
+FAIL  A1. el contenedor api no corre como 10002 (uid=)
+PASS  A2. el contenedor api no monta ninguna ruta de secretos (montajes: )
+FAIL  A3. la lectura desde api devolvió '' en lugar de ENOENT
+      (clave de prueba efímera en un volumen: dueño:grupo y modo = 10001:10001 400)
+PASS  B.  con la clave montada (10001:10001, 0400), api (10002 + grupo 10001) → EACCES
+PASS  C.  control: el usuario 10001 (firmante) sí la lee → LEIDA
+
+RESULTADO: P15 (lado API) FALLA.
+unknown flag: --pg-container
+
+Usage:  docker exec [OPTIONS] CONTAINER COMMAND [ARG...]
+
+Run 'docker exec --help' for more information
+unknown flag: --pg-container
+
+Usage:  docker exec [OPTIONS] CONTAINER COMMAND [ARG...]
+
+Run 'docker exec --help' for more information
+unknown flag: --pg-container
+
+Usage:  docker inspect [OPTIONS] NAME|ID [NAME|ID...]
+
+Run 'docker inspect --help' for more information
+unknown flag: --pg-container
+
+Usage:  docker exec [OPTIONS] CONTAINER COMMAND [ARG...]
+
+Run 'docker exec --help' for more information

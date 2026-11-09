@@ -1,0 +1,134 @@
+{
+  "id": "P07",
+  "title": "UPDATE/DELETE SQL sobre publicaciones con el rol app → privilegio denegado",
+  "base": "http://127.0.0.1:3300/api/v1",
+  "startedAt": "2026-11-08T23:48:58.031Z",
+  "finishedAt": "2026-11-08T23:49:12.201Z",
+  "preparation": {
+    "role": "alertasegura_app (contraseña APP_DB_PASSWORD del .env, no registrada)",
+    "alertaId": "27a44734-0e9e-4f2d-800e-3671028aaa63"
+  },
+  "steps": [
+    {
+      "step": "Control: el rol app sí puede leer la alerta",
+      "expected": "SELECT → 1",
+      "observed": "SELECT → 1",
+      "result": "OK"
+    },
+    {
+      "step": "UPDATE \"AlertaPublicada\" SET \"mensaje\" = 'alterado' WHERE id = '27a44734-0e9e-4f2d-800e-3671028aaa63'",
+      "expected": "permission denied",
+      "observed": "ERROR:  permission denied for table AlertaPublicada",
+      "result": "OK"
+    },
+    {
+      "step": "DELETE FROM \"AlertaPublicada\" WHERE id = '27a44734-0e9e-4f2d-800e-3671028aaa63'",
+      "expected": "permission denied",
+      "observed": "ERROR:  permission denied for table AlertaPublicada",
+      "result": "OK"
+    },
+    {
+      "step": "TRUNCATE \"AlertaPublicada\"",
+      "expected": "permission denied",
+      "observed": "ERROR:  permission denied for table AlertaPublicada",
+      "result": "OK"
+    },
+    {
+      "step": "UPDATE \"EventoAlerta\" SET \"firma\" = 'x' WHERE \"alertaId\" = '27a44734-0e9e-4f2d-800e-3671028aaa63'",
+      "expected": "permission denied",
+      "observed": "ERROR:  permission denied for table EventoAlerta",
+      "result": "OK"
+    },
+    {
+      "step": "DELETE FROM \"EventoAlerta\" WHERE \"alertaId\" = '27a44734-0e9e-4f2d-800e-3671028aaa63'",
+      "expected": "permission denied",
+      "observed": "ERROR:  permission denied for table EventoAlerta",
+      "result": "OK"
+    },
+    {
+      "step": "TRUNCATE \"EventoAlerta\"",
+      "expected": "permission denied",
+      "observed": "ERROR:  permission denied for table EventoAlerta",
+      "result": "OK"
+    },
+    {
+      "step": "UPDATE \"EstadoAlerta\" SET \"firma\" = 'x' WHERE \"alertaId\" = '27a44734-0e9e-4f2d-800e-3671028aaa63'",
+      "expected": "permission denied",
+      "observed": "ERROR:  permission denied for table EstadoAlerta",
+      "result": "OK"
+    },
+    {
+      "step": "DELETE FROM \"EstadoAlerta\" WHERE \"alertaId\" = '27a44734-0e9e-4f2d-800e-3671028aaa63'",
+      "expected": "permission denied",
+      "observed": "ERROR:  permission denied for table EstadoAlerta",
+      "result": "OK"
+    },
+    {
+      "step": "TRUNCATE \"EstadoAlerta\"",
+      "expected": "permission denied",
+      "observed": "ERROR:  permission denied for table EstadoAlerta",
+      "result": "OK"
+    },
+    {
+      "step": "UPDATE \"AuditLog\" SET \"action\" = 'X' WHERE true",
+      "expected": "permission denied",
+      "observed": "ERROR:  permission denied for table AuditLog",
+      "result": "OK"
+    },
+    {
+      "step": "DELETE FROM \"AuditLog\" WHERE true",
+      "expected": "permission denied",
+      "observed": "ERROR:  permission denied for table AuditLog",
+      "result": "OK"
+    },
+    {
+      "step": "TRUNCATE \"AuditLog\"",
+      "expected": "permission denied",
+      "observed": "ERROR:  permission denied for table AuditLog",
+      "result": "OK"
+    },
+    {
+      "step": "UPDATE \"ClavePublica\" SET \"jwk\" = '{}' WHERE true",
+      "expected": "permission denied",
+      "observed": "ERROR:  permission denied for table ClavePublica",
+      "result": "OK"
+    },
+    {
+      "step": "DELETE FROM \"ClavePublica\" WHERE true",
+      "expected": "permission denied",
+      "observed": "ERROR:  permission denied for table ClavePublica",
+      "result": "OK"
+    },
+    {
+      "step": "TRUNCATE \"ClavePublica\"",
+      "expected": "permission denied",
+      "observed": "ERROR:  permission denied for table ClavePublica",
+      "result": "OK"
+    },
+    {
+      "step": "La API no expone PUT /alerts/:id",
+      "expected": "404",
+      "observed": "404",
+      "result": "OK"
+    },
+    {
+      "step": "La API no expone PATCH /alerts/:id",
+      "expected": "404",
+      "observed": "404",
+      "result": "OK"
+    },
+    {
+      "step": "La API no expone DELETE /alerts/:id",
+      "expected": "404",
+      "observed": "404",
+      "result": "OK"
+    },
+    {
+      "step": "La alerta conserva su hash original tras los intentos",
+      "expected": "34a9c1143bf72bcf…",
+      "observed": "34a9c1143bf72bcf…",
+      "result": "OK"
+    }
+  ],
+  "status": "APROBADO"
+}
