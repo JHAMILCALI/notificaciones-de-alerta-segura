@@ -7,6 +7,7 @@
   "tasks": [
     {
       "id": "S4-00",
+      "status": "aprobada",
       "title": "Criterio oficial y protocolo G4",
       "owner": "codex_coordinador",
       "priority": "ALTA",
@@ -17,6 +18,7 @@
     },
     {
       "id": "S4-01",
+      "status": "aprobada",
       "title": "Preparar rama y entornos aislados",
       "owner": "codex_coordinador",
       "priority": "ALTA",
@@ -27,6 +29,7 @@
     },
     {
       "id": "S4-10",
+      "status": "aprobada",
       "title": "Preparar 500 verificaciones firmadas",
       "owner": "antigravity_preparacion",
       "priority": "ALTA",
@@ -37,6 +40,7 @@
     },
     {
       "id": "S4-11",
+      "status": "aprobada",
       "title": "Medir P12 individual y lote de 500",
       "owner": "codex_rendimiento",
       "priority": "ALTA",
@@ -47,6 +51,7 @@
     },
     {
       "id": "S4-20",
+      "status": "aprobada",
       "title": "Laboratorio de revocación y rotación P14",
       "owner": "codex_confianza",
       "priority": "ALTA",
@@ -57,6 +62,7 @@
     },
     {
       "id": "S4-21",
+      "status": "aprobada",
       "title": "Medir P14 en la PWA",
       "owner": "codex_navegador",
       "priority": "ALTA",
@@ -67,6 +73,7 @@
     },
     {
       "id": "S4-22",
+      "status": "aprobada",
       "title": "Corregir refresco del manifiesto si P14 falla",
       "owner": "codex_navegador",
       "priority": "ALTA",
@@ -78,6 +85,7 @@
     },
     {
       "id": "S4-23",
+      "status": "aprobada",
       "title": "Repetición independiente de P14",
       "owner": "codex_coordinador",
       "priority": "ALTA",
@@ -89,6 +97,7 @@
     },
     {
       "id": "S4-30",
+      "status": "aprobada",
       "title": "Preparar regresión G1 a G3",
       "owner": "antigravity_evidencia",
       "priority": "ALTA",
@@ -99,6 +108,7 @@
     },
     {
       "id": "S4-31",
+      "status": "aprobada",
       "title": "Ejecutar regresión y mapa P01 a P16",
       "owner": "antigravity_evidencia",
       "priority": "ALTA",
@@ -109,6 +119,7 @@
     },
     {
       "id": "S4-32",
+      "status": "aprobada",
       "title": "Borrador de memoria y matriz final",
       "owner": "antigravity_evidencia",
       "priority": "ALTA",
@@ -119,6 +130,7 @@
     },
     {
       "id": "S4-40",
+      "status": "aprobada",
       "title": "Integrar y decidir GATE G4",
       "owner": "codex_coordinador",
       "priority": "ALTA",
@@ -129,6 +141,7 @@
     },
     {
       "id": "S4-41",
+      "status": "aprobada",
       "title": "Guion y recorrido de defensa",
       "owner": "antigravity_evidencia",
       "priority": "MEDIA",
@@ -139,6 +152,7 @@
     },
     {
       "id": "S4-42",
+      "status": "aprobada",
       "title": "Preparar demo HTTPS con ngrok",
       "owner": "antigravity_evidencia",
       "priority": "MEDIA",
