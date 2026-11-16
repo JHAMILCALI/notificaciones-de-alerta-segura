@@ -171,13 +171,13 @@
 
 ---
 
-### Pregunta 6: ¿Por qué en la prueba P15 de aislamiento de clave privada del firmante se reporta cumplimiento «parcial»?
+### Pregunta 6: ¿Por qué P15 figuró como «parcial» en la corrida G4 y ahora está aprobada?
 - **Respuesta:**
-  - El cumplimiento es parcial debido a que la comprobación A del script (`infra/scripts/p15-api-isolation.sh`) falló porque el runner se invocó sin el contenedor de la API correcto (registrado en `P15.json` exactamente como `"container": "--pg-container"`, lo que provocó que `docker exec` fallara en A1 y A3 con `unknown flag: --pg-container`), no por un fallo del mecanismo de seguridad ni por problemas de memoria RAM.
+  - Figuró parcial porque la comprobación A del script (`infra/scripts/p15-api-isolation.sh`) falló porque el runner se invocó sin el contenedor de la API correcto (registrado en `P15.json` exactamente como `"container": "--pg-container"`, lo que provocó que `docker exec` fallara en A1 y A3 con `unknown flag: --pg-container`), no por un fallo del mecanismo de seguridad ni por problemas de memoria RAM.
   - Las dos comprobaciones deterministas del control de aislamiento se ejecutaron contra la imagen oficial `infra-api:latest` y resultaron completamente aprobadas con estado PASS:
     - **Comprobación B (PASS):** El usuario de la API (`10002`) montando la ruta de la clave privada recibe estrictamente `EACCES` (permiso denegado bajo permisos Linux `0400`).
     - **Comprobación C (PASS):** El usuario del firmante (`10001`) sí puede leer la clave (`LEIDA`).
-  - B y C lo demuestran; A (6/6 en la semana 3, G3) no se repitió en G4 por un error de invocación, documentándose el estado PARCIAL con total rigor y transparencia técnica.
+  - La comprobación A se repitió el 2026-11-15 con el contenedor correcto (`bash infra/scripts/p15-api-isolation.sh infra-api-1`): A1 (UID 10002), A2 (sin ruta de secretos), A3 (`ENOENT`), B y C dieron PASS, exit 0 (`docs/evidence/g4/regresion-g2/P15-repeticion-A.txt`). P15 queda aprobada; `P15.json` se conserva como corrida fallida por invocación.
 - **Evidencia enlazada:**
   - Reporte de ejecución de aislamiento P15 ([`docs/evidence/g4/regresion-g2/P15.json`](../evidence/g4/regresion-g2/P15.json)).
   - Salida de ejecución B/C en contenedor ([`docs/evidence/g4/regresion-g2/P15-aislamiento-bc.txt`](../evidence/g4/regresion-g2/P15-aislamiento-bc.txt)).
