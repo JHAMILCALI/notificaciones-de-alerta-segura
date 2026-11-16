@@ -32,3 +32,13 @@ export const ProvisionIssuerResponseSchema = z.object({ user: UserSummarySchema 
 /** GET /admin/users → 200 */
 export const UserListResponseSchema = z.object({ users: z.array(UserSummarySchema) });
 export type UserListResponse = z.infer<typeof UserListResponseSchema>;
+
+export const UserIdParamSchema = z.object({ userId: z.uuid() });
+
+/** PATCH /admin/users/:userId/status (users:manage). DISABLED bloquea el login y las sesiones abiertas al instante. */
+export const UpdateUserStatusRequestSchema = z.strictObject({ status: UserStatusSchema });
+export type UpdateUserStatusRequest = z.infer<typeof UpdateUserStatusRequestSchema>;
+
+/** PATCH /admin/users/:userId/status → 200 */
+export const UpdateUserStatusResponseSchema = z.object({ user: UserSummarySchema });
+export type UpdateUserStatusResponse = z.infer<typeof UpdateUserStatusResponseSchema>;

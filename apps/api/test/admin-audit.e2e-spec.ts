@@ -229,18 +229,19 @@ describe('D-1: los emisores se dan de alta solo con el comando de laboratorio', 
     });
   });
 
-  it('GET /admin/users: ADMIN lista sin passwordHash; AUDITOR e ISSUER → 403', async () => {
-    const admin = await createUser(t.prisma, Role.ADMIN);
-    const { agent } = await loggedInBrowser(t, admin);
-    const res = await agent.get(`${API}/admin/users`).expect(200);
-    const { users } = UserListResponseSchema.parse(res.body);
-    expect(users.some((u) => u.id === admin.id)).toBe(true);
-    expect(JSON.stringify(res.body)).not.toMatch(/passwordHash|argon2/i);
-    for (const role of [Role.AUDITOR, Role.ISSUER] as const) {
-      const u = await createUser(t.prisma, role);
-      const b = await loggedInBrowser(t, u);
-      await b.agent.get(`${API}/admin/users`).expect(403);
+  // El AUDITOR pasó a tener users:read (api-contract-roles.md); el ISSUER sigue sin él.
+  it('GET /admin/users: ADMIN y AUDITOR listan sin passwordHash; ISSUER → 403', async () => {
+    for (const role of [Role.ADMIN, Role.AUDITOR] as const) {
+      const reader = await createUser(t.prisma, role);
+      const { agent } = await loggedInBrowser(t, reader);
+      const res = await agent.get(`${API}/admin/users`).expect(200);
+      const { users } = UserListResponseSchema.parse(res.body);
+      expect(users.some((u) => u.id === reader.id)).toBe(true);
+      expect(JSON.stringify(res.body)).not.toMatch(/passwordHash|argon2/i);
     }
+    const issuer = await createUser(t.prisma, Role.ISSUER);
+    const b = await loggedInBrowser(t, issuer);
+    await b.agent.get(`${API}/admin/users`).expect(403);
   });
 });
 

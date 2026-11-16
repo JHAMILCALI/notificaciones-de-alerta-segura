@@ -52,6 +52,11 @@ export function DashboardPage() {
               <Link to="/admin/borradores">Borradores</Link>
             </li>
           )}
+          {can('drafts:read-all') && (
+            <li>
+              <Link to="/admin/borradores-todos">Borradores de todos (solo lectura)</Link>
+            </li>
+          )}
           {can('audit:read') && (
             <li>
               <Link to="/admin/auditoria">Auditoría</Link>

@@ -4,6 +4,7 @@ import {
   AlertaListResponseSchema,
   AlertaResponseSchema,
   AuditListResponseSchema,
+  AuditVerifyResponseSchema,
   CreateDraftRequestSchema,
   CsrfResponseSchema,
   TrustManifestResponseSchema,
@@ -13,10 +14,12 @@ import {
   LoginRequestSchema,
   LoginResponseSchema,
   MeResponseSchema,
+  UpdateUserStatusResponseSchema,
   UserListResponseSchema,
   type AlertaPublicada,
   type ApiErrorCode,
   type AuditListResponse,
+  type AuditVerifyResponse,
   type CreateDraftRequest,
   type Draft,
   type LoginRequest,
@@ -69,7 +72,11 @@ export interface ApiClient {
   logout(): Promise<void>
   me(): Promise<SessionUser>
   listUsers(): Promise<UserSummary[]>
+  /** users:manage. Suspende (DISABLED) o reactiva (ACTIVE) una cuenta ajena. */
+  setUserStatus(userId: string, status: UserSummary['status']): Promise<UserSummary>
   listDrafts(): Promise<Draft[]>
+  /** drafts:read-all (ADMIN y AUDITOR). Solo lectura de los borradores de todos los emisores. */
+  listAllDrafts(): Promise<Draft[]>
   createDraft(input: CreateDraftRequest): Promise<Draft>
   /** Firma y publica el borrador (201). 409 si ya estaba publicado; 503 SIGNER_UNAVAILABLE sin efectos. */
   publishDraft(draftId: string): Promise<AlertaPublicada>
@@ -82,6 +89,8 @@ export interface ApiClient {
   /** Público. Manifiesto de confianza firmado por la raíz, tal como lo emitió la CLI. */
   getTrustManifest(): Promise<SignedEnvelope>
   listAudit(limit?: number): Promise<AuditListResponse['entries']>
+  /** audit:verify (AUDITOR). Recalcula la cadena HMAC completa en el servidor. */
+  verifyAudit(): Promise<AuditVerifyResponse>
   /** Se invoca cuando una petición autenticada devuelve 401 UNAUTHENTICATED (sesión caducada). */
   onUnauthenticated(listener: () => void): () => void
   /** Solo para diagnóstico y pruebas: indica si hay un token CSRF en memoria. */
@@ -105,7 +114,7 @@ interface ResponseSchema<T> {
 }
 
 interface RequestOptions<T> {
-  method: 'GET' | 'POST'
+  method: 'GET' | 'POST' | 'PATCH'
   path: string
   body?: unknown
   /** Esquema Zod de la respuesta; sin esquema se espera 204/sin cuerpo. */
@@ -286,8 +295,17 @@ export function createApiClient(options: ApiClientOptions = {}): ApiClient {
       return (await guarded({ method: 'GET', path: '/admin/users', schema: UserListResponseSchema })).users
     },
 
+    async setUserStatus(userId, status) {
+      const path = `/admin/users/${encodeURIComponent(userId)}/status`
+      return (await guarded({ method: 'PATCH', path, body: { status }, schema: UpdateUserStatusResponseSchema })).user
+    },
+
     async listDrafts() {
       return (await guarded({ method: 'GET', path: '/drafts', schema: DraftListResponseSchema })).drafts
+    },
+
+    async listAllDrafts() {
+      return (await guarded({ method: 'GET', path: '/drafts/all', schema: DraftListResponseSchema })).drafts
     },
 
     async createDraft(input) {
@@ -326,6 +344,10 @@ export function createApiClient(options: ApiClientOptions = {}): ApiClient {
       return (
         await guarded({ method: 'GET', path: `/audit${query}`, schema: AuditListResponseSchema })
       ).entries
+    },
+
+    async verifyAudit() {
+      return guarded({ method: 'GET', path: '/audit/verify', schema: AuditVerifyResponseSchema })
     },
 
     onUnauthenticated(listener) {

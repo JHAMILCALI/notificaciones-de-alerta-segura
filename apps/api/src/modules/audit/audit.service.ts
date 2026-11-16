@@ -1,10 +1,17 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import type { Request } from 'express';
-import { appendToChain, AuditOutcome, Prisma } from '@alertasegura/database';
+import {
+  appendToChain,
+  AuditOutcome,
+  Prisma,
+  verifyChain,
+  type AuditDbRow,
+} from '@alertasegura/database';
 import type {
   AuditAction,
   AuditEntry,
   AuditOutcome as AuditOutcomeValue,
+  AuditVerifyResponse,
 } from '@alertasegura/shared';
 import { APP_CONFIG } from '../../config/config.module';
 import type { AppConfig } from '../../config/env';
@@ -14,6 +21,7 @@ import { clientIp, userAgentOf } from '../../common/http/request-context';
 const FORBIDDEN_KEY =
   /pass(word)?|token|cookie|secret|authorization|hash|csrf/i;
 const MAX_DEPTH = 4;
+const VERIFY_PAGE = 500;
 
 /** Elimina cualquier clave que pueda contener credenciales; el metadata nunca debe llevarlas. */
 export function sanitizeMetadata(
@@ -131,5 +139,40 @@ export class AuditService {
       seq: row.mac ? row.seq.toString() : null,
       mac: row.mac,
     }));
+  }
+
+  /** Recorre AuditLog por seq en páginas (keyset), como `pnpm audit:verify`, sin cargar toda la tabla. */
+  private async *chainRows(): AsyncGenerator<AuditDbRow> {
+    let after = BigInt(-1);
+    for (;;) {
+      const rows = await this.prisma.auditLog.findMany({
+        where: { seq: { gt: after } },
+        orderBy: { seq: 'asc' },
+        take: VERIFY_PAGE,
+      });
+      for (const row of rows) {
+        yield { ...row, seq: row.seq.toString(), outcome: String(row.outcome) };
+      }
+      const last = rows[rows.length - 1];
+      if (rows.length < VERIFY_PAGE || !last) return;
+      after = last.seq;
+    }
+  }
+
+  // shortcut: recorre toda la cadena dentro de la petición y sin checkpoints (esos viven en un archivo externo
+  // a la base); con millones de filas hay que moverlo a un trabajo en segundo plano.
+  async verify(): Promise<AuditVerifyResponse> {
+    const report = await verifyChain(
+      this.chainRows(),
+      this.config.auditHmacKey,
+    );
+    return {
+      ...report,
+      at: new Date().toISOString(),
+      aviso:
+        report.checkpoints.total === 0
+          ? 'Sin checkpoints externos: esta comprobación no detecta que alguien haya truncado el final de la bitácora. Usa `pnpm audit:checkpoint` y `pnpm audit:verify` desde un equipo de confianza.'
+          : null,
+    };
   }
 }

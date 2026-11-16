@@ -4,6 +4,7 @@ import { AuditPage } from '../features/audit/AuditPage.tsx'
 import { ProtectedRoute } from '../features/auth/ProtectedRoute.tsx'
 import { LoginPage } from '../features/auth/LoginPage.tsx'
 import { DashboardPage } from '../features/dashboard/DashboardPage.tsx'
+import { AllDraftsPage } from '../features/dashboard/AllDraftsPage.tsx'
 import { DraftsPage } from '../features/dashboard/DraftsPage.tsx'
 import { UsersPage } from '../features/dashboard/UsersPage.tsx'
 import { CryptoLabPage } from '../features/verification/CryptoLabPage.tsx'
@@ -41,6 +42,9 @@ export function AppRoutes() {
           </Route>
           <Route element={<ProtectedRoute permission="drafts:read-own" />}>
             <Route path="borradores" element={<DraftsPage />} />
+          </Route>
+          <Route element={<ProtectedRoute permission="drafts:read-all" />}>
+            <Route path="borradores-todos" element={<AllDraftsPage />} />
           </Route>
           <Route element={<ProtectedRoute permission="audit:read" />}>
             <Route path="auditoria" element={<AuditPage />} />
