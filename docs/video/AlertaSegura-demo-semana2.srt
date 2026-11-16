@@ -1,0 +1,94 @@
+1
+00:00:00,000 --> 00:00:07,082
+Semana 2: firma, publicación y confianza
+La semana 2 convirtió los borradores en alertas firmadas e inmutables, con cancelación y controles comprobados.
+
+2
+00:00:07,082 --> 00:00:14,892
+La firma está fuera de la API
+Se señalan las cuatro piezas: emisor, API, firmante aislado y base de datos con permisos limitados.
+
+3
+00:00:14,892 --> 00:00:18,927
+Ingreso del emisor
+Solo un emisor autorizado puede crear y publicar alertas. La contraseña queda oculta.
+
+4
+00:00:18,927 --> 00:00:22,189
+Panel del emisor
+Sus permisos permiten administrar sus borradores y alertas propias.
+
+5
+00:00:22,189 --> 00:00:28,432
+D4 · Formulario adaptado a Bolivia
+Fenómeno, departamento, municipio, nivel, mensaje y vigencia de 1 a 72 horas.
+
+6
+00:00:28,432 --> 00:00:32,558
+Borrador creado
+Todavía no es público. La semana 2 añadió su publicación firmada.
+
+7
+00:00:32,558 --> 00:00:36,948
+D7 · Publicación firmada
+El firmante crea la firma; la API guarda alerta, estado inicial y auditoría en una transacción.
+
+8
+00:00:36,948 --> 00:00:40,785
+201 · Alerta publicada
+La respuesta devuelve el identificador de una alerta ya firmada e inmutable.
+
+9
+00:00:40,785 --> 00:00:48,463
+Alerta y estado firmados
+El documento ALERTA conserva firma, hash y bytes canónicos; el ESTADO inicial también está firmado.
+
+10
+00:00:48,463 --> 00:00:57,107
+Otro emisor recibe 403
+La API rechazó en vivo la cancelación ajena con HTTP 403. Evidencia de cierre: P02c, 6 de 6.
+
+11
+00:00:57,107 --> 00:01:01,871
+D8 · Cancelación por evento firmado
+La alerta original permanece. Se añade un EVENTO que contiene el hash de esa alerta.
+
+12
+00:01:01,871 --> 00:01:05,995
+201 · Cancelación aceptada
+Un nuevo ESTADO firmado marca CANCELADA y enlaza el último evento.
+
+13
+00:01:05,995 --> 00:01:13,326
+Historial verificable de cancelación
+La consulta actual devuelve un EVENTO de cancelación. La evidencia P06 documenta 9 de 9 comprobaciones.
+
+14
+00:01:13,326 --> 00:01:21,551
+Raíz y manifiesto firmados
+Estos comandos se entregaron en la semana 2. La raíz privada se conserva separada del servicio API.
+
+15
+00:01:21,551 --> 00:01:29,161
+Acceso y administración
+La semana 2 también reforzó los permisos, el alta auditada de emisores y el control de publicaciones.
+
+16
+00:01:29,161 --> 00:01:36,876
+Rutas, sesiones y TLS de laboratorio
+El TLS de laboratorio estaba implementado en código, con la demostración del certificado aún pendiente al cierre de la semana 2.
+
+17
+00:01:36,876 --> 00:01:44,591
+Firmas y tipos: P03, P06, P16
+P03, P06 y P16 están aprobadas en la evidencia de la semana 2.
+
+18
+00:01:44,591 --> 00:01:52,511
+Base de datos y clave privada: P07, P15
+P07 probó los permisos de PostgreSQL y P15 el aislamiento del firmante en Linux.
+
+19
+00:01:52,511 --> 00:02:00,732
+GATE G2 aprobado
+La grabación mostró la interfaz actual y las evidencias históricas del GATE G2, aprobadas 55 de 55.
