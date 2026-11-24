@@ -11,7 +11,7 @@ auditor tenían muy poco que hacer. Este documento **no sustituye** a [`api-cont
 | --- | --- |
 | ADMIN | `users:read`, **`users:manage`**, **`drafts:read-all`**, `audit:read` |
 | AUDITOR | **`users:read`**, **`drafts:read-all`**, `audit:read`, **`audit:verify`** |
-| ISSUER | `drafts:create`, `drafts:read-own`, `alerts:publish`, `alerts:cancel` (sin cambios) |
+| ISSUER | `drafts:create`, `drafts:read-own`, **`drafts:read-all`**, `alerts:publish`, `alerts:cancel` |
 
 En negrita, lo nuevo. Ni ADMIN ni AUDITOR obtienen `alerts:publish` ni `alerts:cancel`: se mantiene la separación de
 funciones de T1/P02a. El alta de emisores sigue siendo solo el comando local `issuer:add` (D-1).

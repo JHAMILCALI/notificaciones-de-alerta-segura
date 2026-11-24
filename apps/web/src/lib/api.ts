@@ -75,7 +75,7 @@ export interface ApiClient {
   /** users:manage. Suspende (DISABLED) o reactiva (ACTIVE) una cuenta ajena. */
   setUserStatus(userId: string, status: UserSummary['status']): Promise<UserSummary>
   listDrafts(): Promise<Draft[]>
-  /** drafts:read-all (ADMIN y AUDITOR). Solo lectura de los borradores de todos los emisores. */
+  /** drafts:read-all (ADMIN, AUDITOR e ISSUER). Solo lectura de los borradores de todos los emisores. */
   listAllDrafts(): Promise<Draft[]>
   createDraft(input: CreateDraftRequest): Promise<Draft>
   /** Firma y publica el borrador (201). 409 si ya estaba publicado; 503 SIGNER_UNAVAILABLE sin efectos. */

@@ -64,7 +64,7 @@ export class DraftsController {
     return { drafts: await this.drafts.listOwn(user.id) };
   }
 
-  /** Solo lectura de los borradores de todos (ADMIN y AUDITOR). Va antes de `:draftId` para no confundirse con un id. */
+  /** Solo lectura de los borradores de todos (ADMIN, AUDITOR e ISSUER). Va antes de `:draftId` para no confundirse con un id. */
   @RequirePermissions('drafts:read-all')
   @Get('all')
   async listAll(): Promise<DraftListResponse> {

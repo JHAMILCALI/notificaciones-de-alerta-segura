@@ -24,11 +24,12 @@ export type Permission = (typeof PERMISSIONS)[number];
  * elementos y nunca como control de seguridad.
  * ADMIN no publica ni cancela alertas. Publicar y cancelar exigen además ser propietario (emisor_id).
  * ADMIN suspende y reactiva cuentas (users:manage); ADMIN y AUDITOR leen usuarios y todos los borradores
- * (solo lectura). Solo AUDITOR verifica la cadena de auditoría desde la web (audit:verify).
+ * (solo lectura); ISSUER también lee los borradores de todos (solo lectura), pero no los editables de otros ni
+ * usuarios ni auditoría. Solo AUDITOR verifica la cadena de auditoría desde la web (audit:verify).
  */
 export const ROLE_PERMISSIONS: Readonly<Record<Role, readonly Permission[]>> = {
   ADMIN: ['users:read', 'users:manage', 'drafts:read-all', 'audit:read'],
-  ISSUER: ['drafts:create', 'drafts:read-own', 'alerts:publish', 'alerts:cancel'],
+  ISSUER: ['drafts:create', 'drafts:read-own', 'drafts:read-all', 'alerts:publish', 'alerts:cancel'],
   AUDITOR: ['users:read', 'drafts:read-all', 'audit:read', 'audit:verify'],
 };
 

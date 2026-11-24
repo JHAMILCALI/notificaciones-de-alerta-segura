@@ -25,7 +25,7 @@ const issuer = {
   email: 'emisor@alertasegura.test',
   displayName: 'Emisor Prueba',
   role: 'ISSUER',
-  permissions: ['drafts:create', 'drafts:read-own', 'alerts:publish', 'alerts:cancel'],
+  permissions: ['drafts:create', 'drafts:read-own', 'drafts:read-all', 'alerts:publish', 'alerts:cancel'],
 }
 
 const summary = (id: string, email: string, role: string, status: string) => ({
@@ -152,11 +152,23 @@ describe('borradores de todos (solo lectura)', () => {
     expect(screen.queryByRole('button', { name: /publicar|cancelar|editar/i })).not.toBeInTheDocument()
   })
 
-  it('el ISSUER no entra a esta sección y no se llama a la API', async () => {
+  it('el ISSUER ve los borradores de todos en solo lectura, sin pedir la lista de usuarios ni mostrar botones', async () => {
     const fetchMock = routes(issuer)
     renderApp({ fetchMock, route: '/admin/borradores-todos' })
-    expect(await screen.findByText('Acceso no permitido')).toBeInTheDocument()
-    expect(calls(fetchMock).some((c) => c.url.endsWith('/drafts/all'))).toBe(false)
+    expect(await screen.findByText('Se esperan lluvias intensas esta noche')).toBeInTheDocument()
+    expect(screen.queryByText('Acceso no permitido')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /publicar|cancelar|editar/i })).not.toBeInTheDocument()
+    // Sin users:read no se consulta /admin/users: el emisor ajeno se muestra con un identificador corto.
+    expect(calls(fetchMock).some((c) => c.url.endsWith('/admin/users'))).toBe(false)
+    expect(screen.queryByText('emisor@alertasegura.test')).not.toBeInTheDocument()
+  })
+
+  it('el ISSUER no entra a Usuarios ni a Auditoría', async () => {
+    for (const route of ['/admin/usuarios', '/admin/auditoria']) {
+      const { unmount } = renderApp({ fetchMock: routes(issuer), route })
+      expect(await screen.findByText('Acceso no permitido')).toBeInTheDocument()
+      unmount()
+    }
   })
 })
 

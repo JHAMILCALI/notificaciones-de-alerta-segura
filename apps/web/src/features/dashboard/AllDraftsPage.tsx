@@ -3,6 +3,7 @@ import { useCallback } from 'react'
 import { NivelBadge } from '../../components/NivelBadge.tsx'
 import { useResource } from '../../hooks/useResource.ts'
 import { useApi } from '../../lib/api-context.ts'
+import { useAuth } from '../auth/auth-context.ts'
 import { formatDateTimeBolivia } from '../../lib/format.ts'
 
 function zonaTexto(draft: Draft): string {
@@ -10,15 +11,22 @@ function zonaTexto(draft: Draft): string {
   return draft.zona.municipio === null ? departamento : `${draft.zona.municipio}, ${departamento}`
 }
 
-/** Solo lectura (drafts:read-all, ADMIN y AUDITOR): sin publicar, cancelar ni editar. */
+/** Solo lectura (drafts:read-all: ADMIN, AUDITOR y ISSUER): sin publicar, cancelar ni editar. */
 export function AllDraftsPage() {
   const api = useApi()
-  // Los correos salen de /admin/users, que ADMIN y AUDITOR también pueden leer.
+  const { state } = useAuth()
+  const me = state.status === 'authenticated' ? state.user : null
+  const canReadUsers = me?.permissions.includes('users:read') ?? false
+  const myId = me?.id
+  // Los correos salen de /admin/users (ADMIN y AUDITOR). Un emisor no tiene ese permiso: ve «Tú» o un identificador corto.
   const load = useCallback(async () => {
-    const [drafts, users] = await Promise.all([api.listAllDrafts(), api.listUsers()])
+    const [drafts, users] = await Promise.all([api.listAllDrafts(), canReadUsers ? api.listUsers() : Promise.resolve([])])
     const emails = new Map(users.map((user) => [user.id, user.email]))
-    return drafts.map((draft) => ({ draft, emisor: emails.get(draft.ownerId) ?? draft.ownerId }))
-  }, [api])
+    return drafts.map((draft) => ({
+      draft,
+      emisor: draft.ownerId === myId ? 'Tú' : (emails.get(draft.ownerId) ?? `Emisor ${draft.ownerId.slice(0, 8)}`),
+    }))
+  }, [api, canReadUsers, myId])
   const resource = useResource(load)
 
   return (

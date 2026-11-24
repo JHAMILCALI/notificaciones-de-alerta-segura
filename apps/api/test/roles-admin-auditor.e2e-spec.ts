@@ -171,7 +171,7 @@ describe('ADMIN suspende cuentas y ve todos los borradores; AUDITOR ve usuarios 
       await s.agent.get(`${API}/admin/users`).expect(403);
     });
 
-    it('ADMIN y AUDITOR ven los borradores de todos los emisores (solo lectura); ISSUER no; /drafts/all no se confunde con un id', async () => {
+    it('ADMIN, AUDITOR e ISSUER ven los borradores de todos los emisores (solo lectura); /drafts/all no se confunde con un id', async () => {
       const d1 = await createDraftRow(t.prisma, issuer.id);
       const d2 = await createDraftRow(t.prisma, otherIssuer.id);
       for (const u of [admin, auditor]) {
@@ -189,8 +189,17 @@ describe('ADMIN suspende cuentas y ve todos los borradores; AUDITOR ve usuarios 
         await s.agent.get(`${API}/drafts/${d1.id}`).expect(403);
       }
       const s = await loggedInBrowser(t, issuer);
-      await s.agent.get(`${API}/drafts/all`).expect(403);
-      // el emisor sigue viendo solo los suyos
+      // el emisor también los ve (solo lectura), pero no puede abrir, publicar ni cancelar el borrador ajeno
+      const all = await s.agent.get(`${API}/drafts/all`).expect(200);
+      expect(
+        DraftListResponseSchema.parse(all.body).drafts.map((d) => d.id),
+      ).toEqual(expect.arrayContaining([d1.id, d2.id]));
+      await s.agent.get(`${API}/drafts/${d2.id}`).expect(403);
+      await s.agent
+        .post(`${API}/drafts/${d2.id}/publish`)
+        .set(CSRF_HEADER, s.csrfToken)
+        .expect(403);
+      // y /drafts sigue devolviendo solo los suyos
       const own = await s.agent.get(`${API}/drafts`).expect(200);
       const ownIds = DraftListResponseSchema.parse(own.body).drafts.map(
         (d) => d.id,
