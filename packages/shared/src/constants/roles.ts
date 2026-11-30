@@ -1,7 +1,9 @@
 /**
  * Roles del personal interno. Los ciudadanos consultan de forma anónima y no tienen cuenta.
- * No existe autorregistro. Desde la semana 2 (D-1) los emisores los da de alta el responsable del
- * laboratorio con un comando local auditado, nunca el ADMIN por la API (§03 de la propuesta).
+ * Desde la semana 2 (D-1) los emisores los da de alta el responsable del laboratorio con un comando local
+ * auditado, nunca el ADMIN por la API (§03 de la propuesta). Además, cualquiera puede SOLICITAR una cuenta de
+ * emisor desde el login (`POST /auth/register`): queda PENDING, sin sesión ni permisos, hasta que un ADMIN la
+ * apruebe. Aun aprobada, no publica mientras su clave no figure en `emisores_autorizados` del manifiesto.
  */
 export const ROLES = ['ADMIN', 'ISSUER', 'AUDITOR'] as const;
 export type Role = (typeof ROLES)[number];

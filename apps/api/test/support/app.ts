@@ -176,7 +176,7 @@ let counter = 0;
 export async function createUser(
   prisma: PrismaClient,
   role: Role,
-  extra: { status?: 'ACTIVE' | 'DISABLED' } = {},
+  extra: { status?: 'ACTIVE' | 'DISABLED' | 'PENDING' } = {},
 ): Promise<TestUser> {
   counter += 1;
   const email = `${role.toLowerCase()}-${counter}-${randomBytes(4).toString('hex')}@test.local`;

@@ -22,6 +22,8 @@ enum Role {
 enum UserStatus {
   ACTIVE
   DISABLED
+  /// Cuenta solicitada desde el login: no inicia sesión hasta que un ADMIN la apruebe.
+  PENDING
 }
 
 /// Catálogo de Bolivia (D-4); la fuente de verdad de los valores es packages/shared/src/constants/bolivia.ts.

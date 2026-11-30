@@ -6,6 +6,8 @@ export const AUDIT_ACTIONS = [
   'AUTH_LOGOUT',
   'AUTH_SESSION_REJECTED',
   'ISSUER_PROVISIONED',
+  /** Alguien solicitó una cuenta de emisor desde el login (queda PENDING hasta que un ADMIN la apruebe). */
+  'USER_REGISTERED',
   'ACCESS_DENIED',
   'CSRF_REJECTED',
   'RATE_LIMITED',

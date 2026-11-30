@@ -1,15 +1,17 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { Request, Response } from 'express';
-import { UserStatus } from '@alertasegura/database';
+import { Role, UserStatus } from '@alertasegura/database';
 import {
   permissionsFor,
   type CsrfResponse,
   type LoginRequest,
   type LoginResponse,
   type MeResponse,
+  type RegisterRequest,
+  type RegisterResponse,
   type SessionUser,
 } from '@alertasegura/shared';
-import { invalidCredentials } from '../../common/http/api-exception';
+import { accountPending, invalidCredentials } from '../../common/http/api-exception';
 import {
   clearCookieOptions,
   cookieNames,
@@ -68,6 +70,19 @@ export class AuthService {
       user?.passwordHash ?? null,
       password,
     );
+
+    // Cuenta recién solicitada con la contraseña correcta: se dice que falta la aprobación (no cuenta como intento fallido).
+    if (user && passwordOk && user.status === UserStatus.PENDING) {
+      await this.audit.record({
+        action: 'AUTH_LOGIN_FAILED',
+        outcome: 'FAILURE',
+        actorId: user.id,
+        targetType: 'account',
+        req,
+        metadata: { email, reason: 'account_pending' },
+      });
+      throw accountPending();
+    }
 
     if (!user || !passwordOk || user.status !== UserStatus.ACTIVE) {
       this.rateLimit.recordFailure('login-account', email, accountRule);
@@ -129,6 +144,50 @@ export class AuthService {
       }),
       csrfToken,
     };
+  }
+
+  /**
+   * Solicita una cuenta de EMISOR. Siempre queda PENDING: sin sesión ni permisos hasta que un ADMIN la apruebe.
+   * La respuesta es idéntica si el correo ya existe (no revela qué cuentas hay) y la contraseña se hashea siempre.
+   * shortcut: el camino de «correo nuevo» tarda algo más que el de «correo existente» (un INSERT y una fila de
+   * auditoría); si hiciera falta igualarlos, se haría el INSERT dentro de una transacción en ambos caminos.
+   */
+  async register(dto: RegisterRequest, req: Request): Promise<RegisterResponse> {
+    const { email, displayName, password } = dto;
+    const passwordHash = await this.passwords.hash(password);
+    const existing = await this.prisma.user.findUnique({
+      where: { email },
+      select: { id: true },
+    });
+    let createdId: string | null = null;
+    if (!existing) {
+      try {
+        const user = await this.prisma.user.create({
+          data: {
+            email,
+            displayName,
+            passwordHash,
+            role: Role.ISSUER,
+            status: UserStatus.PENDING,
+          },
+          select: { id: true },
+        });
+        createdId = user.id;
+      } catch (error) {
+        // Dos solicitudes simultáneas con el mismo correo: gana una y la otra se trata como «ya existe».
+        if ((error as { code?: string }).code !== 'P2002') throw error;
+      }
+    }
+    await this.audit.record({
+      action: 'USER_REGISTERED',
+      outcome: createdId ? 'SUCCESS' : 'DENIED',
+      actorId: null,
+      targetType: 'user',
+      targetId: createdId,
+      req,
+      metadata: createdId ? { email } : { email, reason: 'email_in_use' },
+    });
+    return { received: true };
   }
 
   async logout(req: Request, res: Response): Promise<void> {

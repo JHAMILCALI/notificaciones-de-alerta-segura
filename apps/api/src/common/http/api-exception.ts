@@ -30,6 +30,13 @@ export const unauthenticated = (): ApiException =>
   new ApiException(401, 'UNAUTHENTICATED', 'Autenticación requerida');
 export const invalidCredentials = (): ApiException =>
   new ApiException(401, 'INVALID_CREDENTIALS', 'Credenciales inválidas');
+/** 403 solo con la contraseña correcta: quien se acaba de registrar sabe que falta la aprobación, y nadie más lo ve. */
+export const accountPending = (): ApiException =>
+  new ApiException(
+    403,
+    'ACCOUNT_PENDING',
+    'Tu cuenta está pendiente de aprobación por un administrador',
+  );
 export const csrfInvalid = (): ApiException =>
   new ApiException(403, 'CSRF_INVALID', 'Token CSRF ausente o inválido');
 export const forbidden = (): ApiException =>

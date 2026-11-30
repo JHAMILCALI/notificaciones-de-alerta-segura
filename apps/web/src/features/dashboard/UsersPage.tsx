@@ -17,11 +17,11 @@ export function UsersPage() {
   const me = state.status === 'authenticated' ? state.user : null
   const canManage = me?.permissions.includes('users:manage') ?? false
 
-  async function toggle(user: UserSummary) {
+  async function cambiar(user: UserSummary, status: 'ACTIVE' | 'DISABLED') {
     setBusyId(user.id)
     setActionError(null)
     try {
-      await api.setUserStatus(user.id, user.status === 'ACTIVE' ? 'DISABLED' : 'ACTIVE')
+      await api.setUserStatus(user.id, status)
       resource.reload()
     } catch (error) {
       setActionError(describeError(error))
@@ -36,7 +36,8 @@ export function UsersPage() {
       {canManage && (
         <p className="muted">
           Suspender una cuenta cierra sus sesiones abiertas y le impide iniciar sesión hasta que la reactives. No puedes
-          cambiar tu propia cuenta.
+          cambiar tu propia cuenta. Las cuentas PENDING son solicitudes hechas desde «Crear cuenta»: apruébalas para que
+          puedan entrar o recházalas.
         </p>
       )}
       <div role="status">{actionError !== null && <p className="alert error">{actionError}</p>}</div>
@@ -77,10 +78,30 @@ export function UsersPage() {
                       <td>
                         {user.id === me?.id ? (
                           <span className="muted">Tu cuenta</span>
+                        ) : user.status === 'PENDING' ? (
+                          <div className="actions">
+                            <button
+                              type="button"
+                              className="primary"
+                              onClick={() => void cambiar(user, 'ACTIVE')}
+                              disabled={busyId !== null}
+                              aria-label={`Aprobar la cuenta de ${user.email}`}
+                            >
+                              {busyId === user.id ? 'Guardando…' : 'Aprobar'}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => void cambiar(user, 'DISABLED')}
+                              disabled={busyId !== null}
+                              aria-label={`Rechazar la cuenta de ${user.email}`}
+                            >
+                              Rechazar
+                            </button>
+                          </div>
                         ) : (
                           <button
                             type="button"
-                            onClick={() => void toggle(user)}
+                            onClick={() => void cambiar(user, user.status === 'ACTIVE' ? 'DISABLED' : 'ACTIVE')}
                             disabled={busyId !== null}
                             aria-label={`${user.status === 'ACTIVE' ? 'Suspender' : 'Reactivar'} la cuenta de ${user.email}`}
                           >

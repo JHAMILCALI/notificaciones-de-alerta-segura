@@ -2,10 +2,13 @@ import { Controller, Get, HttpCode, Post, Req, Res } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import {
   LoginRequestSchema,
+  RegisterRequestSchema,
   type CsrfResponse,
   type LoginRequest,
   type LoginResponse,
   type MeResponse,
+  type RegisterRequest,
+  type RegisterResponse,
 } from '@alertasegura/shared';
 import {
   AnyRole,
@@ -43,6 +46,19 @@ export class AuthController {
     @Res({ passthrough: true }) res: Response,
   ): Promise<LoginResponse> {
     return this.auth.login(body as LoginRequest, req, res);
+  }
+
+  /** Público. Comparte el límite por IP del login: es la única barrera contra el alta masiva de solicitudes. */
+  @Public()
+  @RateLimit('login')
+  @Validate({ body: RegisterRequestSchema })
+  @HttpCode(202)
+  @Post('register')
+  register(
+    @ValidBody() body: unknown,
+    @Req() req: Request,
+  ): Promise<RegisterResponse> {
+    return this.auth.register(body as RegisterRequest, req);
   }
 
   @AnyRole()

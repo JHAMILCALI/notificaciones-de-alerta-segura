@@ -64,3 +64,18 @@ cadena que se está comprobando.
 
 La evidencia aprobada de la semana 4 **no se tocó**: este cambio vive en su propia rama. P02a/P02b/P01 no cambian porque
 ADMIN y AUDITOR siguen sin `alerts:publish`; las pruebas de roles de G1 deben repetirse si esta rama se integra.
+
+## Solicitud de cuenta desde el login (autorregistro con aprobación)
+
+Cambia la regla «no existe autorregistro» de la semana 2 sin tocar D-1: **nadie obtiene acceso ni permisos por registrarse**.
+
+| Elemento | Contrato |
+| --- | --- |
+| `POST /auth/register` (público, CSRF anónimo, límite `login-ip`) | Cuerpo `{ email, displayName, password }` (estricto: un campo extra, como `role`, da 400). Responde **202** `{ received: true }` **siempre**, exista o no el correo, y no abre sesión |
+| Cuenta creada | `role = ISSUER` y `status = PENDING` los fija el servidor; `createdById = null`; contraseña con Argon2id |
+| `POST /auth/login` con cuenta `PENDING` | Contraseña correcta → **403 `ACCOUNT_PENDING`** (sin sesión ni cookies). Contraseña incorrecta o cuenta inexistente → 401 `INVALID_CREDENTIALS`, como siempre |
+| `PATCH /admin/users/:id/status` | Sigue admitiendo solo `ACTIVE` y `DISABLED` (`PENDING` → 400). Aprobar = `ACTIVE`; rechazar = `DISABLED`. Se audita `USER_STATUS_CHANGED` con `anterior: PENDING` |
+| Auditoría | `USER_REGISTERED` (`SUCCESS` si se creó; `DENIED` con `reason: email_in_use` si el correo ya existía) |
+| Base de datos | `UserStatus` gana `PENDING` (migración `20261124120000_user_status_pending`; Oracle: `packages/database/oracle/migrations/004_user_status_pending.sql`, **pendiente de aplicar**) |
+
+Segunda barrera: aun aprobada, una cuenta de emisor no publica hasta que su clave figure en `emisores_autorizados` del manifiesto firmado por la raíz.

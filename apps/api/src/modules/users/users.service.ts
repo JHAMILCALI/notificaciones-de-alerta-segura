@@ -16,7 +16,7 @@ interface UserRow {
   email: string;
   displayName: string;
   role: Role;
-  status: 'ACTIVE' | 'DISABLED';
+  status: 'ACTIVE' | 'DISABLED' | 'PENDING';
   createdAt: Date;
 }
 
