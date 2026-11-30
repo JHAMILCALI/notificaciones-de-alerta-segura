@@ -1,0 +1,127 @@
+{
+  "at": "2026-11-01T17:41:09.314Z",
+  "mode": "estado-antiguo",
+  "proxy": "http://localhost:8443",
+  "direct": "http://localhost:5173",
+  "rootDir": "C:/Users/ASUS_TUF/.alertasegura-lab/root",
+  "ventana_replay": {
+    "cancelacion_a_los_s_de_la_emision_del_estado": 1,
+    "vigente_tras_cancelar_hasta_s": 582,
+    "maximo_teorico_s": 599,
+    "paso_del_reloj_s": 30,
+    "primera_lectura_no_comprobable_a_los_s": 612,
+    "muestras": [
+      {
+        "transcurridoDesdeCancelacionS": 61,
+        "estado": "Vigente"
+      },
+      {
+        "transcurridoDesdeCancelacionS": 92,
+        "estado": "Vigente"
+      },
+      {
+        "transcurridoDesdeCancelacionS": 122,
+        "estado": "Vigente"
+      },
+      {
+        "transcurridoDesdeCancelacionS": 153,
+        "estado": "Vigente"
+      },
+      {
+        "transcurridoDesdeCancelacionS": 184,
+        "estado": "Vigente"
+      },
+      {
+        "transcurridoDesdeCancelacionS": 214,
+        "estado": "Vigente"
+      },
+      {
+        "transcurridoDesdeCancelacionS": 245,
+        "estado": "Vigente"
+      },
+      {
+        "transcurridoDesdeCancelacionS": 276,
+        "estado": "Vigente"
+      },
+      {
+        "transcurridoDesdeCancelacionS": 306,
+        "estado": "Vigente"
+      },
+      {
+        "transcurridoDesdeCancelacionS": 337,
+        "estado": "Vigente"
+      },
+      {
+        "transcurridoDesdeCancelacionS": 367,
+        "estado": "Vigente"
+      },
+      {
+        "transcurridoDesdeCancelacionS": 398,
+        "estado": "Vigente"
+      },
+      {
+        "transcurridoDesdeCancelacionS": 429,
+        "estado": "Vigente"
+      },
+      {
+        "transcurridoDesdeCancelacionS": 459,
+        "estado": "Vigente"
+      },
+      {
+        "transcurridoDesdeCancelacionS": 490,
+        "estado": "Vigente"
+      },
+      {
+        "transcurridoDesdeCancelacionS": 520,
+        "estado": "Vigente"
+      },
+      {
+        "transcurridoDesdeCancelacionS": 551,
+        "estado": "Vigente"
+      },
+      {
+        "transcurridoDesdeCancelacionS": 582,
+        "estado": "Vigente"
+      },
+      {
+        "transcurridoDesdeCancelacionS": 612,
+        "estado": "No comprobable"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "step": "La raíz anclada del bundle no cambia: el JS servido por el proxy es idéntico al directo y contiene la raíz esperada",
+      "result": "OK",
+      "observed": "sha256 db5ec1b63692479d… (igual al directo); contiene x/y de la raíz: true"
+    },
+    {
+      "step": "Antes de cancelar la alerta es VIGENTE (el proxy guarda ese ESTADO para reproducirlo)",
+      "result": "OK",
+      "observed": "Vigente",
+      "screenshot": "estado-antiguo-01-antes-de-cancelar.png"
+    },
+    {
+      "step": "El proxy reproduce un ESTADO anterior a la cancelación (VIGENTE, secuencia 0)",
+      "result": "OK",
+      "observed": "ESTADO VIGENTE secuencia 0 emitido 2026-11-01T17:40:56Z, caduca 2026-11-01T17:50:56Z"
+    },
+    {
+      "step": "P06b estado-antiguo: la alerta ya cancelada sigue VIGENTE durante 582 s tras cancelar (máximo teórico 599 s, ≤ 600 s) y después sale NO COMPROBABLE",
+      "result": "OK",
+      "observed": "ventana medida 582 s; primera lectura «No comprobable» a los 612 s; 19 lecturas cada 30 s",
+      "screenshot": "estado-antiguo-02-no-comprobable-tras-la-ventana.png"
+    },
+    {
+      "step": "Pasada la ventana nunca se muestra VIGENTE con el ESTADO reproducido caducado",
+      "result": "OK",
+      "observed": "ninguna lectura «Vigente» tras la caducidad"
+    },
+    {
+      "step": "Sin errores inesperados en la consola",
+      "result": "OK",
+      "observed": "2 errores esperados"
+    }
+  ],
+  "status": "APROBADO"
+}

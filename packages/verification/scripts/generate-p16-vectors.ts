@@ -1,6 +1,7 @@
 /**
- * Genera tests/fixtures/crypto/p16-vectors.json (P16: separación de tipos de documento) y
- * tests/fixtures/crypto/p06-vectors.json (P06: cancelaciones falsificadas).
+ * Genera tests/fixtures/crypto/p16-vectors.json (P16: separación de tipos de documento),
+ * tests/fixtures/crypto/p06-vectors.json (P06: cancelaciones falsificadas) y
+ * tests/fixtures/crypto/p04-vectors.json (P04: alertas firmadas por una clave ajena o revocada).
  *
  * - Pares de claves ECDSA P-256 EFÍMEROS creados con node:crypto: la clave del firmante legítimo y la
  *   de un atacante. Las privadas solo viven en memoria durante esta ejecución: nunca se escriben ni
@@ -8,7 +9,7 @@
  * - Los sobres siguen el contrato de packages/shared (SignedEnvelope): bytes JCS en base64url, SHA-256 en
  *   hexadecimal, firma IEEE P1363 en base64url y key_id = SHA-256 de la SPKI.
  *
- * Ejecución: pnpm --filter @alertasegura/verification vectors:p16   (Node >= 24).
+ * Ejecución: pnpm --filter @alertasegura/verification vectors:p16 [p04|p06|p16]   (Node >= 24).
  */
 import { createHash, generateKeyPairSync, sign, type KeyObject } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -290,5 +291,122 @@ function write(name: string, content: unknown): void {
   console.log(`Escrito ${name}`);
 }
 
-await generateP16();
-await generateP06();
+interface P04Vector {
+  id: string;
+  description: string;
+  /** Entradas completas de verifyAlerta, salvo rootJwk y ahora, que son comunes al archivo. */
+  input: { alerta: Envelope; eventos: Envelope[]; estado: Envelope; manifiesto: Envelope; versionMinimaVista: number };
+  expected: { estado: string; decidida_por: string | null };
+}
+
+const AHORA = '2026-10-26T14:10:00Z';
+
+async function generateP04(): Promise<void> {
+  const root = await newSigner();
+  const legitima = await newSigner();
+  const ajena = await newSigner();
+  const revocada = await newSigner();
+  const nueva = await newSigner();
+
+  const manifiesto = (version: number, activo: Signer, claves: Signer[], revocadas: string[], emisores = [EMISOR]) =>
+    signDoc(root, {
+      tipo_doc: 'MANIFIESTO',
+      version,
+      root_key_id: root.keyId,
+      issued_at: '2026-10-26T12:00:00Z',
+      expires_at: '2026-10-27T12:00:00Z',
+      key_id_activo: activo.keyId,
+      claves: claves.map((k) => ({ key_id: k.keyId, jwk: k.jwk })),
+      revocadas,
+      emisores_autorizados: emisores,
+    });
+  const manifiestoV1 = manifiesto(1, legitima, [legitima], []);
+  // v2: la clave 'revocada' estuvo activa y se revoca al pasar a 'nueva' (las firmas antiguas dejan de valer).
+  const manifiestoV2 = manifiesto(2, nueva, [revocada, nueva], [revocada.keyId]);
+
+  const alertaDe = (firmante: Signer) => signDoc(firmante, alerta(firmante.keyId));
+  const estadoDe = (firmante: Signer) => signDoc(firmante, estado(firmante.keyId));
+
+  const vectors: P04Vector[] = [
+    {
+      id: 'ok-control',
+      description: 'Control: alerta de la clave activa del manifiesto, con ESTADO fresco',
+      input: { alerta: alertaDe(legitima), eventos: [], estado: estadoDe(legitima), manifiesto: manifiestoV1, versionMinimaVista: 1 },
+      expected: { estado: 'VIGENTE', decidida_por: null },
+    },
+    {
+      id: 'clave-ajena',
+      description: 'Alerta con firma válida de una clave que no está en el manifiesto',
+      input: { alerta: alertaDe(ajena), eventos: [], estado: estadoDe(ajena), manifiesto: manifiestoV1, versionMinimaVista: 1 },
+      expected: { estado: 'NO_CONFIABLE', decidida_por: 'clave_confiable' },
+    },
+    {
+      id: 'clave-ajena-con-estado-de-la-legitima',
+      description: 'Alerta de una clave ajena acompañada de un ESTADO VIGENTE legítimo de la misma alerta',
+      input: {
+        alerta: alertaDe(ajena),
+        eventos: [],
+        estado: signDoc(legitima, { ...estado(legitima.keyId) }),
+        manifiesto: manifiestoV1,
+        versionMinimaVista: 1,
+      },
+      expected: { estado: 'NO_CONFIABLE', decidida_por: 'clave_confiable' },
+    },
+    {
+      id: 'clave-revocada',
+      description: 'Alerta con firma válida de una clave que el manifiesto v2 revoca (revocar invalida todas sus firmas)',
+      input: { alerta: alertaDe(revocada), eventos: [], estado: estadoDe(revocada), manifiesto: manifiestoV2, versionMinimaVista: 2 },
+      expected: { estado: 'NO_CONFIABLE', decidida_por: 'clave_confiable' },
+    },
+    {
+      id: 'clave-revocada-anterior-a-la-revocacion',
+      description: 'La misma alerta con el manifiesto v1 (antes de revocar) era de confianza: la revocación no mira emitida_en',
+      input: {
+        alerta: alertaDe(revocada),
+        eventos: [],
+        estado: estadoDe(revocada),
+        manifiesto: manifiesto(1, revocada, [revocada], []),
+        versionMinimaVista: 1,
+      },
+      expected: { estado: 'VIGENTE', decidida_por: null },
+    },
+    {
+      id: 'emisor-no-autorizado',
+      description: 'Firma válida de una clave de confianza, pero el emisor_id de la alerta no figura en emisores_autorizados (B1)',
+      input: {
+        alerta: alertaDe(legitima),
+        eventos: [],
+        estado: estadoDe(legitima),
+        manifiesto: manifiesto(1, legitima, [legitima], [], [OTRO_EMISOR]),
+        versionMinimaVista: 1,
+      },
+      expected: { estado: 'NO_CONFIABLE', decidida_por: 'clave_confiable' },
+    },
+    {
+      id: 'clave-ajena-declarando-key-id-legitimo',
+      description: 'Firma de una clave ajena con el key_id de la clave legítima: la firma no verifica',
+      input: {
+        alerta: { ...alertaDe(ajena), key_id: legitima.keyId },
+        eventos: [],
+        estado: estadoDe(legitima),
+        manifiesto: manifiestoV1,
+        versionMinimaVista: 1,
+      },
+      expected: { estado: 'MANIPULADA', decidida_por: 'firma_alerta' },
+    },
+  ];
+
+  write('p04-vectors.json', {
+    $comment:
+      'Generado por packages/verification/scripts/generate-p16-vectors.ts con claves ECDSA P-256 efimeras ya descartadas (raiz, firmante, clave ajena, clave revocada). Solo contiene claves publicas, sobres firmados y el resultado esperado de verifyAlerta.',
+    rootJwk: root.jwk,
+    ahora: AHORA,
+    vectors,
+  });
+}
+
+// Sin argumentos genera los tres; con `p04`, `p06` o `p16` solo ese (no cambia los demás archivos versionados).
+const only = process.argv.slice(2);
+if (only.length === 0 || only.includes('p16')) await generateP16();
+if (only.length === 0 || only.includes('p06')) await generateP06();
+if (only.length === 0 || only.includes('p04')) await generateP04();

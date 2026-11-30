@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { Logger } from '@nestjs/common';
+import { AuditService } from '../src/modules/audit/audit.service';
 import { addIssuer, AddIssuerError, Role } from '@alertasegura/database';
 import {
   ApiErrorSchema,
@@ -63,6 +64,7 @@ describe('D-1: los emisores se dan de alta solo con el comando de laboratorio', 
   it('addIssuer crea un ISSUER con Argon2id y audita ISSUER_PROVISIONED sin actor (lab-script)', async () => {
     const input = newIssuer('lab');
     const created = await addIssuer(t.prisma, {
+      auditHmacKey: t.config.auditHmacKey,
       ...input,
       email: input.email.toUpperCase(),
     });
@@ -105,20 +107,39 @@ describe('D-1: los emisores se dan de alta solo con el comando de laboratorio', 
 
   it('addIssuer rechaza un correo repetido (en cualquier capitalización) y entradas inválidas, sin dejar rastro', async () => {
     const input = newIssuer('dup');
-    await addIssuer(t.prisma, input);
+    await addIssuer(t.prisma, {
+      auditHmacKey: t.config.auditHmacKey,
+      ...input,
+    });
     await expect(
-      addIssuer(t.prisma, { ...input, email: input.email.toUpperCase() }),
+      addIssuer(t.prisma, {
+        auditHmacKey: t.config.auditHmacKey,
+        ...input,
+        email: input.email.toUpperCase(),
+      }),
     ).rejects.toThrow(AddIssuerError);
 
     const bad = newIssuer('bad');
     await expect(
-      addIssuer(t.prisma, { ...bad, email: 'no-es-correo' }),
+      addIssuer(t.prisma, {
+        auditHmacKey: t.config.auditHmacKey,
+        ...bad,
+        email: 'no-es-correo',
+      }),
     ).rejects.toThrow(AddIssuerError);
     await expect(
-      addIssuer(t.prisma, { ...bad, displayName: 'x' }),
+      addIssuer(t.prisma, {
+        auditHmacKey: t.config.auditHmacKey,
+        ...bad,
+        displayName: 'x',
+      }),
     ).rejects.toThrow(AddIssuerError);
     await expect(
-      addIssuer(t.prisma, { ...bad, password: 'corta' }),
+      addIssuer(t.prisma, {
+        auditHmacKey: t.config.auditHmacKey,
+        ...bad,
+        password: 'corta',
+      }),
     ).rejects.toThrow(AddIssuerError);
     expect(
       await t.prisma.user.findUnique({ where: { email: bad.email } }),
@@ -143,6 +164,7 @@ describe('D-1: los emisores se dan de alta solo con el comando de laboratorio', 
         ...process.env,
         DATABASE_URL: process.env.TEST_OWNER_DATABASE_URL,
         DATABASE_MIGRATION_URL: process.env.TEST_OWNER_DATABASE_URL,
+        AUDIT_HMAC_KEY: t.config.auditHmacKey,
       };
       delete env.LAB_ISSUER_PASSWORD;
       if (opts.password) env.LAB_ISSUER_PASSWORD = opts.password;
@@ -207,18 +229,19 @@ describe('D-1: los emisores se dan de alta solo con el comando de laboratorio', 
     });
   });
 
-  it('GET /admin/users: ADMIN lista sin passwordHash; AUDITOR e ISSUER → 403', async () => {
-    const admin = await createUser(t.prisma, Role.ADMIN);
-    const { agent } = await loggedInBrowser(t, admin);
-    const res = await agent.get(`${API}/admin/users`).expect(200);
-    const { users } = UserListResponseSchema.parse(res.body);
-    expect(users.some((u) => u.id === admin.id)).toBe(true);
-    expect(JSON.stringify(res.body)).not.toMatch(/passwordHash|argon2/i);
-    for (const role of [Role.AUDITOR, Role.ISSUER] as const) {
-      const u = await createUser(t.prisma, role);
-      const b = await loggedInBrowser(t, u);
-      await b.agent.get(`${API}/admin/users`).expect(403);
+  // El AUDITOR pasó a tener users:read (api-contract-roles.md); el ISSUER sigue sin él.
+  it('GET /admin/users: ADMIN y AUDITOR listan sin passwordHash; ISSUER → 403', async () => {
+    for (const role of [Role.ADMIN, Role.AUDITOR] as const) {
+      const reader = await createUser(t.prisma, role);
+      const { agent } = await loggedInBrowser(t, reader);
+      const res = await agent.get(`${API}/admin/users`).expect(200);
+      const { users } = UserListResponseSchema.parse(res.body);
+      expect(users.some((u) => u.id === reader.id)).toBe(true);
+      expect(JSON.stringify(res.body)).not.toMatch(/passwordHash|argon2/i);
     }
+    const issuer = await createUser(t.prisma, Role.ISSUER);
+    const b = await loggedInBrowser(t, issuer);
+    await b.agent.get(`${API}/admin/users`).expect(403);
   });
 });
 
@@ -407,12 +430,15 @@ describe('Auditoría: consulta y append-only', () => {
   });
 
   it('trigger append-only: UPDATE y DELETE sobre AuditLog fallan en PostgreSQL incluso para el propietario', async () => {
-    const entry = await t.prisma.auditLog.create({
-      data: {
-        action: 'AUTH_LOGOUT',
-        outcome: 'SUCCESS',
-        metadata: { prueba: true },
-      },
+    // Se escribe por el servicio de auditoría: un INSERT suelto quedaría fuera de la cadena HMAC.
+    await t.app.get(AuditService).record({
+      action: 'AUTH_LOGOUT',
+      outcome: 'SUCCESS',
+      metadata: { prueba: true },
+    });
+    const entry = await t.prisma.auditLog.findFirstOrThrow({
+      where: { action: 'AUTH_LOGOUT' },
+      orderBy: { seq: 'desc' },
     });
     await expect(
       t.owner.auditLog.update({
@@ -447,7 +473,7 @@ describe('Auditoría: consulta y append-only', () => {
       .spyOn(Logger.prototype, 'error')
       .mockImplementation(() => undefined);
     const create = jest
-      .spyOn(t.prisma.auditLog, 'create')
+      .spyOn(t.prisma, '$transaction')
       .mockRejectedValue(new Error('PG caído'));
     try {
       const agent = t.browser();

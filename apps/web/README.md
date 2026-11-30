@@ -15,7 +15,9 @@ Ejecutar desde la raíz con `pnpm dev:web`.
 
 | Ruta | Contenido |
 | --- | --- |
-| `/alertas` | Consulta ciudadana, sin sesión. `/` redirige aquí |
+| `/` | Portada pública con acceso a la consulta, verificación y laboratorio |
+| `/alertas` | Consulta ciudadana, sin sesión |
+| `/v` | Verificación de una alerta recibida por enlace o código QR |
 | `/admin` | Panel con sesión (usuarios, borradores, auditoría). `/panel` y sus subrutas redirigen aquí |
 | `/login` | Inicio de sesión del personal |
 | `/laboratorio/criptografia` | Laboratorio de verificación de firmas |

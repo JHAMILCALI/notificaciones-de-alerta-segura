@@ -1,6 +1,7 @@
 import { LoginRequestSchema } from '@alertasegura/shared'
 import { useState, type FormEvent } from 'react'
-import { Navigate, useLocation, useNavigate } from 'react-router'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router'
+import { Icon } from '../../components/Icon.tsx'
 import { useAuth } from './auth-context.ts'
 import { loginErrorMessage } from './login-messages.ts'
 
@@ -47,7 +48,8 @@ export function LoginPage() {
   }
 
   return (
-    <section className="card narrow" aria-labelledby="login-title">
+    <div className="login-layout"><aside className="login-aside"><img src="/logo-alertasegura.png" alt="" /><span>Acceso institucional</span><h2>Gestiona alertas con confianza.</h2><p>Espacio de trabajo para el personal autorizado de AlertaSegura.</p><div><Icon name="shield" /> Acceso protegido y auditable</div></aside><section className="card login-card" aria-labelledby="login-title">
+      <span className="page-kicker"><Icon name="lock" /> Área de acceso</span>
       <h1 id="login-title">Iniciar sesión</h1>
       <p className="muted">Acceso para personal autorizado (administradores, emisores y auditores).</p>
       <form onSubmit={(event) => void onSubmit(event)} noValidate>
@@ -87,6 +89,12 @@ export function LoginPage() {
           {submitting ? 'Ingresando…' : 'Ingresar'}
         </button>
       </form>
-    </section>
+      <p className="login-recovery">
+        <Link to="/recuperar">¿Olvidaste tu contraseña?</Link>
+      </p>
+      <p className="login-recovery">
+        ¿Aún no tienes cuenta? <Link to="/registro">Crear cuenta</Link>
+      </p>
+    </section></div>
   )
 }

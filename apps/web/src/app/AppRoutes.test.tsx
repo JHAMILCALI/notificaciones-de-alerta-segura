@@ -1,4 +1,5 @@
 import { screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { errorResponse, jsonResponse, makeFetch, renderApp, USER_ID } from '../test/helpers.tsx'
 
@@ -21,9 +22,10 @@ function fetchFor(user: typeof issuer | null) {
 }
 
 describe('rutas de la PWA (D-3)', () => {
-  it('/ redirige a /alertas (consulta ciudadana, sin sesión)', async () => {
+  it('/ muestra la portada y conecta con la consulta ciudadana', async () => {
     renderApp({ fetchMock: fetchFor(null), route: '/' })
-    expect(await screen.findByRole('heading', { name: 'Consulta ciudadana' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /Alertas verificadas, información confiable/i })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Consultar alertas' })).toHaveAttribute('href', '/alertas')
   })
 
   it('/alertas muestra la consulta ciudadana sin pedir sesión', async () => {
@@ -66,5 +68,17 @@ describe('rutas de la PWA (D-3)', () => {
     renderApp({ fetchMock: fetchFor(issuer), route: '/alertas' })
     expect(await screen.findByRole('link', { name: 'Panel' })).toHaveAttribute('href', '/admin')
     expect(screen.getByRole('link', { name: 'Alertas' })).toHaveAttribute('href', '/alertas')
+  })
+
+  it('el menú móvil se abre y se cierra al navegar', async () => {
+    const user = userEvent.setup()
+    renderApp({ fetchMock: fetchFor(null), route: '/' })
+    const toggle = screen.getByRole('button', { name: 'Abrir menú' })
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    await user.click(toggle)
+    expect(screen.getByRole('button', { name: 'Cerrar menú' })).toHaveAttribute('aria-expanded', 'true')
+    await user.click(screen.getByRole('link', { name: 'Verificar' }))
+    expect(await screen.findByRole('heading', { name: 'Verificar una alerta recibida' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Abrir menú' })).toHaveAttribute('aria-expanded', 'false')
   })
 })

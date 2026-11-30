@@ -1,17 +1,27 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import type { Request } from 'express';
-import { AuditOutcome, Prisma } from '@alertasegura/database';
+import {
+  appendToChain,
+  AuditOutcome,
+  Prisma,
+  verifyChain,
+  type AuditDbRow,
+} from '@alertasegura/database';
 import type {
   AuditAction,
   AuditEntry,
   AuditOutcome as AuditOutcomeValue,
+  AuditVerifyResponse,
 } from '@alertasegura/shared';
+import { APP_CONFIG } from '../../config/config.module';
+import type { AppConfig } from '../../config/env';
 import { PrismaService } from '../../database/prisma.service';
 import { clientIp, userAgentOf } from '../../common/http/request-context';
 
 const FORBIDDEN_KEY =
   /pass(word)?|token|cookie|secret|authorization|hash|csrf/i;
 const MAX_DEPTH = 4;
+const VERIFY_PAGE = 500;
 
 /** Elimina cualquier clave que pueda contener credenciales; el metadata nunca debe llevarlas. */
 export function sanitizeMetadata(
@@ -58,7 +68,10 @@ export interface AuditRecord {
 export class AuditService {
   private readonly logger = new Logger(AuditService.name);
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    @Inject(APP_CONFIG) private readonly config: AppConfig,
+  ) {}
 
   /**
    * Registra un evento. Si la escritura falla, el error va al log del proceso y la petición
@@ -66,7 +79,7 @@ export class AuditService {
    */
   async record(entry: AuditRecord): Promise<void> {
     try {
-      await this.prisma.auditLog.create({ data: this.toData(entry) });
+      await this.prisma.$transaction((tx) => this.append(tx, entry));
     } catch (error) {
       this.logger.error(
         `FALLO DE AUDITORIA action=${entry.action} outcome=${entry.outcome} actor=${entry.actorId ?? '-'}: ` +
@@ -84,7 +97,14 @@ export class AuditService {
     tx: Prisma.TransactionClient,
     entry: AuditRecord,
   ): Promise<void> {
-    await tx.auditLog.create({ data: this.toData(entry) });
+    await this.append(tx, entry);
+  }
+
+  private async append(
+    tx: Prisma.TransactionClient,
+    entry: AuditRecord,
+  ): Promise<void> {
+    await appendToChain(tx, this.config.auditHmacKey, this.toData(entry));
   }
 
   private toData(entry: AuditRecord): Prisma.AuditLogUncheckedCreateInput {
@@ -115,6 +135,44 @@ export class AuditService {
       targetId: row.targetId,
       ip: row.ip,
       metadata: (row.metadata ?? {}) as Record<string, unknown>,
+      // Las filas anteriores a la cadena (mac nulo) no tienen posición en ella (E-5).
+      seq: row.mac ? row.seq.toString() : null,
+      mac: row.mac,
     }));
+  }
+
+  /** Recorre AuditLog por seq en páginas (keyset), como `pnpm audit:verify`, sin cargar toda la tabla. */
+  private async *chainRows(): AsyncGenerator<AuditDbRow> {
+    let after = BigInt(-1);
+    for (;;) {
+      const rows = await this.prisma.auditLog.findMany({
+        where: { seq: { gt: after } },
+        orderBy: { seq: 'asc' },
+        take: VERIFY_PAGE,
+      });
+      for (const row of rows) {
+        yield { ...row, seq: row.seq.toString(), outcome: String(row.outcome) };
+      }
+      const last = rows[rows.length - 1];
+      if (rows.length < VERIFY_PAGE || !last) return;
+      after = last.seq;
+    }
+  }
+
+  // shortcut: recorre toda la cadena dentro de la petición y sin checkpoints (esos viven en un archivo externo
+  // a la base); con millones de filas hay que moverlo a un trabajo en segundo plano.
+  async verify(): Promise<AuditVerifyResponse> {
+    const report = await verifyChain(
+      this.chainRows(),
+      this.config.auditHmacKey,
+    );
+    return {
+      ...report,
+      at: new Date().toISOString(),
+      aviso:
+        report.checkpoints.total === 0
+          ? 'Sin checkpoints externos: esta comprobación no detecta que alguien haya truncado el final de la bitácora. Usa `pnpm audit:checkpoint` y `pnpm audit:verify` desde un equipo de confianza.'
+          : null,
+    };
   }
 }

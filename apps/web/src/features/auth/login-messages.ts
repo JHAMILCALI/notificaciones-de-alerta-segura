@@ -16,6 +16,10 @@ export function loginErrorMessage(error: unknown): string {
     if (error.status === 401 || error.code === 'INVALID_CREDENTIALS') {
       return 'Correo o contraseña incorrectos.'
     }
+    // Solo llega con la contraseña correcta: quien se acaba de registrar debe saber que falta la aprobación.
+    if (error.code === 'ACCOUNT_PENDING') {
+      return 'Tu cuenta fue recibida y está pendiente de aprobación. Un administrador debe activarla antes de que puedas entrar.'
+    }
     if (error.code === 'CSRF_INVALID') {
       return 'No se pudo validar la solicitud de seguridad. Recarga la página e inténtalo de nuevo.'
     }

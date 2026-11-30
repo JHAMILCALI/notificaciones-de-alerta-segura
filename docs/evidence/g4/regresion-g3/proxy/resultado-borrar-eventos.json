@@ -1,0 +1,26 @@
+{
+  "at": "2026-11-08T23:55:16.364Z",
+  "mode": "borrar-eventos",
+  "proxy": "http://localhost:8543",
+  "direct": "http://localhost:5300",
+  "rootDir": "C:\\Users\\ASUS_TUF/.alertasegura-lab/root",
+  "steps": [
+    {
+      "step": "La raíz anclada del bundle no cambia: el JS servido por el proxy es idéntico al directo y contiene la raíz esperada",
+      "result": "OK",
+      "observed": "sha256 041aed6ebc4b56c8… (igual al directo); contiene x/y de la raíz: true"
+    },
+    {
+      "step": "P06b borrar-eventos: sin eventos la alerta cancelada sigue CANCELADA por el ESTADO firmado",
+      "result": "OK",
+      "observed": "Cancelada; «ESTADO firmado indica CANCELADA»; «Sin eventos recibidos»",
+      "screenshot": "borrar-eventos-01-cancelada-sin-eventos.png"
+    },
+    {
+      "step": "Sin errores inesperados en la consola",
+      "result": "OK",
+      "observed": "2 errores esperados"
+    }
+  ],
+  "status": "APROBADO"
+}

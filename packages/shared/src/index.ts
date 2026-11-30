@@ -2,6 +2,7 @@
 export * from './constants/bolivia.js';
 export * from './constants/http.js';
 export * from './constants/roles.js';
+export * from './constants/verificacion.js';
 export * from './schemas/alerts.js';
 export * from './schemas/audit.js';
 export * from './schemas/auth.js';

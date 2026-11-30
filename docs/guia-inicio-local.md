@@ -12,15 +12,17 @@ Cada pieza depende de la anterior. Si una falla, las siguientes no funcionan:
         │
  2. PostgreSQL (contenedor)  la base de datos, dentro de Docker            puerto 5432 (o el de POSTGRES_PORT)
         │
- 3. Migraciones              crean las tablas en la base vacía
+ 3. Migraciones + rol app     crean las tablas y el rol alertasegura_app (pnpm db:deploy, pnpm db:roles)
         │
  4. Seed                     crea los usuarios para iniciar sesión
         │
- 5. API NestJS               lee y escribe en la base                       http://localhost:3000/api/v1
+ 4 bis. Firmante + manifiesto  firma las alertas; el manifiesto dice qué claves son de confianza
+        │
+ 5. API NestJS               lee y escribe en la base y pide firmas         http://localhost:3000/api/v1
         │
  6. Web React (Vite)         la interfaz; envía todo /api a la API          http://localhost:5173
         │
- 7. Navegador                inicias sesión
+ 7. Navegador                inicias sesión (/admin) o consultas alertas verificadas (/alertas)
 ```
 
 Antes de todo eso, **solo la primera vez**, hay que preparar el proyecto: dependencias, `.env` y compilación de los
@@ -71,7 +73,13 @@ Abre `.env` y cambia **solo** esto:
    ```bash
    node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
    ```
-5. `SEED_ADMIN_PASSWORD=`, `SEED_AUDITOR_PASSWORD=`, `SEED_ISSUER1_PASSWORD=`, `SEED_ISSUER2_PASSWORD=` → las contraseñas
+5. `AUDIT_HMAC_KEY=` → la clave de la cadena HMAC de la auditoría (semana 3). **La API no arranca sin ella** ni con el
+   valor de ejemplo. Genérala igual que `CSRF_SECRET`, pero con **otro** valor, y no la cambies después: con otra clave,
+   `pnpm audit:verify` daría por manipuladas todas las filas anteriores.
+   ```bash
+   node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
+   ```
+6. `SEED_ADMIN_PASSWORD=`, `SEED_AUDITOR_PASSWORD=`, `SEED_ISSUER1_PASSWORD=`, `SEED_ISSUER2_PASSWORD=` → las contraseñas
    con las que vas a entrar, **de 12 caracteres o más**. Anótalas.
 
 > **¿Tienes PostgreSQL instalado en Windows?** Ocupa el puerto 5432. Usa otro, por ejemplo 5433, en `POSTGRES_PORT=5433`
@@ -156,6 +164,41 @@ pnpm db:seed
 Si aparece `omitido`, falta esa contraseña en el `.env` o tiene menos de 12 caracteres: corrígela y repite este paso.
 El seed se puede repetir sin riesgo: no duplica ni modifica usuarios existentes.
 
+### 4 bis. Firmante y manifiesto de confianza (para publicar y verificar)
+
+Sin el firmante, publicar y cancelar responden **503**. Sin un manifiesto vigente, todas las alertas de `/alertas` salen
+**NO COMPROBABLE**.
+
+**Solo la primera vez en un equipo nuevo:** crea las claves del laboratorio. Ninguna clave privada entra en Git: la raíz
+se guarda en `~/.alertasegura-lab/root` y la del firmante en `secrets/`.
+
+```bash
+node tools/trust-cli/src/main.ts init-root
+node tools/trust-cli/src/main.ts keygen-signer --out secrets/signer
+node tools/trust-cli/src/main.ts export-root-public --out apps/web/src/trust/root.public.jwk.json   # ancla TU raíz en la PWA
+# ids de los emisores del seed (después del paso 4):
+docker exec infra-postgres-1 psql -U alertasegura -d alertasegura -tAc "SELECT string_agg(id::text, ',') FROM \"User\" WHERE role='ISSUER'"
+node tools/trust-cli/src/main.ts issue-manifest --version 1 --hours 24 --signer-jwk secrets/signer/public.jwk.json --issuers <ids> --out secrets/manifest.json
+```
+
+**Cada día de trabajo (o cada 24 h):** el manifiesto de demostración caduca, así que renuévalo:
+
+```bash
+pnpm trust:renew --hours 24 --out secrets/manifest.json
+```
+
+**Arranca el firmante** en su propia terminal, con PowerShell. En Git Bash la ruta de la named pipe se corrompe:
+
+```powershell
+$env:SIGNER_PRIVATE_KEY_PATH = "$PWD\secrets\signer\private.pem"; node apps\signer\dist\main.js
+```
+
+✅ Comprobación: imprime `{"level":"info","event":"listening","key_id":"…"}`. Antes, compílalo una vez con
+`pnpm --filter @alertasegura/signer build`.
+
+En el `.env`, pon en `TRUST_MANIFEST_FILE=` la **ruta absoluta** de `secrets/manifest.json` (por ejemplo
+`C:\…\alertasegura\secrets\manifest.json`). En Windows, `SIGNER_SOCKET_PATH` es `\\.\pipe\alertasegura-signer`.
+
 ### 5 y 6. Arranca la API y la web
 
 **Opción A — un solo comando (recomendada):**
@@ -198,10 +241,18 @@ Si responde `"database":"down"`, PostgreSQL no está en marcha (vuelve al paso 2
    | `emisor1@alertasegura.local` | `SEED_ISSUER1_PASSWORD` | Emisor | Crear y ver sus borradores |
    | `emisor2@alertasegura.local` | `SEED_ISSUER2_PASSWORD` | Emisor | Crear y ver sus borradores |
 
-3. Pulsa **Ingresar**. Llegas a `/panel` con tu nombre, rol, permisos y las secciones disponibles.
-4. Para salir, pulsa **Salir**.
+3. Pulsa **Ingresar**. Llegas a `/admin` con tu nombre, rol, permisos y las secciones disponibles.
+4. **Si entraste como emisor:** en **Borradores** crea uno (tipo, departamento, nivel, mensaje y vigencia) y pulsa
+   **Publicar**. Queda firmado. Para anularlo, pulsa **Cancelar**.
+5. Para salir, pulsa **Salir**.
 
-Sin iniciar sesión puedes ver el inicio (`/`) y el laboratorio criptográfico (`/laboratorio/criptografia`).
+**Sin iniciar sesión:**
+- **`/alertas`:** la consulta ciudadana. Cada alerta se **verifica en tu navegador** y muestra su estado (Vigente, Vencida,
+  Cancelada, Manipulada, No confiable o No comprobable). El detalle de cada una incluye el panel de evidencia.
+- **`/laboratorio/criptografia`:** el laboratorio criptográfico.
+
+El service worker del modo sin conexión solo se activa con la web de producción
+(`pnpm --filter @alertasegura/web build` y luego `vite preview`), no con `pnpm dev`.
 
 ---
 
@@ -222,6 +273,8 @@ Repite pasos de la primera vez solo en estos casos:
 | Llegaron migraciones nuevas (`packages/database/prisma/migrations`) | `pnpm db:deploy` y `pnpm db:roles` |
 | Necesitas una cuenta de emisor nueva (ya no hay alta por HTTP) | `pnpm --filter @alertasegura/database lab issuer:add --email correo@ejemplo.bo --name "Nombre"` (la contraseña se pide sin mostrarla, o va en `LAB_ISSUER_PASSWORD`) |
 | Añadiste una contraseña `SEED_*` que antes faltaba | `pnpm db:seed` |
+| Las alertas salen «No comprobable» y el manifiesto caducó (24 h) | `pnpm trust:renew --hours 24 --out secrets/manifest.json` |
+| Quieres comprobar que nadie manipuló la auditoría | `pnpm audit:checkpoint` (guarda un punto de control fuera de la BD) y `pnpm audit:verify` |
 
 ## Semana 2: todo en Docker (perfil `g2`)
 
@@ -258,6 +311,69 @@ base y el volumen del socket).
 **Pruebas de aislamiento incluidas:** `bash infra/scripts/p15-api-isolation.sh <contenedor-api>` (P15, lado API) y
 `pnpm --filter @alertasegura/database p07:evidence` (P07, con `DATABASE_URL` = el rol de la app).
 
+## Demostración pública con ngrok
+
+ngrok publica **un solo puerto**. Se expone la web (`vite preview`, puerto 5173), que ya reenvía `/api` a la API
+(puerto 3000), así el navegador ve un único origen HTTPS y las cookies de sesión (`SameSite=Strict`) siguen funcionando.
+La API y PostgreSQL **no** se exponen.
+
+```
+navegador ──HTTPS──▶ ngrok ──HTTP──▶ vite preview :5173 ──/api──▶ API :3000
+                  (X-Forwarded-For/Proto/Host)
+```
+
+**Antes de la primera vez** (una sola vez, fuera del repositorio):
+
+1. Instala ngrok y crea una cuenta gratuita. En el panel de ngrok, **Domains**, reclama tu **dominio estático gratuito**
+   (algo como `<nombre>.ngrok-free.app`; no cambia entre sesiones, así el `.env` no se toca cada vez).
+2. Guarda tu token en tu equipo: `ngrok config add-authtoken <TU_TOKEN>`. El token **nunca** va a Git, al `.env` ni a
+   capturas de pantalla.
+
+### 1. Cambia el `.env`
+
+Sustituye `<dominio>` por tu dominio estático (sin barra final):
+
+| Variable | Valor | Por qué |
+| --- | --- | --- |
+| `WEB_ORIGIN` | `https://<dominio>` | La API solo acepta peticiones de ese origen (`Origin`, CSRF). Con el origen `http://localhost:5173` el login por el túnel falla con `CSRF_INVALID`. |
+| `COOKIE_SECURE` | `true` | Las cookies pasan a `__Host-as_session` / `__Host-as_csrf` con `Secure`; el navegador las acepta porque el origen es HTTPS. |
+| `TRUST_PROXY` | `1` | ngrok es el único proxy delante: la API toma la IP real del cliente de `X-Forwarded-For`. Sin esto el límite por IP vería a todos como una sola IP (`127.0.0.1`); con un número mayor que el de proxies reales, un cliente podría falsear su IP. `true` equivale a `1`. |
+
+Reinicia la API (`pnpm dev:api`) para que lea los cambios. Antes de la demostración renueva el manifiesto de confianza
+(`pnpm trust:renew`; dura 24 h) y compila la web.
+
+### 2. Levanta la web y el túnel
+
+```powershell
+# Terminal 1: API (con el .env anterior)
+pnpm dev:api
+
+# Terminal 2: web compilada. WEB_ALLOWED_HOSTS permite SOLO ese host exacto además de localhost (sin comodines, sin «.dominio», sin https://).
+pnpm --filter @alertasegura/web build
+$env:WEB_ALLOWED_HOSTS = "<dominio>"
+pnpm --filter @alertasegura/web preview
+
+# Terminal 3: el túnel hacia el puerto de la web
+ngrok http --url=https://<dominio> 5173
+```
+
+Sin `WEB_ALLOWED_HOSTS`, Vite responde `Blocked request. This host is not allowed` al dominio de ngrok. En bash:
+`WEB_ALLOWED_HOSTS=<dominio> pnpm --filter @alertasegura/web preview`.
+
+✅ Comprobación: abre `https://<dominio>/login` (la versión gratuita muestra antes una página de aviso de ngrok; acepta
+y sigue), entra con un usuario del paso 7 y comprueba en las herramientas del navegador que las cookies empiezan por
+`__Host-` y llevan `Secure`.
+
+### 3. Aviso de exposición
+
+- Mientras el túnel está abierto, **cualquiera con la URL puede llegar al login** desde Internet. Usa contraseñas
+  fuertes (las `SEED_*` de ejemplo del paso 0.3 no sirven para esto) y crea los usuarios solo con lo que vas a
+  mostrar. No cargues datos reales.
+- **Apaga el túnel al terminar** (`Ctrl+C` en la terminal de ngrok) y, si cambiaste las contraseñas para la demo, rótalas.
+- No subas a Git el token de ngrok, el `.env` ni la URL de una sesión; el dominio estático es tuyo, no lo publiques en el repositorio.
+- Al terminar, devuelve `WEB_ORIGIN=http://localhost:5173`, `COOKIE_SECURE=false` y `TRUST_PROXY=false` para el
+  trabajo local con `pnpm dev`.
+
 ## Apagar (en orden inverso)
 
 1. `Ctrl+C` en la terminal (o terminales) de `pnpm dev`: detiene la web y la API.
@@ -274,7 +390,12 @@ base y el volumen del socket).
 | 3 | `P1000: Authentication failed` | La contraseña de `DATABASE_URL` no coincide con `POSTGRES_PASSWORD`. Si cambiaste la contraseña después de crear la base, la base conserva la antigua: vuelve a poner la original |
 | 3–4 | `Can't reach database server` | PostgreSQL no está arriba: repite el paso 2 |
 | 4 | `[seed] …: omitido` | Falta la contraseña de ese usuario o tiene menos de 12 caracteres |
-| 5 | La API se cierra con un error de configuración | Falta una variable en `.env` o `CSRF_SECRET` sigue con el valor de ejemplo |
+| 5 | La API se cierra con un error de configuración | Falta una variable en `.env`, o `CSRF_SECRET` o `AUDIT_HMAC_KEY` siguen con el valor de ejemplo |
+| 5 | Publicar o cancelar responde 503 `SIGNER_UNAVAILABLE` | El firmante no está en marcha (paso 4 bis) |
+| 5 | `/trust/manifest` responde 503 | `TRUST_MANIFEST_FILE` vacío o con una ruta que no existe (paso 4 bis) |
+| 7 | Todas las alertas salen «No comprobable» | El manifiesto caducó (renuévalo con `pnpm trust:renew`), o la raíz anclada en la web no es la que firmó el manifiesto (vuelve a hacer `export-root-public` y compila la web) |
+| 7 | Todas las alertas salen «No confiable» | Los emisores no figuran en `emisores_autorizados` del manifiesto (emítelo con sus `id`) |
+| 7 | Login desde la web: 403 `CSRF_INVALID` | La web corre en un puerto distinto de `WEB_ORIGIN` (por defecto, `http://localhost:5173`) |
 | 5 | `Cannot find module '@alertasegura/…'` o falta el cliente Prisma | Ejecuta `pnpm build:packages` (paso 0.4) |
 | 5 | `EADDRINUSE :3000` | Ya hay una API corriendo: ciérrala o usa esa |
 | 6 | `Port 5173 is already in use` | Ya hay una web de Vite abierta: ciérrala o usa esa |
@@ -291,6 +412,11 @@ pnpm test                 # pruebas unitarias
 pnpm test:e2e             # pruebas de la API contra PostgreSQL (usan su propia base temporal)
 pnpm test:g1              # aceptación de la semana 1 (P01, P02a, P02b, P09); tarda ~1 min
 pnpm test:cleanup         # muestra los borradores que dejaron las pruebas; añade -- --apply para borrarlos
+pnpm audit:verify         # cadena HMAC de la auditoría íntegra (exit 0)
 ```
 
-Resultados de referencia de la semana 1: [`docs/evidence/semana1-cumplimiento.md`](evidence/semana1-cumplimiento.md).
+Las pruebas en el navegador y por el proxy de las semanas 2 y 3 están en [`tests/security/README.md`](../tests/security/README.md).
+
+**Resultados de referencia:**
+[semana 1](evidence/semana1-cumplimiento.md) · [semana 2](evidence/semana2-cumplimiento.md) ·
+[semana 3](evidence/semana3-cumplimiento.md).

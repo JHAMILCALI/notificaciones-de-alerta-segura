@@ -9,6 +9,19 @@ export {
   type VerifyDocumentInput,
   type VerifyManifestInput,
 } from './documents.ts';
+export {
+  verifyAlerta,
+  type EventoVerificado,
+  type ResultadoAlerta,
+  type VerifyAlertaInput,
+} from './verify-alerta.ts';
+export {
+  COMPARTIBLE_MAX_CARACTERES,
+  COMPARTIBLE_MAX_EVENTOS,
+  decodeCompartible,
+  encodeCompartible,
+  type Compartible,
+} from './compartir.ts';
 export { canonicalize } from './canonicalize.ts';
 export {
   CanonicalizationError,

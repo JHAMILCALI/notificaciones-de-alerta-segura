@@ -1,8 +1,9 @@
-# Diagramas de comportamiento — AlertaSegura (semana 1)
+# Diagramas de comportamiento — AlertaSegura (semanas 1 a 3)
 
 Cómo se conectan y se comportan las piezas del sistema. Están dibujados con **Mermaid**, que GitHub y VS Code (con la
 extensión *Markdown Preview Mermaid Support*) muestran como gráficos. Todos reflejan el código real de la rama
-`feat/semana-1`.
+`feat/semana-3`: los 1–6 y 8–11 no cambiaron desde la semana 1; el 7, el 12, el 13 y el 14 se actualizaron, y del 15 al 17
+son nuevos.
 
 > **Versión editable en Excalidraw:** [`diagramas/alertasegura-arquitectura.excalidraw`](diagramas/alertasegura-arquitectura.excalidraw)
 > (ábrelo en https://excalidraw.com con *Abrir* o arrastrándolo). Vista previa:
@@ -17,14 +18,17 @@ extensión *Markdown Preview Mermaid Support*) muestran como gráficos. Todos re
 | 4 | [Carga de la PWA y obtención del token CSRF](#4-carga-de-la-pwa-y-obtención-del-token-csrf) | Secuencia |
 | 5 | [Inicio de sesión](#5-inicio-de-sesión) | Secuencia |
 | 6 | [Crear un borrador](#6-crear-un-borrador) | Secuencia |
-| 7 | [Intento de publicar (P02a, P02b)](#7-intento-de-publicar-p02a-p02b) | Secuencia |
+| 7 | [Publicar una alerta firmada (P02a, P02b, publicación atómica)](#7-publicar-una-alerta-firmada-p02a-p02b-publicación-atómica) | Secuencia |
 | 8 | [Rate limiting (P09)](#8-rate-limiting-p09) | Secuencia |
 | 9 | [Cierre de sesión](#9-cierre-de-sesión) | Secuencia |
 | 10 | [Ciclo de vida de una sesión](#10-ciclo-de-vida-de-una-sesión) | Estados |
 | 11 | [Laboratorio criptográfico (P13)](#11-laboratorio-criptográfico-p13) | Secuencia |
 | 12 | [Roles y permisos](#12-roles-y-permisos) | Componentes |
 | 13 | [Modelo de datos](#13-modelo-de-datos) | Entidad-relación |
-| 14 | [Auditoría append-only](#14-auditoría-append-only) | Secuencia |
+| 14 | [Auditoría append-only con cadena HMAC (P08, P08b)](#14-auditoría-append-only-con-cadena-hmac-p08-p08b) | Secuencia |
+| 15 | [Cancelación y estado firmado (P02c, P06)](#15-cancelación-y-estado-firmado-p02c-p06) | Secuencia |
+| 16 | [Verificación en la PWA (P03, P04, P05, P06, P06b, P11)](#16-verificación-en-la-pwa-p03-p04-p05-p06-p06b-p11) | Actividad |
+| 17 | [Modo sin conexión (P10)](#17-modo-sin-conexión-p10) | Secuencia |
 
 ---
 
@@ -33,38 +37,41 @@ extensión *Markdown Preview Mermaid Support*) muestran como gráficos. Todos re
 ```mermaid
 flowchart LR
     subgraph Navegador["🌐 Navegador (Chrome)"]
-        UI["PWA React 19<br/>apps/web"]
+        UI["PWA React 19<br/>/alertas · /admin"]
+        SW["Service worker<br/>solo el shell"]
+        VE["verifyAlerta<br/>+ raíz anclada"]
         WC["Web Crypto<br/>crypto.subtle"]
         CK[("Cookies HttpOnly<br/>as_session · as_csrf")]
+        LS[("localStorage<br/>versión máx. del manifiesto<br/>última respuesta firmada")]
     end
 
-    subgraph Vite["Vite dev server :5173"]
+    subgraph Vite["Vite :5173"]
         PX["Proxy /api → :3000"]
     end
 
-    subgraph API["API NestJS :3000 · /api/v1"]
+    subgraph API["API NestJS :3000 · /api/v1 (usuario 10002)"]
         G["Guards globales<br/>rate limit → auth → CSRF → Zod → RBAC"]
-        M["Módulos<br/>auth · users · drafts · audit · health"]
-        PR["PrismaService<br/>@prisma/adapter-pg"]
+        M["Módulos<br/>auth · users · drafts · alerts · trust · audit"]
+        SC["Cliente del firmante"]
+        PR["PrismaService<br/>rol alertasegura_app"]
     end
+
+    SIG["Firmante aislado<br/>(usuario 10001)<br/>única copia de la clave privada"]
+    CLI["trust-cli offline<br/>raíz fuera del repo"]
+    MAN[("manifest.json<br/>firmado por la raíz")]
 
     subgraph Docker["🐳 Docker"]
-        DB[("PostgreSQL 17<br/>User · Session · Draft · AuditLog")]
-    end
-
-    subgraph Paquetes["packages/"]
-        SH["shared<br/>Zod, roles, permisos"]
-        VE["verification<br/>JCS + ECDSA P-256"]
-        DA["database<br/>Prisma + Argon2id"]
+        DB[("PostgreSQL 17<br/>borradores · alertas, eventos y estados inmutables<br/>auditoría con cadena HMAC")]
     end
 
     UI -- "fetch /api/v1/..." --> PX
     PX --> G --> M --> PR -- "SQL" --> DB
+    M --> SC -- "socket Unix / named pipe" --> SIG
+    CLI --> MAN --> M
     CK -. "enviadas solas por el navegador" .-> PX
     UI --> VE --> WC
-    UI -. importa .-> SH
-    M -. importa .-> SH
-    PR -. importa .-> DA
+    UI --- LS
+    SW -. "cachea solo HTML/JS/CSS" .-> UI
 ```
 
 **Cómo se lee:**
@@ -72,7 +79,10 @@ flowchart LR
   navegador todo tiene el mismo origen, no hace falta CORS.
 - **Cookies:** son `HttpOnly`, así que el JavaScript de la PWA no puede leerlas; el navegador las adjunta solo.
 - **Base de datos:** la API es la única que habla con PostgreSQL.
-- **Verificación de firmas:** ocurre en el navegador con Web Crypto. El frontend nunca tiene una clave privada.
+- **Verificación de firmas:** ocurre en el navegador con Web Crypto, contra la clave pública raíz que va **dentro del
+  bundle**. El frontend nunca tiene una clave privada.
+- **Firma:** solo el firmante aislado lee la clave privada. La API le pide firmas por un socket y no puede leer la clave (P15).
+- **Confianza:** la única fuente de confianza es el manifiesto firmado por la raíz offline (`trust-cli`).
 
 ---
 
@@ -248,17 +258,20 @@ sequenceDiagram
 
 ---
 
-## 7. Intento de publicar (P02a, P02b)
+## 7. Publicar una alerta firmada (P02a, P02b, publicación atómica)
 
-En la semana 1 la publicación **se autoriza y se audita**, pero la firma real llega en la semana 2. Por eso, quien
-cumple todos los controles recibe **501**.
+Desde la semana 2, quien supera todos los controles **publica de verdad**:
+1. **Fuera de la transacción:** la API pide al firmante la firma de la ALERTA y la del ESTADO inicial.
+2. **En una sola transacción:** inserta la alerta, el estado, la auditoría y el cambio del borrador. Si algo falla, no
+   queda ninguna alerta sin firma.
 
 ```mermaid
 sequenceDiagram
     autonumber
     actor X as Quien intenta publicar
     participant A as API
-    participant DB as PostgreSQL
+    participant S as Firmante aislado
+    participant DB as PostgreSQL (rol app)
 
     X->>A: POST /drafts/:id/publish
 
@@ -272,12 +285,22 @@ sequenceDiagram
         A->>DB: AuditLog PUBLICATION_DENIED
         A-->>X: 403 FORBIDDEN
     else P02b · Emisor B con el borrador de A
-        A->>DB: SELECT Draft (ownerId ≠ B)
         A->>DB: AuditLog PUBLICATION_DENIED
         A-->>X: 403 FORBIDDEN
+    else Cuota de publicación agotada (T8)
+        A-->>X: 429 RATE_LIMITED
     else Emisor A, dueño, todo correcto
-        A->>DB: AuditLog PUBLICATION_AUTHORIZED
-        A-->>X: 501 PUBLICATION_NOT_IMPLEMENTED<br/>(la firma es de la semana 2)
+        A->>S: POST /sign ALERTA (tipo, zona, severidad, mensaje, emitida_en, expira_en)
+        S-->>A: payload_canonico (JCS) + hash + firma P1363 + key_id
+        A->>S: POST /sign ESTADO (VIGENTE, secuencia 0, +10 min)
+        S-->>A: sobre firmado
+        alt Firmante caído o con error
+            A->>DB: AuditLog PUBLICATION_FAILED
+            A-->>X: 503 SIGNER_UNAVAILABLE (no se escribió nada)
+        else Firmas correctas
+            A->>DB: BEGIN · INSERT AlertaPublicada (bytes exactos) · INSERT EstadoAlerta<br/>UPDATE Draft → PUBLISHED · INSERT AuditLog ALERT_PUBLISHED · COMMIT
+            A-->>X: 201 { alerta: sobres firmados }
+        end
     end
 ```
 
@@ -416,100 +439,132 @@ flowchart LR
 ```mermaid
 flowchart LR
     ADMIN(["👤 ADMIN"]) --> P1["users:read"]
-    ADMIN --> P2["issuers:provision"]
     ADMIN --> P3["audit:read"]
     ISSUER(["👤 ISSUER<br/>emisor1 / emisor2"]) --> P4["drafts:create"]
     ISSUER --> P5["drafts:read-own"]
     ISSUER --> P6["alerts:publish"]
+    ISSUER --> P8["alerts:cancel"]
     AUDITOR(["👤 AUDITOR"]) --> P3
-    CIUD(["👤 Ciudadano<br/>(sin sesión)"]) --> P7["/ y /laboratorio<br/>(público)"]
+    CIUD(["👤 Ciudadano<br/>(sin sesión)"]) --> P7["/alertas · /alertas/:id<br/>/laboratorio (públicos)"]
+    LAB(["🧪 Responsable del laboratorio"]) --> P9["pnpm lab issuer:add<br/>trust-cli (raíz offline)"]
 
     P1 --> R1["GET /admin/users"]
-    P2 --> R2["POST /admin/issuers"]
     P3 --> R3["GET /audit"]
     P4 --> R4["POST /drafts"]
     P5 --> R5["GET /drafts · GET /drafts/:id<br/>+ propiedad"]
-    P6 --> R6["POST /drafts/:id/publish<br/>+ propiedad"]
+    P6 --> R6["POST /drafts/:id/publish<br/>+ propiedad + cuota"]
+    P8 --> R8["POST /alerts/:id/cancel<br/>+ propiedad (P02c)"]
+    P7 --> R7["GET /alerts · GET /alerts/:id<br/>GET /trust/manifest"]
 ```
 
-El ADMIN **no** tiene `alerts:publish`: separación de funciones, porque quien gestiona usuarios no puede emitir alertas.
+**El ADMIN no publica ni cancela,** por separación de funciones: quien gestiona usuarios no emite alertas. Desde la
+semana 2 (D-1) tampoco da de alta emisores: lo hace el responsable del laboratorio con un comando local auditado.
 
 ---
 
 ## 13. Modelo de datos
 
+Versión completa y editable: [`diagramas/alertasegura-base-de-datos.excalidraw`](diagramas/alertasegura-base-de-datos.excalidraw)
+y la explicación de cada tabla en [`database/README.md`](database/README.md).
+
 ```mermaid
 erDiagram
     User ||--o{ Session : "tiene"
     User ||--o{ Draft : "es dueño de"
+    User ||--o{ AlertaPublicada : "emite"
     User |o--o{ User : "creó (createdById)"
+    Draft |o--o| AlertaPublicada : "se publica como"
+    AlertaPublicada ||--o| EventoAlerta : "cancelada por (alertaId, hashAlerta)"
+    AlertaPublicada ||--o{ EstadoAlerta : "estados firmados"
 
     User {
         uuid id PK
         string email UK "minúsculas"
-        string displayName
         string passwordHash "Argon2id"
         Role role "ADMIN | ISSUER | AUDITOR"
-        UserStatus status "ACTIVE | DISABLED"
-        uuid createdById FK
     }
     Session {
         uuid id PK
         string tokenHash UK "SHA-256 del token"
         uuid userId FK
-        timestamptz lastSeenAt "inactividad 30 min"
         timestamptz expiresAt "absoluta 8 h"
-        timestamptz revokedAt "logout / rotación"
-        string ip
-        string userAgent
     }
     Draft {
         uuid id PK
-        string title
-        string body
-        Severity severity "INFO | WARNING | CRITICAL"
-        DraftStatus status "DRAFT"
+        TipoAlerta tipo "14 fenómenos de Bolivia"
+        Departamento departamento "9 departamentos"
+        NivelAlerta severidad "AMARILLA | NARANJA | ROJA"
+        int vigenciaHoras "1 a 72"
+        DraftStatus status "DRAFT | PUBLISHED"
         uuid ownerId FK
+    }
+    AlertaPublicada {
+        uuid id PK
+        uuid emisorId FK
+        bytea payloadCanonico "bytes JCS exactos (inmutable)"
+        string hashPayload UK
+        string firma "P1363 base64url"
+        string keyId
+    }
+    EventoAlerta {
+        uuid id PK
+        uuid alertaId FK "una por alerta"
+        string hashAlerta FK
+        bytea payloadCanonico
+        string firma
+    }
+    EstadoAlerta {
+        uuid id PK
+        uuid alertaId FK
+        int secuencia
+        bytea payloadCanonico
+        timestamptz expiresAt "10 min como máximo"
+    }
+    ClavePublica {
+        string keyId PK
+        json jwk "solo pública"
     }
     AuditLog {
         uuid id PK
-        timestamptz occurredAt
+        bigint seq UK "cadena HMAC"
+        string prevMac
+        string mac
         string action
-        AuditOutcome outcome "SUCCESS | DENIED | FAILURE"
         uuid actorId "sin FK a propósito"
-        string targetType
-        string targetId
-        json metadata
     }
 ```
 
 `AuditLog` no tiene clave foránea hacia `User`, para que la evidencia sobreviva aunque cambie la tabla de usuarios.
+`ClavePublica` es solo un inventario: la confianza la da el manifiesto firmado.
 
 ---
 
-## 14. Auditoría append-only
+## 14. Auditoría append-only con cadena HMAC (P08, P08b)
 
 ```mermaid
 sequenceDiagram
     autonumber
     participant A as API (AuditService)
-    participant T as Trigger PostgreSQL
     participant L as AuditLog
-    actor X as Atacante con acceso a la BD
+    actor X as Atacante con el rol propietario
+    participant CP as Checkpoint externo<br/>(~/.alertasegura-lab)
+    participant V as pnpm audit:verify
 
-    A->>L: INSERT (login, logout, altas, denegaciones, 429…)
-    L-->>A: ✅ insertado
+    A->>L: BEGIN · pg_advisory_xact_lock · lee el último mac
+    A->>L: INSERT fila con seq = máx + 1, prevMac,<br/>mac = HMAC(AUDIT_HMAC_KEY, prevMac ‖ JCS(fila)) · COMMIT
+    Note over A,L: Rol app: solo SELECT/INSERT · triggers bloquean UPDATE/DELETE/TRUNCATE
 
-    X->>T: UPDATE AuditLog SET …
-    T-->>X: ❌ ERROR: append-only
-    X->>T: DELETE FROM AuditLog
-    T-->>X: ❌ ERROR: append-only
-    X->>T: TRUNCATE AuditLog
-    T-->>X: ❌ ERROR: append-only
-    Note over T,L: En la semana 3 se añade la cadena HMAC (P08)<br/>para detectar alteraciones incluso del superusuario
+    V->>CP: pnpm audit:checkpoint guarda {seq, mac, at}
+    X->>L: DISABLE TRIGGER · altera una fila · inserta otra falsa · borra el final
+    V->>L: recalcula toda la cadena con la clave
+    V->>CP: compara con el último checkpoint
+    V-->>V: BAD_MAC en la fila alterada y en la insertada · TRUNCATED → exit 1
 ```
 
-**Eventos que se registran en la semana 1:**
+**Qué detecta:** una fila alterada, una fila insertada sin la clave, huecos y, gracias al checkpoint, un truncamiento.
+**Límite:** sin checkpoint no se detecta el truncamiento del final; quien tenga la clave HMAC queda fuera de alcance.
+
+**Eventos que se registran:**
 
 | Evento | Cuándo |
 | --- | --- |
@@ -519,6 +574,99 @@ sequenceDiagram
 | `CSRF_REJECTED` | Falla el token CSRF o el `Origin` |
 | `ACCESS_DENIED` | Petición sin sesión a una ruta protegida, o rol sin permiso |
 | `RATE_LIMITED` | Se superó un límite (429) |
-| `ISSUER_PROVISIONED` | El ADMIN da de alta un emisor |
-| `DRAFT_CREATED` | Un emisor crea un borrador |
-| `PUBLICATION_DENIED` / `PUBLICATION_AUTHORIZED` | Intento de publicar denegado o autorizado |
+| `ISSUER_PROVISIONED` | El laboratorio da de alta un emisor (`lab-script`, desde la semana 2) |
+| `DRAFT_CREATED` / `DRAFT_UPDATED` | Un emisor crea o modifica un borrador |
+| `PUBLICATION_DENIED` | Intento de publicar denegado |
+| `ALERT_PUBLISHED` / `PUBLICATION_FAILED` | Publicación firmada o fallida (firmante no disponible) |
+| `ALERT_CANCELLED` / `CANCEL_DENIED` / `CANCEL_FAILED` | Cancelación aceptada, denegada (P02c) o fallida |
+| `AUDIT_CHAIN_GENESIS` | Fila génesis de la cadena HMAC (la inserta la migración) |
+| `PUBLICATION_AUTHORIZED` | Solo semana 1 (publicación 501); se conserva para leer registros antiguos |
+
+---
+
+## 15. Cancelación y estado firmado (P02c, P06)
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor E as Emisor
+    participant A as API
+    participant S as Firmante
+    participant DB as PostgreSQL
+
+    E->>A: POST /alerts/:id/cancel + CSRF
+    alt Otro emisor, ADMIN o AUDITOR (P02c)
+        A->>DB: AuditLog CANCEL_DENIED
+        A-->>E: 403 FORBIDDEN
+    else Ya cancelada
+        A-->>E: 409 CONFLICT
+    else Dueño
+        A->>S: firma EVENTO (accion CANCELACION, hash_alerta = hash de la alerta)
+        A->>S: firma ESTADO (CANCELADA, secuencia + 1, ultimo_evento_hash)
+        A->>DB: BEGIN · INSERT EventoAlerta · INSERT EstadoAlerta · INSERT AuditLog ALERT_CANCELLED · COMMIT
+        A-->>E: 201 { alerta con evento y estado CANCELADA }
+    end
+    Note over A,DB: GET /alerts/:id regenera el ESTADO (nueva fila firmada) cuando<br/>le quedan menos de 30 s, nunca modifica uno existente
+```
+
+---
+
+## 16. Verificación en la PWA (P03, P04, P05, P06, P06b, P11)
+
+`verifyAlerta()` (`packages/verification`) es una función pura: la PWA le pasa los sobres firmados que recibió, el
+manifiesto, la raíz anclada en el bundle, la hora y la versión máxima de manifiesto ya vista. La primera comprobación que
+falla decide el estado ([precedencia del plan, §3](plan-semana3.md)).
+
+```mermaid
+flowchart TD
+    IN(["Sobres de /alerts/:id + manifiesto<br/>(pueden venir alterados por un proxy)"]) --> M{"1 · Manifiesto firmado por la raíz anclada,<br/>versión ≥ la vista, vigente, sin fecha futura"}
+    M -- No --> NC1["NO COMPROBABLE<br/>(P11 manifiesto alterado, rollback)"]
+    M -- Sí --> F{"2 · Firma de la ALERTA sobre los bytes,<br/>hash, key_id y tipo_doc"}
+    F -- No --> MAN["MANIPULADA<br/>(P03, P11: mensaje o fecha alterados)"]
+    F -- Sí --> K{"3 · Clave en el manifiesto, no revocada<br/>y emisor autorizado (B1)"}
+    K -- No --> NCF["NO CONFIABLE<br/>(P04)"]
+    K -- Sí --> EV["4 · Verificar eventos:<br/>los falsos se rechazan y se muestran"]
+    EV --> C{"5 · ¿Evento de cancelación válido<br/>o ESTADO firmado CANCELADA?"}
+    C -- Sí --> CAN["CANCELADA<br/>(P06; P06b aunque borren los eventos)"]
+    C -- No --> V{"6 · ahora ≥ expira_en"}
+    V -- Sí --> VEN["VENCIDA<br/>(P05)"]
+    V -- No --> E{"7 · ESTADO válido, de esta alerta,<br/>secuencia coherente y fresco (≤ 10 min)"}
+    E -- No --> NC2["NO COMPROBABLE<br/>(P10; P06b pasado el replay)"]
+    E -- Sí --> VIG["✅ VIGENTE"]
+```
+
+El panel de evidencia del detalle (`/alertas/:id`) muestra cada una de estas comprobaciones con ✅ o ❌ y su motivo. La
+PWA **solo muestra el contenido** de una alerta cuya firma verificó con una clave de confianza.
+
+---
+
+## 17. Modo sin conexión (P10)
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor C as Ciudadano
+    participant P as PWA
+    participant SW as Service worker
+    participant LS as localStorage
+    participant A as API
+
+    C->>P: abre /alertas (con red)
+    SW->>SW: install: guarda solo index.html, JS, CSS e iconos
+    P->>A: GET /alerts y /trust/manifest (Cache-Control no-store, el SW no los toca)
+    A-->>P: sobres firmados
+    P->>LS: as_last_alerts = sobres firmados · as_manifest_version_max = v verificada
+    P->>P: verifyAlerta(...) → VIGENTE
+
+    Note over C,A: Se corta la red
+    C->>P: recarga
+    SW-->>P: shell desde la caché
+    P-xA: GET /alerts falla
+    P->>LS: lee la última respuesta guardada
+    P->>P: verifyAlerta(..., ahora real)
+    alt El ESTADO guardado sigue fresco (< 10 min)
+        P-->>C: VIGENTE, con aviso de copia guardada
+    else El ESTADO caducó
+        P-->>C: NO COMPROBABLE: nunca se afirma VIGENTE sin un estado fresco
+    end
+```

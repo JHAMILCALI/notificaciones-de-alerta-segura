@@ -218,3 +218,21 @@ describe('utilidades de prueba', () => {
     expect(envelope.payload_canonico).toBe(bytesToBase64Url(Buffer.from(canonicalize(doc), 'utf8')));
   });
 });
+
+describe('verifyManifest: issued_at futuro (H-1)', () => {
+  const ahora = new Date('2026-10-26T13:00:00Z');
+
+  it('rechaza un issued_at más allá de la tolerancia de reloj (5 min)', async () => {
+    const root = await makeKey();
+    const signer = await makeKey();
+    const { envelope } = await makeManifest(root, signer, { issuedAt: '2026-10-26T13:05:01Z', expiresAt: '2026-10-27T13:05:01Z' });
+    expect(await codeOf(verifyManifest({ envelope, rootJwk: root.jwk, ahora, versionMinima: 1 }))).toBe('MANIFEST_FUTURE');
+  });
+
+  it('acepta un issued_at dentro de la tolerancia (exactamente 5 min)', async () => {
+    const root = await makeKey();
+    const signer = await makeKey();
+    const { envelope } = await makeManifest(root, signer, { issuedAt: '2026-10-26T13:05:00Z', expiresAt: '2026-10-27T13:05:00Z' });
+    await expect(verifyManifest({ envelope, rootJwk: root.jwk, ahora, versionMinima: 1 })).resolves.toBeDefined();
+  });
+});

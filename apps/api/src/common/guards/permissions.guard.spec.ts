@@ -30,6 +30,9 @@ class Dummy {
   @DeniedAction('CANCEL_DENIED')
   cancel(): void {}
   @RequirePermissions('audit:read') auditRead(): void {}
+  @RequirePermissions('users:manage') usersManage(): void {}
+  @RequirePermissions('drafts:read-all') draftsReadAll(): void {}
+  @RequirePermissions('audit:verify') auditVerify(): void {}
   @RequirePermissions('drafts:create', 'alerts:publish') both(): void {}
   @AnyRole() any(): void {}
   @Public() open(): void {}
@@ -43,6 +46,9 @@ const handlerFor: Record<Permission, keyof Dummy> = {
   'alerts:publish': 'publish',
   'alerts:cancel': 'cancel',
   'audit:read': 'auditRead',
+  'users:manage': 'usersManage',
+  'drafts:read-all': 'draftsReadAll',
+  'audit:verify': 'auditVerify',
 };
 
 function setup() {
@@ -103,6 +109,26 @@ describe('RBAC: PermissionsGuard contra ROLE_PERMISSIONS', () => {
     await expect(
       guard.canActivate(context('publish', 'AUDITOR')),
     ).rejects.toBeInstanceOf(ApiException);
+  });
+
+  it('reparto acordado: ADMIN suspende cuentas y AUDITOR verifica la cadena; ninguno hace lo del otro', async () => {
+    const { guard, context } = setup();
+    const ok = (m: keyof Dummy, r: Role) => guard.canActivate(context(m, r));
+    await expect(ok('usersManage', 'ADMIN')).resolves.toBe(true);
+    await expect(ok('usersManage', 'AUDITOR')).rejects.toBeInstanceOf(
+      ApiException,
+    );
+    await expect(ok('auditVerify', 'AUDITOR')).resolves.toBe(true);
+    await expect(ok('auditVerify', 'ADMIN')).rejects.toBeInstanceOf(
+      ApiException,
+    );
+    for (const role of ['ADMIN', 'AUDITOR'] as const) {
+      await expect(ok('draftsReadAll', role)).resolves.toBe(true);
+      await expect(ok('usersRead', role)).resolves.toBe(true);
+    }
+    await expect(ok('draftsReadAll', 'ISSUER')).rejects.toBeInstanceOf(
+      ApiException,
+    );
   });
 
   it('una denegación de publicación se audita como PUBLICATION_DENIED', async () => {

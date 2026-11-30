@@ -1,24 +1,33 @@
 import {
   API_PREFIX,
   ApiErrorSchema,
+  AlertaListResponseSchema,
   AlertaResponseSchema,
   AuditListResponseSchema,
+  AuditVerifyResponseSchema,
   CreateDraftRequestSchema,
   CsrfResponseSchema,
+  TrustManifestResponseSchema,
   CSRF_HEADER,
   DraftListResponseSchema,
   DraftResponseSchema,
   LoginRequestSchema,
   LoginResponseSchema,
   MeResponseSchema,
+  RegisterRequestSchema,
+  RegisterResponseSchema,
+  UpdateUserStatusResponseSchema,
   UserListResponseSchema,
   type AlertaPublicada,
   type ApiErrorCode,
   type AuditListResponse,
+  type AuditVerifyResponse,
   type CreateDraftRequest,
   type Draft,
   type LoginRequest,
+  type RegisterRequest,
   type SessionUser,
+  type SignedEnvelope,
   type UserSummary,
 } from '@alertasegura/shared'
 
@@ -63,16 +72,30 @@ export interface ApiClientOptions {
 export interface ApiClient {
   csrf(): Promise<string>
   login(credentials: LoginRequest): Promise<SessionUser>
+  /** Público. Solicita una cuenta de emisor: queda PENDING hasta que un ADMIN la apruebe. No abre sesión. */
+  register(data: RegisterRequest): Promise<void>
   logout(): Promise<void>
   me(): Promise<SessionUser>
   listUsers(): Promise<UserSummary[]>
+  /** users:manage. Suspende (DISABLED) o reactiva (ACTIVE) una cuenta ajena. */
+  setUserStatus(userId: string, status: 'ACTIVE' | 'DISABLED'): Promise<UserSummary>
   listDrafts(): Promise<Draft[]>
+  /** drafts:read-all (ADMIN, AUDITOR e ISSUER). Solo lectura de los borradores de todos los emisores. */
+  listAllDrafts(): Promise<Draft[]>
   createDraft(input: CreateDraftRequest): Promise<Draft>
   /** Firma y publica el borrador (201). 409 si ya estaba publicado; 503 SIGNER_UNAVAILABLE sin efectos. */
   publishDraft(draftId: string): Promise<AlertaPublicada>
   /** Cancela una alerta propia (201): el servidor firma el evento y el nuevo estado. */
   cancelAlert(alertaId: string): Promise<AlertaPublicada>
+/** Público. Lista las alertas con sus sobres firmados: el estado lo calcula la PWA, no la API. */
+  listAlerts(limit?: number): Promise<AlertaPublicada[]>
+  /** Público. Una alerta con su ESTADO fresco (la API lo vuelve a firmar si caducó). */
+  getAlert(alertaId: string): Promise<AlertaPublicada>
+  /** Público. Manifiesto de confianza firmado por la raíz, tal como lo emitió la CLI. */
+  getTrustManifest(): Promise<SignedEnvelope>
   listAudit(limit?: number): Promise<AuditListResponse['entries']>
+  /** audit:verify (AUDITOR). Recalcula la cadena HMAC completa en el servidor. */
+  verifyAudit(): Promise<AuditVerifyResponse>
   /** Se invoca cuando una petición autenticada devuelve 401 UNAUTHENTICATED (sesión caducada). */
   onUnauthenticated(listener: () => void): () => void
   /** Solo para diagnóstico y pruebas: indica si hay un token CSRF en memoria. */
@@ -96,7 +119,7 @@ interface ResponseSchema<T> {
 }
 
 interface RequestOptions<T> {
-  method: 'GET' | 'POST'
+  method: 'GET' | 'POST' | 'PATCH'
   path: string
   body?: unknown
   /** Esquema Zod de la respuesta; sin esquema se espera 204/sin cuerpo. */
@@ -259,6 +282,12 @@ export function createApiClient(options: ApiClientOptions = {}): ApiClient {
       return result.user
     },
 
+    async register(data) {
+      const body = parseOrThrow(RegisterRequestSchema, data)
+      // Exige CSRF anónimo, igual que el login: `request` obtiene el token si falta.
+      await request({ method: 'POST', path: '/auth/register', body, schema: RegisterResponseSchema })
+    },
+
     async logout() {
       try {
         await request({ method: 'POST', path: '/auth/logout' })
@@ -277,8 +306,17 @@ export function createApiClient(options: ApiClientOptions = {}): ApiClient {
       return (await guarded({ method: 'GET', path: '/admin/users', schema: UserListResponseSchema })).users
     },
 
+    async setUserStatus(userId, status) {
+      const path = `/admin/users/${encodeURIComponent(userId)}/status`
+      return (await guarded({ method: 'PATCH', path, body: { status }, schema: UpdateUserStatusResponseSchema })).user
+    },
+
     async listDrafts() {
       return (await guarded({ method: 'GET', path: '/drafts', schema: DraftListResponseSchema })).drafts
+    },
+
+    async listAllDrafts() {
+      return (await guarded({ method: 'GET', path: '/drafts/all', schema: DraftListResponseSchema })).drafts
     },
 
     async createDraft(input) {
@@ -298,11 +336,29 @@ export function createApiClient(options: ApiClientOptions = {}): ApiClient {
       return (await guarded({ method: 'POST', path, body: {}, schema: AlertaResponseSchema })).alerta
     },
 
+    async listAlerts(limit) {
+      const query = limit === undefined ? '' : `?limit=${encodeURIComponent(String(limit))}`
+      return (await guarded({ method: 'GET', path: `/alerts${query}`, schema: AlertaListResponseSchema })).alertas
+    },
+
+    async getAlert(alertaId) {
+      const path = `/alerts/${encodeURIComponent(alertaId)}`
+      return (await guarded({ method: 'GET', path, schema: AlertaResponseSchema })).alerta
+    },
+
+    async getTrustManifest() {
+      return (await guarded({ method: 'GET', path: '/trust/manifest', schema: TrustManifestResponseSchema })).manifiesto
+    },
+
     async listAudit(limit) {
       const query = limit === undefined ? '' : `?limit=${encodeURIComponent(String(limit))}`
       return (
         await guarded({ method: 'GET', path: `/audit${query}`, schema: AuditListResponseSchema })
       ).entries
+    },
+
+    async verifyAudit() {
+      return guarded({ method: 'GET', path: '/audit/verify', schema: AuditVerifyResponseSchema })
     },
 
     onUnauthenticated(listener) {

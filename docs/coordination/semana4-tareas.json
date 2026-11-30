@@ -1,0 +1,165 @@
+{
+  "schemaVersion": 1,
+  "project": "AlertaSegura",
+  "integrationBranch": "feat/semana-4",
+  "sourcePlan": "docs/plan-semana4.md",
+  "statusFlow": ["pendiente", "lista", "en_curso", "revision", "aprobada", "bloqueada"],
+  "tasks": [
+    {
+      "id": "S4-00",
+      "status": "aprobada",
+      "title": "Criterio oficial y protocolo G4",
+      "owner": "codex_coordinador",
+      "priority": "ALTA",
+      "difficulty": "MEDIA",
+      "dependsOn": [],
+      "paths": ["docs/plan-semana4.md", "docs/coordination/semana4-tareas.json"],
+      "doneWhen": ["Criterio P12/P14 extraído de la propuesta o ausencia documentada", "Reloj, entorno y formato de evidencia definidos"]
+    },
+    {
+      "id": "S4-01",
+      "status": "aprobada",
+      "title": "Preparar rama y entornos aislados",
+      "owner": "codex_coordinador",
+      "priority": "ALTA",
+      "difficulty": "MEDIA",
+      "dependsOn": ["S4-00"],
+      "paths": [".worktrees/**", "docs/coordination/semana4-entornos.md"],
+      "doneWhen": ["Worktree y rama registrados por agente", "Puertos y bases sin conflicto", "Claves de prueba fuera de Git"]
+    },
+    {
+      "id": "S4-10",
+      "status": "aprobada",
+      "title": "Preparar 500 verificaciones firmadas",
+      "owner": "antigravity_preparacion",
+      "priority": "ALTA",
+      "difficulty": "MEDIA",
+      "dependsOn": ["S4-00", "S4-01"],
+      "paths": ["tests/performance/**", "docs/evidence/g4/p12/**"],
+      "doneWhen": ["500 entradas válidas y una alterada reproducibles", "Generación y firma fuera del tramo cronometrado", "No se guardan claves privadas en Git"]
+    },
+    {
+      "id": "S4-11",
+      "status": "aprobada",
+      "title": "Medir P12 individual y lote de 500",
+      "owner": "codex_rendimiento",
+      "priority": "ALTA",
+      "difficulty": "ALTA",
+      "dependsOn": ["S4-10"],
+      "paths": ["tests/performance/**", "docs/evidence/g4/p12/**"],
+      "doneWhen": ["Muestras y estadísticas p50, p95, máximo y total guardadas", "Entorno, commit y método registrados", "Cada verificación devuelve el estado esperado"]
+    },
+    {
+      "id": "S4-20",
+      "status": "aprobada",
+      "title": "Laboratorio de revocación y rotación P14",
+      "owner": "codex_confianza",
+      "priority": "ALTA",
+      "difficulty": "ALTA",
+      "dependsOn": ["S4-01"],
+      "paths": ["tools/trust-cli/**", "apps/signer/**", "apps/api/src/modules/trust/**", "tests/security/g4-trust*", "docs/evidence/g4/p14/laboratorio/**"],
+      "doneWhen": ["Manifiestos vN y vN+1 verificables con raíz temporal", "Clave A revocada y B activa", "API de laboratorio sirve el nuevo manifiesto sin tocar producción local"]
+    },
+    {
+      "id": "S4-21",
+      "status": "aprobada",
+      "title": "Medir P14 en la PWA",
+      "owner": "codex_navegador",
+      "priority": "ALTA",
+      "difficulty": "ALTA",
+      "dependsOn": ["S4-20"],
+      "paths": ["apps/web/**", "tests/security/g4-browser*", "docs/evidence/g4/p14/navegador/**"],
+      "doneWhen": ["t0 y fin de confianza en A registrados en varias corridas", "A revocada es NO CONFIABLE y B activa se acepta", "Rollback vN y cliente sin red probados", "Capturas y línea de tiempo entregadas"]
+    },
+    {
+      "id": "S4-22",
+      "status": "aprobada",
+      "title": "Corregir refresco del manifiesto si P14 falla",
+      "owner": "codex_navegador",
+      "priority": "ALTA",
+      "difficulty": "ALTA",
+      "condition": "Solo si S4-21 demuestra una ventana fuera del criterio aprobado",
+      "dependsOn": ["S4-21"],
+      "paths": ["apps/web/**", "tests/security/g4-browser*", "docs/evidence/g4/p14/navegador/**"],
+      "doneWhen": ["Corrección mínima con prueba de reloj controlado", "P14 repetida y comparada con la línea base", "Cambio de contrato aprobado por coordinador si fue necesario"]
+    },
+    {
+      "id": "S4-23",
+      "status": "aprobada",
+      "title": "Repetición independiente de P14",
+      "owner": "codex_coordinador",
+      "priority": "ALTA",
+      "difficulty": "ALTA",
+      "dependsOn": ["S4-21"],
+      "afterIfRun": ["S4-22"],
+      "paths": ["docs/evidence/g4/p14/revision/**"],
+      "doneWhen": ["P14 repetida en otro worktree", "Resultado y ventana contrastados con los del agente", "Riesgo residual descrito"]
+    },
+    {
+      "id": "S4-30",
+      "status": "aprobada",
+      "title": "Preparar regresión G1 a G3",
+      "owner": "antigravity_evidencia",
+      "priority": "ALTA",
+      "difficulty": "FACIL",
+      "dependsOn": ["S4-01"],
+      "paths": ["scripts/evidence/g4/**", "docs/evidence/g4/regresion-*/**"],
+      "doneWhen": ["Comandos existentes usan --out dentro de g4", "Ninguna evidencia histórica se sobrescribe", "Plan de entorno y precondiciones documentado"]
+    },
+    {
+      "id": "S4-31",
+      "status": "aprobada",
+      "title": "Ejecutar regresión y mapa P01 a P16",
+      "owner": "antigravity_evidencia",
+      "priority": "ALTA",
+      "difficulty": "MEDIA",
+      "dependsOn": ["S4-11", "S4-23", "S4-30"],
+      "paths": ["scripts/evidence/g4/**", "docs/evidence/g4/regresion-*/**", "docs/evidence/g4/borrador-reporte.md"],
+      "doneWhen": ["G1, G2 y G3 repetidos y salidas conservadas", "Cada P01–P16 y variante enlaza a prueba y resultado", "Fallas o ausencias marcadas como pendientes"]
+    },
+    {
+      "id": "S4-32",
+      "status": "aprobada",
+      "title": "Borrador de memoria y matriz final",
+      "owner": "antigravity_evidencia",
+      "priority": "ALTA",
+      "difficulty": "MEDIA",
+      "dependsOn": ["S4-31"],
+      "paths": ["docs/evidence/g4/borrador-reporte.md"],
+      "doneWhen": ["Matriz T1–T11 rastreable a evidencia", "Riesgos de replay, checkpoint y revocación explícitos", "Resultados históricos diferenciados de mediciones nuevas"]
+    },
+    {
+      "id": "S4-40",
+      "status": "aprobada",
+      "title": "Integrar y decidir GATE G4",
+      "owner": "codex_coordinador",
+      "priority": "ALTA",
+      "difficulty": "ALTA",
+      "dependsOn": ["S4-11", "S4-23", "S4-32"],
+      "paths": ["docs/evidence/semana4-cumplimiento.md", "docs/threat-model/README.md", "README.md"],
+      "doneWhen": ["Diff y secretos revisados", "Pruebas decisivas repetidas", "P01–P16 con evidencia enlazada", "Veredicto G4 y límites escritos"]
+    },
+    {
+      "id": "S4-41",
+      "status": "aprobada",
+      "title": "Guion y recorrido de defensa",
+      "owner": "antigravity_evidencia",
+      "priority": "MEDIA",
+      "difficulty": "FACIL",
+      "dependsOn": ["S4-40"],
+      "paths": ["docs/evidence/g4/defensa/**"],
+      "doneWhen": ["Guion reproduce P12 y P14 sin secretos", "Cada afirmación de la defensa enlaza a evidencia"]
+    },
+    {
+      "id": "S4-42",
+      "status": "aprobada",
+      "title": "Preparar demo HTTPS con ngrok",
+      "owner": "antigravity_evidencia",
+      "priority": "MEDIA",
+      "difficulty": "MEDIA",
+      "dependsOn": ["S4-40"],
+      "paths": ["docs/evidence/g4/defensa/**", "apps/web/vite.config.ts", ".env.example"],
+      "doneWhen": ["WEB_ORIGIN, COOKIE_SECURE, TRUST_PROXY y allowedHosts explicados", "No se versiona token ni URL efímera", "Comprobación local sin exponer datos reales"]
+    }
+  ]
+}

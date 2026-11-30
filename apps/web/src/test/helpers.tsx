@@ -67,9 +67,9 @@ export function makeFetch(handler: (call: RecordedCall) => Response | Promise<Re
   return mock
 }
 
-export function renderApp(options: { fetchMock: FetchMock; route?: string }): { client: ApiClient } {
+export function renderApp(options: { fetchMock: FetchMock; route?: string }): { client: ApiClient; unmount: () => void } {
   const client = createApiClient({ fetch: options.fetchMock })
-  render(
+  const { unmount } = render(
     <ApiContext.Provider value={client}>
       <MemoryRouter initialEntries={[options.route ?? '/']}>
         <AuthProvider>
@@ -78,5 +78,5 @@ export function renderApp(options: { fetchMock: FetchMock; route?: string }): { 
       </MemoryRouter>
     </ApiContext.Provider>,
   )
-  return { client }
+  return { client, unmount }
 }

@@ -1,0 +1,160 @@
+{
+  "at": "2026-11-01T17:22:14.531Z",
+  "browser": "Google Chrome 156.0.8078.74 (headless)",
+  "web": "http://localhost:4373",
+  "estados": {
+    "VIGENTE": "07-estado-1-vigente.png",
+    "CANCELADA": "09-estado-2-cancelada.png",
+    "VENCIDA": "10-estado-3-vencida.png",
+    "MANIPULADA": "11-estado-4-manipulada.png",
+    "NO_CONFIABLE": "12-estado-5-no-confiable.png",
+    "NO_COMPROBABLE": "13-estado-6-no-comprobable.png"
+  },
+  "steps": [
+    {
+      "step": "«/» redirige a /alertas (consulta ciudadana)",
+      "result": "OK",
+      "observed": "Alertas oficiales verificables",
+      "screenshot": "01-inicio-alertas.png"
+    },
+    {
+      "step": "/panel sin sesión termina en /login",
+      "result": "OK",
+      "observed": "http://localhost:4373/login",
+      "screenshot": "02-panel-sin-sesion-redirige.png"
+    },
+    {
+      "step": "Contraseña errónea: mensaje genérico (401)",
+      "result": "OK",
+      "observed": "Correo o contraseña incorrectos.",
+      "screenshot": "03-login-error-generico.png"
+    },
+    {
+      "step": "El campo contraseña se limpia tras el error",
+      "result": "OK",
+      "observed": "vacío"
+    },
+    {
+      "step": "Login emisor 1 → /admin con rol y permisos",
+      "result": "OK",
+      "observed": "Panel | Usuario | Emisor de ejemplo 1 | Correo | emisor1@alertasegura.local | Rol | Emisor (ISSUER) | Permisos",
+      "screenshot": "04-panel-emisor.png"
+    },
+    {
+      "step": "Cookie as_session HttpOnly + SameSite=Strict en el navegador",
+      "result": "OK",
+      "observed": "httpOnly=true sameSite=Strict path=/"
+    },
+    {
+      "step": "JavaScript no ve la sesión ni el CSRF; localStorage solo guarda la versión del manifiesto y las últimas alertas",
+      "result": "OK",
+      "observed": "document.cookie=\"\" localStorage=[as_manifest_version_max, as_last_alerts] sessionStorage=0"
+    },
+    {
+      "step": "Crear borrador desde la UI: 201 con X-CSRF-Token y aparece en la lista",
+      "result": "OK",
+      "observed": "POST /drafts 201, X-CSRF-Token enviado",
+      "screenshot": "05-borrador-creado.png"
+    },
+    {
+      "step": "Publicar desde la UI: 201 con X-CSRF-Token y se muestra el identificador de la alerta",
+      "result": "OK",
+      "observed": "POST /publish 201; alerta 95f68b25-84d9-4d7c-8007-aced5465711b",
+      "screenshot": "06-borrador-publicado.png"
+    },
+    {
+      "step": "Estado VIGENTE: la alerta publicada se verifica en el navegador (7 comprobaciones ✅)",
+      "result": "OK",
+      "observed": "7×✅",
+      "screenshot": "07-estado-1-vigente.png"
+    },
+    {
+      "step": "Cancelar desde la UI (con confirmación): 201 con X-CSRF-Token",
+      "result": "OK",
+      "observed": "POST /cancel 201",
+      "screenshot": "08-alerta-cancelada-en-panel.png"
+    },
+    {
+      "step": "Estado CANCELADA: el detalle público verifica la cancelación y muestra el historial",
+      "result": "OK",
+      "observed": "insignia «Cancelada» + «Cancelación aceptada»",
+      "screenshot": "09-estado-2-cancelada.png"
+    },
+    {
+      "step": "Estado VENCIDA: reloj adelantado más allá de expira_en",
+      "result": "OK",
+      "observed": "insignia «Vencida»",
+      "screenshot": "10-estado-3-vencida.png"
+    },
+    {
+      "step": "Estado MANIPULADA: mensaje alterado con un ESTADO válido; no se muestra el texto alterado",
+      "result": "OK",
+      "observed": "insignia «Manipulada», firma ❌",
+      "screenshot": "11-estado-4-manipulada.png"
+    },
+    {
+      "step": "Estado NO CONFIABLE: firma válida de una clave que no está en el manifiesto",
+      "result": "OK",
+      "observed": "insignia «No confiable»",
+      "screenshot": "12-estado-5-no-confiable.png"
+    },
+    {
+      "step": "Estado NO COMPROBABLE: sin red y con el ESTADO caducado",
+      "result": "OK",
+      "observed": "insignia «No comprobable»",
+      "screenshot": "13-estado-6-no-comprobable.png"
+    },
+    {
+      "step": "Capturados los 6 estados distintos",
+      "result": "OK",
+      "observed": "VIGENTE, CANCELADA, VENCIDA, MANIPULADA, NO_CONFIABLE, NO_COMPROBABLE"
+    },
+    {
+      "step": "P13 en Chrome: los vectores firmados en Node verifican con Web Crypto",
+      "result": "OK",
+      "observed": "5 de 5 verificados correctamente; crypto.subtle nativo=true",
+      "screenshot": "14-lab-vectores-validos.png"
+    },
+    {
+      "step": "Campo alterado → firma rechazada",
+      "result": "OK",
+      "observed": "antes: \"Firma válida\" · después: \"Firma INVÁLIDA: contenido alterado\"",
+      "screenshot": "15-lab-campo-alterado.png"
+    },
+    {
+      "step": "Restaurar original → vuelve a verificar",
+      "result": "OK",
+      "observed": "\"Firma válida\""
+    },
+    {
+      "step": "Listado de alertas a 360 px sin desbordamiento horizontal",
+      "result": "OK",
+      "observed": "0px",
+      "screenshot": "16-movil-360-alertas.png"
+    },
+    {
+      "step": "Panel a 360 px sin desbordamiento horizontal",
+      "result": "OK",
+      "observed": "0px",
+      "screenshot": "17-movil-360-admin.png"
+    },
+    {
+      "step": "Borradores a 360 px sin desbordamiento horizontal",
+      "result": "OK",
+      "observed": "0px",
+      "screenshot": "18-movil-360-admin-borradores.png"
+    },
+    {
+      "step": "Logout: cookie eliminada y /admin vuelve a pedir login",
+      "result": "OK",
+      "observed": "as_session presente=false; url=http://localhost:4373/login",
+      "screenshot": "19-logout.png"
+    },
+    {
+      "step": "Sin errores inesperados en la consola",
+      "result": "OK",
+      "observed": "12 errores esperados (401 del login erróneo / red cortada)"
+    }
+  ],
+  "status": "APROBADO"
+}

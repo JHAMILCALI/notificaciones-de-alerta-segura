@@ -1,5 +1,6 @@
 import { Prisma, Role } from './generated/client';
 import type { PrismaClient } from './generated/client';
+import { appendToChain } from './audit-chain';
 import { hashPassword } from './password';
 
 /** Mismos límites que ProvisionIssuerRequestSchema (packages/shared); database no depende de shared. */
@@ -11,6 +12,8 @@ const EMAIL_MAX = 254;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export interface AddIssuerInput {
+  /** AUDIT_HMAC_KEY: el alta se encadena en la auditoría como cualquier otro registro. */
+  auditHmacKey: string;
   email: string;
   displayName: string;
   password: string;
@@ -57,15 +60,13 @@ export async function addIssuer(prisma: PrismaClient, input: AddIssuerInput): Pr
         data: { email, displayName, passwordHash, role: Role.ISSUER },
         select: { id: true, email: true, displayName: true },
       });
-      await tx.auditLog.create({
-        data: {
-          action: 'ISSUER_PROVISIONED',
-          outcome: 'SUCCESS',
-          actorId: null,
-          targetType: 'user',
-          targetId: user.id,
-          metadata: { actor: 'lab-script', email: user.email, role: Role.ISSUER },
-        },
+      await appendToChain(tx, input.auditHmacKey, {
+        action: 'ISSUER_PROVISIONED',
+        outcome: 'SUCCESS',
+        actorId: null,
+        targetType: 'user',
+        targetId: user.id,
+        metadata: { actor: 'lab-script', email: user.email, role: Role.ISSUER },
       });
       return user;
     });

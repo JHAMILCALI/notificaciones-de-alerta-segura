@@ -3,6 +3,8 @@ import { z } from 'zod';
 export const API_ERROR_CODES = [
   'VALIDATION_FAILED',
   'INVALID_CREDENTIALS',
+  /** 403: credenciales correctas, pero la cuenta recién registrada aún espera la aprobación de un ADMIN. */
+  'ACCOUNT_PENDING',
   'UNAUTHENTICATED',
   'CSRF_INVALID',
   'FORBIDDEN',

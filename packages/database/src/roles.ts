@@ -90,6 +90,9 @@ export async function applyAppRole(options: ApplyAppRoleOptions): Promise<ApplyA
       grants[table] = privileges;
     }
 
+    // La API fija seq = último + 1, pero el valor por defecto (nextval) debe seguir siendo utilizable (S3-13).
+    await client.query(`GRANT USAGE ON SEQUENCE "AuditLog_seq_seq" TO ${role}`);
+
     await client.query(`ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON TABLES FROM ${role}`);
     await client.query(`ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT ON TABLES TO ${role}`);
     await client.query('COMMIT');

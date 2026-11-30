@@ -6,3 +6,9 @@
 **/coverage
 infra/secrets
 .worktrees
+
+secrets
+.tmp
+docs
+**/.vite
+.claude

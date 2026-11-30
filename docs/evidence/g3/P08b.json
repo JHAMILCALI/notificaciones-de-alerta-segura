@@ -1,0 +1,97 @@
+{
+  "prueba": "P08b",
+  "descripcion": "Con el rol propietario y el trigger desactivado se borran las últimas filas tras un checkpoint; audit:verify detecta el truncamiento",
+  "fecha": "2026-11-01T17:23:21.495Z",
+  "baseDesechable": "alertasegura_p08b_a808fe7c",
+  "baseEliminada": true,
+  "pasos": [
+    {
+      "step": "base desechable creada",
+      "database": "alertasegura_p08b_a808fe7c"
+    },
+    {
+      "step": "migraciones aplicadas (incluye la fila génesis)"
+    },
+    {
+      "step": "20 registros añadidos con appendToChain"
+    },
+    {
+      "step": "audit:verify de la cadena intacta",
+      "exitCode": 0
+    },
+    {
+      "step": "audit:checkpoint anotado fuera de la base",
+      "exitCode": 0,
+      "seq": "21"
+    },
+    {
+      "step": "trigger AuditLog_no_update_delete DESACTIVADO (solo en la base desechable)"
+    },
+    {
+      "step": "últimas filas borradas tras el checkpoint",
+      "deletedRows": 3,
+      "lastSeqKept": "18"
+    },
+    {
+      "step": "trigger AuditLog_no_update_delete restaurado"
+    },
+    {
+      "step": "audit:verify tras la manipulación",
+      "exitCode": 1
+    },
+    {
+      "step": "audit:verify SIN checkpoint (límite conocido)",
+      "exitCode": 0
+    }
+  ],
+  "manipulacion": {
+    "deletedRows": 3,
+    "lastSeqKept": "18"
+  },
+  "verificadorTrasManipular": {
+    "exitCode": 1,
+    "problemas": [
+      {
+        "code": "TRUNCATED",
+        "seq": "18",
+        "message": "La cadena termina en 18 pero el checkpoint llega a 21: faltan filas (truncamiento)"
+      }
+    ],
+    "informe": {
+      "database": "alertasegura_p08b_a808fe7c",
+      "at": "2026-11-01T17:23:20.861Z",
+      "ok": false,
+      "rows": {
+        "total": 18,
+        "unchained": 0,
+        "chained": 18
+      },
+      "legacy": {
+        "count": 0,
+        "firstSeq": null,
+        "lastSeq": null
+      },
+      "genesisSeq": "1",
+      "head": {
+        "seq": "18",
+        "mac": "e8cab2b92c790e37b2ba258f5909b63cfac4f3f3225a9d7ec4162fc3954993a0"
+      },
+      "checkpoints": {
+        "total": 1,
+        "verified": 0
+      },
+      "problems": [
+        {
+          "code": "TRUNCATED",
+          "seq": "18",
+          "message": "La cadena termina en 18 pero el checkpoint llega a 21: faltan filas (truncamiento)"
+        }
+      ]
+    }
+  },
+  "sinCheckpoint": {
+    "exitCode": 0,
+    "detectado": false
+  },
+  "aprobada": true
+}

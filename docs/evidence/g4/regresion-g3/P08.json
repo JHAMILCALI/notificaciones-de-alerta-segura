@@ -1,0 +1,99 @@
+{
+  "prueba": "P08",
+  "descripcion": "Con el rol propietario y el trigger desactivado se altera una fila y se inserta una falsa; audit:verify las señala",
+  "fecha": "2026-11-08T23:50:20.706Z",
+  "baseDesechable": "alertasegura_p08_9e76df2b",
+  "baseEliminada": true,
+  "pasos": [
+    {
+      "step": "base desechable creada",
+      "database": "alertasegura_p08_9e76df2b"
+    },
+    {
+      "step": "migraciones aplicadas (incluye la fila génesis)"
+    },
+    {
+      "step": "20 registros añadidos con appendToChain"
+    },
+    {
+      "step": "audit:verify de la cadena intacta",
+      "exitCode": 0
+    },
+    {
+      "step": "audit:checkpoint anotado fuera de la base",
+      "exitCode": 0,
+      "seq": "21"
+    },
+    {
+      "step": "trigger AuditLog_no_update_delete DESACTIVADO (solo en la base desechable)"
+    },
+    {
+      "step": "fila alterada e inserción de una fila falsa",
+      "alteredSeq": "10",
+      "insertedSeq": "22"
+    },
+    {
+      "step": "trigger AuditLog_no_update_delete restaurado"
+    },
+    {
+      "step": "audit:verify tras la manipulación",
+      "exitCode": 1
+    }
+  ],
+  "manipulacion": {
+    "alteredSeq": "10",
+    "insertedSeq": "22"
+  },
+  "verificadorTrasManipular": {
+    "exitCode": 1,
+    "problemas": [
+      {
+        "code": "BAD_MAC",
+        "seq": "10",
+        "message": "El mac de la fila 10 no coincide: la fila fue alterada o insertada sin la clave"
+      },
+      {
+        "code": "BAD_MAC",
+        "seq": "22",
+        "message": "El mac de la fila 22 no coincide: la fila fue alterada o insertada sin la clave"
+      }
+    ],
+    "informe": {
+      "database": "alertasegura_p08_9e76df2b",
+      "at": "2026-11-08T23:50:20.671Z",
+      "ok": false,
+      "rows": {
+        "total": 22,
+        "unchained": 0,
+        "chained": 22
+      },
+      "legacy": {
+        "count": 0,
+        "firstSeq": null,
+        "lastSeq": null
+      },
+      "genesisSeq": "1",
+      "head": {
+        "seq": "22",
+        "mac": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+      },
+      "checkpoints": {
+        "total": 1,
+        "verified": 1
+      },
+      "problems": [
+        {
+          "code": "BAD_MAC",
+          "seq": "10",
+          "message": "El mac de la fila 10 no coincide: la fila fue alterada o insertada sin la clave"
+        },
+        {
+          "code": "BAD_MAC",
+          "seq": "22",
+          "message": "El mac de la fila 22 no coincide: la fila fue alterada o insertada sin la clave"
+        }
+      ]
+    }
+  },
+  "aprobada": true
+}

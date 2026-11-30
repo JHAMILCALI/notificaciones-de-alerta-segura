@@ -1,0 +1,58 @@
+{
+  "id": "P02a",
+  "title": "Usuario anónimo intenta publicar → 401",
+  "base": "http://127.0.0.1:3300/api/v1",
+  "startedAt": "2026-11-08T23:45:01.791Z",
+  "finishedAt": "2026-11-08T23:46:04.814Z",
+  "preparation": {
+    "draft": "borrador adb87ab1-a878-4b76-86dd-02c44df80bc7 creado por el emisor A"
+  },
+  "steps": [
+    {
+      "step": "Preparación: emisor A crea un borrador (campos de Bolivia)",
+      "expected": "201",
+      "observed": "201",
+      "result": "OK"
+    },
+    {
+      "step": "Anónimo sin token CSRF publica",
+      "expected": "401 UNAUTHENTICATED",
+      "observed": "401 UNAUTHENTICATED",
+      "result": "OK",
+      "detail": {
+        "response": {
+          "statusCode": 401,
+          "code": "UNAUTHENTICATED",
+          "message": "Autenticación requerida"
+        }
+      }
+    },
+    {
+      "step": "Anónimo con token CSRF válido publica",
+      "expected": "401 UNAUTHENTICATED",
+      "observed": "401 UNAUTHENTICATED",
+      "result": "OK",
+      "detail": {
+        "response": {
+          "statusCode": 401,
+          "code": "UNAUTHENTICATED",
+          "message": "Autenticación requerida"
+        }
+      }
+    },
+    {
+      "step": "Anónimo lee el borrador",
+      "expected": "401 UNAUTHENTICATED",
+      "observed": "401 UNAUTHENTICATED",
+      "result": "OK",
+      "detail": {
+        "response": {
+          "statusCode": 401,
+          "code": "UNAUTHENTICATED",
+          "message": "Autenticación requerida"
+        }
+      }
+    }
+  ],
+  "status": "APROBADO"
+}

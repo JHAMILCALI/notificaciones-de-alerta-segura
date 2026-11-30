@@ -22,6 +22,8 @@ enum Role {
 enum UserStatus {
   ACTIVE
   DISABLED
+  /// Cuenta solicitada desde el login: no inicia sesión hasta que un ADMIN la apruebe.
+  PENDING
 }
 
 /// Catálogo de Bolivia (D-4); la fuente de verdad de los valores es packages/shared/src/constants/bolivia.ts.
@@ -149,6 +151,11 @@ model AuditLog {
   ip         String?
   userAgent  String?
   metadata   Json         @default("{}")
+  /// Cadena HMAC (S3-13). La API fija seq = último + 1 bajo un bloqueo; el valor por defecto (secuencia) solo
+  /// numera las filas anteriores a la cadena. prevMac y mac son nulos en esas filas (E-5).
+  seq        BigInt       @unique @default(autoincrement())
+  prevMac    String?
+  mac        String?
 
   @@index([occurredAt(sort: Desc)])
   @@index([action, occurredAt(sort: Desc)])

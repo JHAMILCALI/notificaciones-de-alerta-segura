@@ -1,0 +1,80 @@
+{
+  "prueba": "S3-44 (TLS con mkcert) + P11",
+  "fecha": "2026-11-01T17:40:51.325Z",
+  "ca": "CA local de mkcert (rootCA.pem); el cliente confía en ella mediante la opción `ca`",
+  "limite": "Si `mkcert -install` no se completó (Windows pide confirmar la CA en pantalla), la CA no está en el almacén del sistema: un navegador mostraría el aviso de certificado; Node y esta demostración confían explícitamente en la CA.",
+  "api": {
+    "dist": "apps/api/dist",
+    "COOKIE_SECURE": true,
+    "WEB_ORIGIN": "https://localhost:8447"
+  },
+  "pasos": [
+    {
+      "paso": "el certificado es válido para localhost/127.0.0.1/::1 y lo emite la CA de mkcert",
+      "ok": true,
+      "authorized": true,
+      "protocolo": "TLSv1.3",
+      "emisor": "mkcert development CA",
+      "san": "DNS:localhost, IP Address:127.0.0.1, IP Address:0:0:0:0:0:0:0:1",
+      "validoHasta": "Feb  1 17:39:12 2029 GMT"
+    },
+    {
+      "paso": "sin la CA de mkcert el cliente RECHAZA el certificado",
+      "ok": true,
+      "error": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+    },
+    {
+      "paso": "hablar HTTP en claro al puerto TLS no devuelve datos",
+      "ok": true,
+      "resultado": "error ECONNRESET"
+    },
+    {
+      "paso": "la cookie CSRF es __Host-as_csrf con Secure, HttpOnly, SameSite=Strict, Path=/ y sin Domain",
+      "ok": true,
+      "cookie": "__Host-as_csrf=<valor>; Max-Age=28800; Path=/; Expires=Mon, 02 Nov 2026 01:40:51 GMT; HttpOnly; Secure; SameSite=Strict"
+    },
+    {
+      "paso": "la respuesta lleva HSTS, CSP estricta y no-store",
+      "ok": true,
+      "hsts": "max-age=31536000; includeSubDomains",
+      "csp": "default-src 'none';frame-ancestors 'none';base-uri 'none';form-action 'none'",
+      "cacheControl": "no-store"
+    },
+    {
+      "paso": "el login por HTTPS (origen https) funciona y crea __Host-as_session con Secure",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "paso": "el mismo login con el origen http://localhost:5173 se rechaza (403 CSRF_INVALID)",
+      "ok": true,
+      "status": 403,
+      "code": "CSRF_INVALID"
+    },
+    {
+      "proxy": "[2026-11-01T17:40:51.319Z] modo=alterar-manifiesto ruta=GET /api/v1/trust/manifest campo=payload.claves {\"añadida\":\"jnkJUIOFTNIoY66fAr8pHAZllsgnLWc8yUknEh8_5oA\"}"
+    },
+    {
+      "paso": "P11: sin proxy el manifiesto verifica (hash coincide)",
+      "ok": true,
+      "claves": 1
+    },
+    {
+      "paso": "P11: a través del proxy con TLS válido el manifiesto llega ALTERADO (claves +1)",
+      "ok": true,
+      "claves": 2
+    },
+    {
+      "paso": "P11: el cliente lo rechaza como MANIPULADA (el hash ya no corresponde) y la firma no se rehízo",
+      "ok": true,
+      "hashCalculado": "9d54e88627e962d4",
+      "hashDeclarado": "1c2c46019434daca"
+    },
+    {
+      "paso": "P11: la clave raíz y la clave activa del manifiesto no cambian",
+      "ok": true,
+      "root_key_id": "0XlBHObYDG5ylmPg1qIQSL1ooyBCQEeg_LnPWvU6XaA"
+    }
+  ],
+  "aprobada": true
+}

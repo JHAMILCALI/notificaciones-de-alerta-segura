@@ -1,0 +1,163 @@
+{
+  "tarea": "S4-10",
+  "descripcion": "Preparación de 500 alertas firmadas válidas y casos alterados para P12",
+  "timestamp": "2026-11-08T21:59:00.678Z",
+  "criteriosAceptacion": {
+    "alertasValidasObjetivo": 500,
+    "alertasValidasAprobadas": 500,
+    "casosAlteradosEvaluados": 3,
+    "casosAlteradosRechazados": 3,
+    "generacionFueraDelTramoCronometrado": true,
+    "clavesEfemerasSinSecretosEnGit": true,
+    "resultadoGlobal": "APROBADO"
+  },
+  "entorno": {
+    "nodeVersion": "v24.14.0",
+    "platform": "win32",
+    "osRelease": "10.0.26300",
+    "osType": "Windows_NT",
+    "arch": "x64",
+    "cpuModel": "AMD Ryzen 7 7445HS w/ Radeon 740M Graphics     ",
+    "cpuCores": 12,
+    "totalRamGb": 15.27,
+    "freeRamGb": 2.16,
+    "gitCommit": "3729da43b4389526a6e4af6353f3643eb9950714",
+    "gitBranch": "JHAMILCALI/s4-p12-datos"
+  },
+  "comandoExacto": "node tests/performance/verify-dataset.ts --count 500 --seed 42 --out docs/evidence/g4/p12/resultado-s4-10.json",
+  "tiempos": {
+    "duracionGeneracionYFirmaMs": 143.18,
+    "duracionVerificacionLote500Ms": 1549.3,
+    "tiempoMedioIndividualMs": 3.088,
+    "p50Ms": 2.87,
+    "p95Ms": 4.676,
+    "minMs": 1.898,
+    "maxMs": 16.198
+  },
+  "datasetMetadata": {
+    "countValid": 500,
+    "countAltered": 3,
+    "seed": 42,
+    "generatedAt": "2026-11-08T21:58:59.103Z",
+    "ahora": "2026-11-08T12:00:00Z",
+    "keyIdRoot": "o4STqLMr_uwLWVPmBmfIKXfA5f5PWJzq1Hg7nwn4MPo",
+    "keyIdSigner": "T13uQOZmXILAtO_3gtphxQTrWyZO1Qa34eitW8sKeiI",
+    "emitterId": "9b2e7f10-4a6d-4d58-8c33-5e0f1a7b2d44",
+    "generationDurationMs": 142.76
+  },
+  "notas": {
+    "seedYReproducibilidad": "La semilla fija el contenido sintético de los documentos (UUIDs, zonas, tipos, severidades y mensajes), garantizando reproducibilidad idéntica. Las claves ECDSA P-256 (raíz y firmante) son efímeras y se generan frescas en RAM en cada ejecución.",
+    "trazabilidadCommit": "Evidencia capturada con HEAD en 3729da43b4389526a6e4af6353f3643eb9950714 sobre la rama JHAMILCALI/s4-p12-datos."
+  },
+  "casosAlterados": [
+    {
+      "id": "alterada-01-payload-manipulado",
+      "tipo": "payload_tampered",
+      "descripcion": "Texto del mensaje alterado tras la firma; firma ECDSA no coincide con los bytes canónicos.",
+      "esperado": {
+        "estado": "MANIPULADA",
+        "decidida_por": "firma_alerta"
+      },
+      "obtenido": {
+        "estado": "MANIPULADA",
+        "decidida_por": "firma_alerta"
+      },
+      "correcto": true,
+      "durationMs": 4.9728
+    },
+    {
+      "id": "alterada-02-firma-corrupta",
+      "tipo": "signature_corrupted",
+      "descripcion": "Firma ECDSA alterada directamente en tránsito (rechazo criptográfico inmediato).",
+      "esperado": {
+        "estado": "MANIPULADA",
+        "decidida_por": "firma_alerta"
+      },
+      "obtenido": {
+        "estado": "MANIPULADA",
+        "decidida_por": "firma_alerta"
+      },
+      "correcto": true,
+      "durationMs": 3.2218
+    },
+    {
+      "id": "alterada-03-emisor-no-autorizado",
+      "tipo": "unauthorized_emitter",
+      "descripcion": "Firma válida pero emisor_id no está en emisores_autorizados del manifiesto (B1).",
+      "esperado": {
+        "estado": "NO_CONFIABLE",
+        "decidida_por": "clave_confiable"
+      },
+      "obtenido": {
+        "estado": "NO_CONFIABLE",
+        "decidida_por": "clave_confiable"
+      },
+      "correcto": true,
+      "durationMs": 2.5202
+    }
+  ],
+  "primerosCasosValidos": [
+    {
+      "id": "alerta-0001",
+      "estado": "VIGENTE",
+      "decidida_por": null,
+      "durationMs": 16.1976
+    },
+    {
+      "id": "alerta-0002",
+      "estado": "VIGENTE",
+      "decidida_por": null,
+      "durationMs": 3.5305
+    },
+    {
+      "id": "alerta-0003",
+      "estado": "VIGENTE",
+      "decidida_por": null,
+      "durationMs": 3.9987
+    },
+    {
+      "id": "alerta-0004",
+      "estado": "VIGENTE",
+      "decidida_por": null,
+      "durationMs": 3.2573
+    },
+    {
+      "id": "alerta-0005",
+      "estado": "VIGENTE",
+      "decidida_por": null,
+      "durationMs": 3.025
+    }
+  ],
+  "ultimosCasosValidos": [
+    {
+      "id": "alerta-0496",
+      "estado": "VIGENTE",
+      "decidida_por": null,
+      "durationMs": 3.0499
+    },
+    {
+      "id": "alerta-0497",
+      "estado": "VIGENTE",
+      "decidida_por": null,
+      "durationMs": 2.4118
+    },
+    {
+      "id": "alerta-0498",
+      "estado": "VIGENTE",
+      "decidida_por": null,
+      "durationMs": 3.2901
+    },
+    {
+      "id": "alerta-0499",
+      "estado": "VIGENTE",
+      "decidida_por": null,
+      "durationMs": 2.6065
+    },
+    {
+      "id": "alerta-0500",
+      "estado": "VIGENTE",
+      "decidida_por": null,
+      "durationMs": 2.6352
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+tamper-proxy modo=estado-antiguo escuchando en http://127.0.0.1:8443 → http://localhost:5173
+[2026-11-01T17:40:57.277Z] modo=estado-antiguo ruta=GET /api/v1/alerts/87b41111-6204-47ca-941c-8d4fe6a92398 campo=estado {"alerta":"87b41111-6204-47ca-941c-8d4fe6a92398","reemplazado":"primer ESTADO guardado"}
+[2026-11-01T17:40:57.772Z] modo=estado-antiguo ruta=GET /api/v1/alerts/87b41111-6204-47ca-941c-8d4fe6a92398 campo=estado {"alerta":"87b41111-6204-47ca-941c-8d4fe6a92398","reemplazado":"primer ESTADO guardado"}
+[2026-11-01T17:40:58.395Z] modo=estado-antiguo ruta=GET /api/v1/alerts/87b41111-6204-47ca-941c-8d4fe6a92398 campo=estado {"alerta":"87b41111-6204-47ca-941c-8d4fe6a92398","reemplazado":"primer ESTADO guardado"}
+[2026-11-01T17:40:59.024Z] modo=estado-antiguo ruta=GET /api/v1/alerts/87b41111-6204-47ca-941c-8d4fe6a92398 campo=estado {"alerta":"87b41111-6204-47ca-941c-8d4fe6a92398","reemplazado":"primer ESTADO guardado"}
+[2026-11-01T17:40:59.644Z] modo=estado-antiguo ruta=GET /api/v1/alerts/87b41111-6204-47ca-941c-8d4fe6a92398 campo=estado {"alerta":"87b41111-6204-47ca-941c-8d4fe6a92398","reemplazado":"primer ESTADO guardado"}
+[2026-11-01T17:41:00.260Z] modo=estado-antiguo ruta=GET /api/v1/alerts/87b41111-6204-47ca-941c-8d4fe6a92398 campo=estado {"alerta":"87b41111-6204-47ca-941c-8d4fe6a92398","reemplazado":"primer ESTADO guardado"}
+[2026-11-01T17:41:00.885Z] modo=estado-antiguo ruta=GET /api/v1/alerts/87b41111-6204-47ca-941c-8d4fe6a92398 campo=estado {"alerta":"87b41111-6204-47ca-941c-8d4fe6a92398","reemplazado":"primer ESTADO guardado"}
+[2026-11-01T17:41:01.493Z] modo=estado-antiguo ruta=GET /api/v1/alerts/87b41111-6204-47ca-941c-8d4fe6a92398 campo=estado {"alerta":"87b41111-6204-47ca-941c-8d4fe6a92398","reemplazado":"primer ESTADO guardado"}
+[2026-11-01T17:41:02.109Z] modo=estado-antiguo ruta=GET /api/v1/alerts/87b41111-6204-47ca-941c-8d4fe6a92398 campo=estado {"alerta":"87b41111-6204-47ca-941c-8d4fe6a92398","reemplazado":"primer ESTADO guardado"}
+[2026-11-01T17:41:02.738Z] modo=estado-antiguo ruta=GET /api/v1/alerts/87b41111-6204-47ca-941c-8d4fe6a92398 campo=estado {"alerta":"87b41111-6204-47ca-941c-8d4fe6a92398","reemplazado":"primer ESTADO guardado"}
+[2026-11-01T17:41:03.350Z] modo=estado-antiguo ruta=GET /api/v1/alerts/87b41111-6204-47ca-941c-8d4fe6a92398 campo=estado {"alerta":"87b41111-6204-47ca-941c-8d4fe6a92398","reemplazado":"primer ESTADO guardado"}
+[2026-11-01T17:41:03.959Z] modo=estado-antiguo ruta=GET /api/v1/alerts/87b41111-6204-47ca-941c-8d4fe6a92398 campo=estado {"alerta":"87b41111-6204-47ca-941c-8d4fe6a92398","reemplazado":"primer ESTADO guardado"}
+[2026-11-01T17:41:04.579Z] modo=estado-antiguo ruta=GET /api/v1/alerts/87b41111-6204-47ca-941c-8d4fe6a92398 campo=estado {"alerta":"87b41111-6204-47ca-941c-8d4fe6a92398","reemplazado":"primer ESTADO guardado"}
+[2026-11-01T17:41:05.208Z] modo=estado-antiguo ruta=GET /api/v1/alerts/87b41111-6204-47ca-941c-8d4fe6a92398 campo=estado {"alerta":"87b41111-6204-47ca-941c-8d4fe6a92398","reemplazado":"primer ESTADO guardado"}
+[2026-11-01T17:41:05.810Z] modo=estado-antiguo ruta=GET /api/v1/alerts/87b41111-6204-47ca-941c-8d4fe6a92398 campo=estado {"alerta":"87b41111-6204-47ca-941c-8d4fe6a92398","reemplazado":"primer ESTADO guardado"}
+[2026-11-01T17:41:06.429Z] modo=estado-antiguo ruta=GET /api/v1/alerts/87b41111-6204-47ca-941c-8d4fe6a92398 campo=estado {"alerta":"87b41111-6204-47ca-941c-8d4fe6a92398","reemplazado":"primer ESTADO guardado"}
+[2026-11-01T17:41:07.048Z] modo=estado-antiguo ruta=GET /api/v1/alerts/87b41111-6204-47ca-941c-8d4fe6a92398 campo=estado {"alerta":"87b41111-6204-47ca-941c-8d4fe6a92398","reemplazado":"primer ESTADO guardado"}
+[2026-11-01T17:41:07.655Z] modo=estado-antiguo ruta=GET /api/v1/alerts/87b41111-6204-47ca-941c-8d4fe6a92398 campo=estado {"alerta":"87b41111-6204-47ca-941c-8d4fe6a92398","reemplazado":"primer ESTADO guardado"}
+[2026-11-01T17:41:08.280Z] modo=estado-antiguo ruta=GET /api/v1/alerts/87b41111-6204-47ca-941c-8d4fe6a92398 campo=estado {"alerta":"87b41111-6204-47ca-941c-8d4fe6a92398","reemplazado":"primer ESTADO guardado"}
+[2026-11-01T17:41:08.877Z] modo=estado-antiguo ruta=GET /api/v1/alerts/87b41111-6204-47ca-941c-8d4fe6a92398 campo=estado {"alerta":"87b41111-6204-47ca-941c-8d4fe6a92398","reemplazado":"primer ESTADO guardado"}

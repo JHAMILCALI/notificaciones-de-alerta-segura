@@ -1,0 +1,8 @@
+$ pnpm --filter @alertasegura/database audit:verify
+$ tsx lab/audit-verify.ts
+Base: alertasegura · checkpoints: C:\Users\ASUS_TUF\.alertasegura-lab\audit-checkpoints\alertasegura.jsonl
+Cadena de auditoría: 111 fila(s) encadenada(s), 300 anterior(es) a la cadena.
+  Sin cadena (anteriores a la génesis, E-5): seq 1 a 300; no se pueden verificar.
+  Última fila: seq 411, mac 6269ee8a33c038ec…
+  Checkpoints verificados: 1 de 1.
+RESULTADO: CADENA ÍNTEGRA.

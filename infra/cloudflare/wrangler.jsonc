@@ -1,0 +1,27 @@
+{
+  // Cloudflare Containers: un Worker delgado enruta TODAS las peticiones al contenedor único (nginx + API + firmante).
+  // Despliegue:  cd infra/cloudflare && npm install && npx wrangler deploy   (necesita Docker y plan Workers de pago)
+  "name": "alertasegura",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+
+  "containers": [
+    {
+      "class_name": "AlertaSeguraApp",
+      "image": "../cloud/Dockerfile",
+      // El Dockerfile copia el monorepo entero: el contexto es la raíz del repositorio.
+      "image_build_context": "../..",
+      "instance_type": "standard-1",
+      "max_instances": 1
+    }
+  ],
+  "durable_objects": {
+    "bindings": [{ "name": "APP", "class_name": "AlertaSeguraApp" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["AlertaSeguraApp"] }],
+
+  // Valor no secreto. Tras el primer despliegue, ponga aquí el origen público exacto (https://…workers.dev) y vuelva a desplegar.
+  "vars": { "WEB_ORIGIN": "https://alertasegura.example.workers.dev" }
+}

@@ -47,6 +47,14 @@ export class DraftsService {
     return rows.map(toDraft);
   }
 
+  // shortcut: sin paginación; con muchos borradores hay que paginar con cursor.
+  async listAll(): Promise<Draft[]> {
+    const rows = await this.prisma.draft.findMany({
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+    });
+    return rows.map(toDraft);
+  }
+
   /** La propiedad ya la comprobó DraftOwnershipGuard; aquí solo se carga. */
   async getById(id: string): Promise<Draft> {
     const row = await this.prisma.draft.findUnique({ where: { id } });
