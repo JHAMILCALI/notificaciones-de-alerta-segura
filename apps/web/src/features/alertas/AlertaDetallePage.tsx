@@ -1,5 +1,5 @@
 import { COMPROBACIONES, DEPARTAMENTO_ETIQUETAS, TIPO_ALERTA_ETIQUETAS, type ComprobacionId } from '@alertasegura/shared'
-import { useCallback } from 'react'
+import { useCallback, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
 import { NivelBadge } from '../../components/NivelBadge.tsx'
 import { useApi } from '../../lib/api-context.ts'
@@ -7,7 +7,8 @@ import { formatDateTimeBolivia } from '../../lib/format.ts'
 import { ESTADO_EXPLICACION, contenidoConfiable } from './estado.ts'
 import { EstadoBadge } from './EstadoBadge.tsx'
 import { useCarga } from './useCarga.ts'
-import { cargarAlerta, type AlertaVerificada } from './verificar.ts'
+import { CompartirAlerta } from './CompartirAlerta.tsx'
+import { cargarAlerta, type AlertaVerificada, type Carga } from './verificar.ts'
 
 const NOMBRE_COMPROBACION: Record<ComprobacionId, string> = {
   manifiesto: 'Manifiesto de confianza',
@@ -83,31 +84,23 @@ function Eventos({ item }: { item: AlertaVerificada }) {
   )
 }
 
-export function AlertaDetallePage() {
-  const api = useApi()
-  const { id = '' } = useParams()
-  const load = useCallback(() => cargarAlerta(api, id), [api, id])
-  const carga = useCarga(load)
-
-  if (carga.status === 'loading') return <p role="status">Cargando y verificando la alerta…</p>
-  if (carga.status === 'error') {
-    return (
-      <section className="card">
-        <p role="alert" className="alert error">
-          {carga.message}
-        </p>
-        <Link to="/alertas">Volver a las alertas</Link>
-      </section>
-    )
-  }
-  const { data: item, fuente, verificadoEn } = carga.data
+/** Contenido verificado de una alerta con su evidencia; lo comparten el detalle y la alerta recibida por enlace. */
+export function DetalleAlerta({
+  item,
+  fuente,
+  verificadoEn,
+  avisoSinRed = 'Sin conexión con el servidor: se usó la última copia guardada para revisar sus firmas. No se puede confirmar la vigencia actual.',
+  children,
+}: {
+  item: AlertaVerificada
+  fuente: Carga<unknown>['fuente']
+  verificadoEn: Date
+  avisoSinRed?: string
+  children?: ReactNode
+}) {
   const alerta = contenidoConfiable(item)
-
   return (
     <>
-      <p>
-        <Link to="/alertas">← Todas las alertas</Link>
-      </p>
       <section className="card" aria-labelledby="detalle-title">
         <h1 id="detalle-title">{alerta === null ? 'Alerta sin contenido verificable' : TIPO_ALERTA_ETIQUETAS[alerta.tipo]}</h1>
         <p className="alerta-estado">
@@ -117,8 +110,7 @@ export function AlertaDetallePage() {
         <p>{ESTADO_EXPLICACION[item.estadoMostrado]}</p>
         {fuente === 'guardada' && (
           <p role="status" className="alert warn">
-            Sin conexión con el servidor: se usó la última copia guardada para revisar sus firmas. No se puede confirmar
-            la vigencia actual.
+            {avisoSinRed}
           </p>
         )}
         {alerta !== null && (
@@ -144,11 +136,42 @@ export function AlertaDetallePage() {
         <p className="muted">
           {fuente === 'guardada' ? 'Copia revisada a las ' : 'Verificado a las '}
           <time dateTime={verificadoEn.toISOString()}>{formatDateTimeBolivia(verificadoEn.toISOString())}</time> ·
-          Identificador: <code>{item.id}</code>
+          Identificador: <code>{alerta?.alerta_id ?? item.id}</code>
         </p>
       </section>
+      {children}
       <Evidencia item={item} sinRed={fuente === 'guardada'} />
       <Eventos item={item} />
+    </>
+  )
+}
+
+export function AlertaDetallePage() {
+  const api = useApi()
+  const { id = '' } = useParams()
+  const load = useCallback(() => cargarAlerta(api, id), [api, id])
+  const carga = useCarga(load)
+
+  if (carga.status === 'loading') return <p role="status">Cargando y verificando la alerta…</p>
+  if (carga.status === 'error') {
+    return (
+      <section className="card">
+        <p role="alert" className="alert error">
+          {carga.message}
+        </p>
+        <Link to="/alertas">Volver a las alertas</Link>
+      </section>
+    )
+  }
+  const { data: item, fuente, verificadoEn } = carga.data
+  return (
+    <>
+      <p>
+        <Link to="/alertas">← Todas las alertas</Link>
+      </p>
+      <DetalleAlerta item={item} fuente={fuente} verificadoEn={verificadoEn}>
+        {contenidoConfiable(item) !== null && <CompartirAlerta crudo={item.crudo} />}
+      </DetalleAlerta>
     </>
   )
 }

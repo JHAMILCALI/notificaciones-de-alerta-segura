@@ -141,6 +141,18 @@ describe('listado /alertas (S3-20)', () => {
     expect(await screen.findByText('No hay alertas publicadas.')).toBeInTheDocument()
   })
 
+  it('muestra las alertas en bloques manejables y permite ver las siguientes', async () => {
+    const user = userEvent.setup()
+    const muchos = await Promise.all(Array.from({ length: 10 }, (_, index) =>
+      item(`0a4c7e19-5d2b-4f83-9c61-7e2b8d3a1f${index.toString(16).padStart(2, '0')}`),
+    ))
+    renderApp({ fetchMock: api(muchos, manifiesto), route: '/alertas' })
+    expect(await screen.findByText('Mostrando 9 de 10 alertas')).toBeInTheDocument()
+    expect(screen.getAllByRole('link', { name: 'Ver evidencia de verificación' })).toHaveLength(9)
+    await user.click(screen.getByRole('button', { name: 'Mostrar más alertas' }))
+    expect(screen.getAllByRole('link', { name: 'Ver evidencia de verificación' })).toHaveLength(10)
+  })
+
   it('un error de la API que no es de red se muestra sin usar copias guardadas', async () => {
     localStorage.setItem(LAST_ALERTS_KEY, JSON.stringify({ manifiesto, alertas: [{ id: ID_A, alerta: vigente.alerta, eventos: [], estado: vigente.estado }] }))
     const fetchMock = makeFetch((call) =>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Icon } from '../../components/Icon.tsx'
 import { addKey, evaluate, flipSignatureBit, labFixture, prettyJson, tamperField, type Evaluation } from './lab.ts'
 
 const hasSubtle = typeof globalThis.crypto !== 'undefined' && typeof globalThis.crypto.subtle !== 'undefined'
@@ -76,7 +77,8 @@ export function CryptoLabPage() {
 
   return (
     <>
-      <section className="card" aria-labelledby="lab-title">
+      <section className="card lab-intro" aria-labelledby="lab-title">
+        <span className="page-kicker"><Icon name="flask" /> Laboratorio interactivo</span>
         <h1 id="lab-title">Laboratorio criptográfico (P13)</h1>
         <p>
           Los vectores de este laboratorio fueron firmados en Node con una clave ECDSA P-256 efímera (ya descartada).
@@ -113,9 +115,9 @@ export function CryptoLabPage() {
             <tbody>
               {labFixture.vectors.map((v) => (
                 <tr key={v.id}>
-                  <th scope="row">{v.id}</th>
-                  <td>{v.description}</td>
-                  <td>
+                  <th scope="row" data-label="Vector">{v.id}</th>
+                  <td data-label="Descripción">{v.description}</td>
+                  <td data-label="Resultado">
                     <StatusBadge result={baseline[v.id] ?? null} />
                   </td>
                 </tr>
@@ -125,7 +127,7 @@ export function CryptoLabPage() {
         </div>
       </section>
 
-      <section className="card" aria-labelledby="tamper-title">
+      <section className="card lab-workbench" aria-labelledby="tamper-title">
         <h2 id="tamper-title">Alterar el contenido</h2>
         <p className="muted">
           Edita el documento o usa los botones: cualquier cambio, aunque sea de un carácter, invalida la firma.

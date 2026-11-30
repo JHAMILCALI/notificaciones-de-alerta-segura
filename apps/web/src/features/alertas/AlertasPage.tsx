@@ -10,6 +10,7 @@ import {
 import { useCallback, useState } from 'react'
 import { Link } from 'react-router'
 import { NivelBadge } from '../../components/NivelBadge.tsx'
+import { Icon } from '../../components/Icon.tsx'
 import { useApi } from '../../lib/api-context.ts'
 import { formatDateTimeBolivia } from '../../lib/format.ts'
 import { ESTADO_EXPLICACION, contenidoConfiable } from './estado.ts'
@@ -61,6 +62,7 @@ function Lista({
   departamento: Departamento | ''
   nivel: NivelAlerta | ''
 }) {
+  const [mostradas, setMostradas] = useState(9)
   const visibles = items.filter((item) => {
     const alerta = contenidoConfiable(item)
     if (alerta === null) return true
@@ -69,11 +71,19 @@ function Lista({
   if (items.length === 0) return <p>No hay alertas publicadas.</p>
   if (visibles.length === 0) return <p>Ninguna alerta coincide con los filtros.</p>
   return (
-    <ul className="alerta-lista">
-      {visibles.map((item) => (
-        <AlertaItem key={item.id} item={item} />
-      ))}
-    </ul>
+    <>
+      <ul className="alerta-lista">
+        {visibles.slice(0, mostradas).map((item) => (
+          <AlertaItem key={item.id} item={item} />
+        ))}
+      </ul>
+      {visibles.length > 9 && (
+        <div className="alert-list-footer">
+          <p>Mostrando {Math.min(mostradas, visibles.length)} de {visibles.length} alertas</p>
+          {visibles.length > mostradas && <button type="button" onClick={() => setMostradas((actual) => actual + 9)}>Mostrar más alertas</button>}
+        </div>
+      )}
+    </>
   )
 }
 
@@ -86,7 +96,8 @@ export function AlertasPage() {
 
   return (
     <>
-      <section className="card" aria-labelledby="alertas-title">
+      <section className="card alerts-intro" aria-labelledby="alertas-title">
+        <span className="page-kicker"><Icon name="bell" /> Consulta pública</span>
         <h1 id="alertas-title">Alertas oficiales verificables</h1>
         <p>
           Cada alerta se verifica en tu propio navegador: su firma, la confianza en quien la firmó y si sigue vigente. No
@@ -98,7 +109,7 @@ export function AlertasPage() {
         </p>
       </section>
 
-      <section className="card" aria-labelledby="consulta-title">
+      <section className="card alerts-consulta" aria-labelledby="consulta-title">
         <h2 id="consulta-title">Consulta ciudadana</h2>
         {carga.status === 'loading' && <p role="status">Cargando y verificando alertas…</p>}
         {carga.status === 'error' && (
@@ -148,7 +159,7 @@ export function AlertasPage() {
                 </select>
               </div>
             </div>
-            <Lista items={carga.data.data} departamento={departamento} nivel={nivel} />
+            <Lista key={`${departamento}/${nivel}`} items={carga.data.data} departamento={departamento} nivel={nivel} />
           </>
         )}
       </section>

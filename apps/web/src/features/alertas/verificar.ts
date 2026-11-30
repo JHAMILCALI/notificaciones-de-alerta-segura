@@ -11,10 +11,15 @@ import {
   type StoredAlert,
 } from '../../trust/storage.ts'
 
+/** Lo que se verifica: como StoredAlert, pero el estado puede faltar (alerta compartida sin él). */
+export type Verificable = Omit<StoredAlert, 'estado'> & { estado: SignedEnvelope | null }
+
 export interface AlertaVerificada {
   id: string
   /** Resultado criptográfico de la copia recibida o guardada, conservado para mostrar su evidencia. */
   resultado: ResultadoAlerta
+  /** Sobres tal como se verificaron: lo único que viaja en un enlace o QR compartido. */
+  crudo: Verificable
   /** Sin red no se confirma la vigencia actual, aunque el ESTADO guardado aún no haya caducado. */
   estadoMostrado: EstadoVerificacion
 }
@@ -34,8 +39,8 @@ function aStored(alerta: AlertaPublicada): StoredAlert {
  * Verifica en el navegador, con la raíz anclada y la hora real. La versión máxima del manifiesto solo sube
  * con un manifiesto verificado (S3-22): un manifiesto antiguo o alterado nunca la modifica.
  */
-async function verificar(
-  alertas: StoredAlert[], manifiesto: SignedEnvelope, ahora: Date, fuente: Carga<unknown>['fuente'],
+export async function verificar(
+  alertas: Verificable[], manifiesto: SignedEnvelope | null, ahora: Date, fuente: Carga<unknown>['fuente'],
 ): Promise<AlertaVerificada[]> {
   const versionMinimaVista = readManifestVersionMax()
   try {
@@ -55,7 +60,7 @@ async function verificar(
         ahora,
         versionMinimaVista,
       })
-      return { id: a.id, resultado, estadoMostrado: fuente === 'guardada' ? 'NO_COMPROBABLE' : resultado.estado }
+      return { id: a.id, resultado, crudo: a, estadoMostrado: fuente === 'guardada' ? 'NO_COMPROBABLE' : resultado.estado }
     }),
   )
 }
