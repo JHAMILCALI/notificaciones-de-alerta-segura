@@ -14,6 +14,8 @@ import {
   LoginRequestSchema,
   LoginResponseSchema,
   MeResponseSchema,
+  RegisterRequestSchema,
+  RegisterResponseSchema,
   UpdateUserStatusResponseSchema,
   UserListResponseSchema,
   type AlertaPublicada,
@@ -23,6 +25,7 @@ import {
   type CreateDraftRequest,
   type Draft,
   type LoginRequest,
+  type RegisterRequest,
   type SessionUser,
   type SignedEnvelope,
   type UserSummary,
@@ -69,11 +72,13 @@ export interface ApiClientOptions {
 export interface ApiClient {
   csrf(): Promise<string>
   login(credentials: LoginRequest): Promise<SessionUser>
+  /** Público. Solicita una cuenta de emisor: queda PENDING hasta que un ADMIN la apruebe. No abre sesión. */
+  register(data: RegisterRequest): Promise<void>
   logout(): Promise<void>
   me(): Promise<SessionUser>
   listUsers(): Promise<UserSummary[]>
   /** users:manage. Suspende (DISABLED) o reactiva (ACTIVE) una cuenta ajena. */
-  setUserStatus(userId: string, status: UserSummary['status']): Promise<UserSummary>
+  setUserStatus(userId: string, status: 'ACTIVE' | 'DISABLED'): Promise<UserSummary>
   listDrafts(): Promise<Draft[]>
   /** drafts:read-all (ADMIN, AUDITOR e ISSUER). Solo lectura de los borradores de todos los emisores. */
   listAllDrafts(): Promise<Draft[]>
@@ -275,6 +280,12 @@ export function createApiClient(options: ApiClientOptions = {}): ApiClient {
       })
       csrfToken = result.csrfToken
       return result.user
+    },
+
+    async register(data) {
+      const body = parseOrThrow(RegisterRequestSchema, data)
+      // Exige CSRF anónimo, igual que el login: `request` obtiene el token si falta.
+      await request({ method: 'POST', path: '/auth/register', body, schema: RegisterResponseSchema })
     },
 
     async logout() {

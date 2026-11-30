@@ -17,9 +17,9 @@ interface WebManifest {
 const manifest = JSON.parse(manifestRaw) as WebManifest
 
 describe('manifest.webmanifest (S3-46)', () => {
-  it('es instalable: nombre, inicio en /alertas, modo standalone y colores de la marca', () => {
+  it('es instalable: nombre, inicio en la portada, modo standalone y colores de la marca', () => {
     expect(manifest.name).toBe('AlertaSegura')
-    expect(manifest.start_url).toBe('/alertas')
+    expect(manifest.start_url).toBe('/')
     expect(manifest.scope).toBe('/')
     expect(manifest.display).toBe('standalone')
     expect(manifest.lang).toBe('es-BO')

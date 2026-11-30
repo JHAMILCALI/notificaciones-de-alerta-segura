@@ -2,11 +2,12 @@
  * Guarda solo el shell propio (HTML, JS, CSS e iconos) para que la PWA cargue sin red.
  * NUNCA guarda ni intercepta /api: las alertas, el estado y el manifiesto van siempre a la red, y la
  * última respuesta se vuelve a verificar desde localStorage (as_last_alerts), no desde esta caché. */
-const CACHE = 'alertasegura-shell-v2'
+const CACHE = 'alertasegura-shell-v3'
 const STATIC = new Set([
   '/',
   '/index.html',
   '/favicon.svg',
+  '/logo-alertasegura.png',
   '/manifest.webmanifest',
   '/icon-192.png',
   '/icon-512.png',
