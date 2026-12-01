@@ -1,0 +1,187 @@
+1
+00:00:00,597 --> 00:00:09,798
+Son las tres de la mañana. En el celular de doña Rosa llega un mensaje reenviado miles de veces: el río se desborda, hay que evacuar ahora.
+
+2
+00:00:10,099 --> 00:00:14,931
+Minutos después, otro grupo asegura que es falso y que nadie debe moverse.
+
+3
+00:00:15,235 --> 00:00:18,228
+Y un tercero jura que lo vio en las noticias.
+
+4
+00:00:18,533 --> 00:00:28,224
+Doña Rosa no sabe a quién creerle. En una emergencia, una alerta falsa, o una verdadera pero alterada en el camino, puede costar vidas.
+
+5
+00:00:29,235 --> 00:00:35,887
+Para eso existe AlertaSegura: alertas oficiales que se verifican solas, en tu propio navegador.
+
+6
+00:00:37,119 --> 00:00:45,725
+Así se ve AlertaSegura. El ciudadano entra sin cuenta, sin instalar nada, y consulta las alertas oficiales de Bolivia.
+
+7
+00:00:46,631 --> 00:00:55,213
+Veamos un caso completo: una helada en el altiplano de Oruro. Primero, el emisor oficial inicia sesión con su cuenta.
+
+8
+00:00:56,112 --> 00:01:00,015
+Redacta la alerta: elige el tipo, helada,
+
+9
+00:01:00,318 --> 00:01:04,021
+el departamento, Oruro, y la severidad,
+
+10
+00:01:04,323 --> 00:01:06,337
+y escribe el mensaje.
+
+11
+00:01:11,884 --> 00:01:18,600
+Al publicarla, un servicio firmante aislado la firma digitalmente con ECDSA. Nadie más tiene esa clave.
+
+12
+00:01:19,642 --> 00:01:28,949
+Ahora el ciudadano la consulta. Su navegador, no el servidor, comprueba la firma, la clave, la vigencia y la frescura.
+
+13
+00:01:29,248 --> 00:01:33,221
+Siete comprobaciones en verde: la alerta está vigente.
+
+14
+00:01:35,980 --> 00:01:40,742
+Cualquier ciudadano puede compartir la alerta con un enlace o un código QR.
+
+15
+00:01:42,678 --> 00:01:51,179
+Quien lo recibe, aunque sea por WhatsApp, la vuelve a verificar en su propio navegador: una alerta falsa no tiene una firma válida.
+
+16
+00:01:52,147 --> 00:01:56,190
+¿Y si alguien, en el camino, cambia el mensaje?
+
+17
+00:01:56,994 --> 00:02:03,670
+La firma deja de coincidir: el sistema marca la alerta como manipulada y se niega a mostrar el texto falso.
+
+18
+00:02:04,722 --> 00:02:09,704
+Cuando la emergencia termina, el emisor la cancela con un evento firmado,
+
+19
+00:02:10,391 --> 00:02:13,944
+y el ciudadano ve cancelada, con su historial.
+
+20
+00:02:14,863 --> 00:02:18,366
+Ahora entra el auditor, con su propia cuenta.
+
+21
+00:02:20,981 --> 00:02:24,709
+Cada acción queda en una bitácora encadenada con HMAC.
+
+22
+00:02:25,022 --> 00:02:28,640
+Con un clic, verifica que nadie la haya alterado.
+
+23
+00:02:29,818 --> 00:02:36,250
+Para cerrar, la tríada de la seguridad: confidencialidad, integridad y disponibilidad.
+
+24
+00:02:37,288 --> 00:02:41,166
+Confidencialidad: que solo accedan quienes deben.
+
+25
+00:02:41,473 --> 00:02:44,606
+Las contraseñas se guardan con Argon2id,
+
+26
+00:02:44,913 --> 00:02:48,227
+la sesión viaja en una cookie HttpOnly,
+
+27
+00:02:48,529 --> 00:02:50,838
+cada rol ve solo lo suyo,
+
+28
+00:02:51,146 --> 00:02:54,904
+y la clave del firmante vive aislada en su propio contenedor.
+
+29
+00:02:56,042 --> 00:03:01,460
+En vivo: el auditor entra a su panel. Solo puede leer y verificar.
+
+30
+00:03:01,769 --> 00:03:06,826
+Si intenta publicar de todos modos, la API lo rechaza: prohibido.
+
+31
+00:03:07,136 --> 00:03:11,199
+Y desde JavaScript, la cookie de sesión no se puede leer.
+
+32
+00:03:12,278 --> 00:03:15,781
+Integridad: que nada cambie sin que se note.
+
+33
+00:03:16,086 --> 00:03:20,019
+Cada alerta lleva una firma digital sobre bytes canónicos,
+
+34
+00:03:20,320 --> 00:03:23,353
+que se verifica en el navegador del ciudadano,
+
+35
+00:03:23,665 --> 00:03:27,613
+la base de datos no permite actualizar ni borrar lo publicado,
+
+36
+00:03:27,917 --> 00:03:30,286
+y la bitácora está encadenada.
+
+37
+00:03:31,468 --> 00:03:36,800
+En vivo: el laboratorio verifica firmas reales con la criptografía del navegador.
+
+38
+00:03:37,107 --> 00:03:41,015
+Basta alterar un solo campo, y la firma se rechaza.
+
+39
+00:03:42,075 --> 00:03:46,088
+Disponibilidad: que el servicio responda y no se abuse.
+
+40
+00:03:46,401 --> 00:03:49,229
+Hay límites de intentos contra el abuso,
+
+41
+00:03:49,533 --> 00:03:52,931
+la aplicación guarda copia para consultar sin red,
+
+42
+00:03:53,242 --> 00:03:56,990
+y verifica quinientas alertas en menos de un segundo en Chrome.
+
+43
+00:04:00,124 --> 00:04:04,077
+En vivo: alguien prueba contraseñas una y otra vez,
+
+44
+00:04:05,443 --> 00:04:09,191
+y el sistema lo frena: demasiados intentos.
+
+45
+00:04:09,865 --> 00:04:12,149
+Y si se pierde la conexión,
+
+46
+00:04:12,455 --> 00:04:18,757
+en lugar de arriesgarse, el sistema dice: no comprobable. Nunca vigente.
+
+47
+00:04:20,335 --> 00:04:26,788
+Esa es la idea de AlertaSegura: si no se puede probar, no se afirma. Gracias.
